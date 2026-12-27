@@ -1,7 +1,7 @@
 # WP-R：GitHub 公开发布报告
 
 > 线程 #34（发布）｜时间：2026-12-27 11:10–11:35（Asia/Shanghai）｜范围：整理 + 公开发布，**未改任何业务源码逻辑**。
-> 本报告与 README 的 Releases 小节是发布成功之后的第二个提交（message：`docs: add WP-R GitHub publish report`）。
+> 发布后提交：`d69b6d6`（本报告 + README 的 Releases 小节）、`abe1a42`（LICENSE 改回纯 MIT 文本 + 根 `NOTICE` 说明）。远程树 237 文件 / 11.2 MB（此后只有本报告文字微调）。
 
 ## 1. 结果
 
@@ -9,6 +9,7 @@
 - 账号：GitHub **aduoer**（id 97781138；`gh auth status` 已登录，Git 协议 ssh）→ remote `git@github.com:aduoer/SkyUltra.git`
 - 仓库名：**SkyUltra**（发布前 `gh api repos/aduoer/SkyUltra` → 404，未被占用；备用名 `SkyUltra-Windows` 同样空闲，未使用）
 - 首个提交：`1e26b49` · “Initial public release: SkyUltra — Windows port of Skypro (Rattle + Rust)” · **235 files, 39,983 insertions** · 11,731,318 B（11.2 MB）
+- 后续提交：`d69b6d6`（WP-R 报告 + README Releases 链接）、`abe1a42`（LICENSE 纯 MIT + NOTICE）→ 远程 HEAD `abe1a42`，237 文件
 - 提交身份（仓库级 git config）：`aduoer <97781138+aduoer@users.noreply.github.com>`（全局的 A / qq 邮箱未动）
 - Release：**v0.1.0**（tag 指向 `1e26b49`）→ <https://github.com/aduoer/SkyUltra/releases/tag/v0.1.0>
   - asset `SkyUltra-v0.1.0-win64.zip`（1,293,164 B；sha256 `12e92245fbf4ee7aab70640c988f00b3d50ad2eca54c5dbc27b04242e12c9cec`）= `skyultra/dist/` 去掉 `.pdb` 的打包
@@ -70,7 +71,7 @@
 
 ## 5. LICENSE / 归属处理
 
-- 根 `LICENSE`（新写）：**纯 MIT 文本**（= `reference/Skypro/LICENSE` 原文），**保留原版权行** `Copyright (c) 2026 tu95 (original Skypro, macOS)`，加本移植版权行 `Copyright (c) 2026 aduoer (Windows port: SkyUltra)`。最初版本在 LICENSE 里夹了一段说明，GitHub 许可证识别因此给 `NOASSERTION` → 改为纯文本，说明移到根 `NOTICE`（独立非官方 Windows 复刻、与原作者无关亦未获背书、参考来源清单），README「许可证」小节指向 NOTICE。
+- 根 `LICENSE`（新写）：**纯 MIT 文本**（= `reference/Skypro/LICENSE` 原文），**保留原版权行** `Copyright (c) 2026 tu95 (original Skypro, macOS)`，加本移植版权行 `Copyright (c) 2026 aduoer (Windows port: SkyUltra)`。最初版本在 LICENSE 里夹了一段说明，GitHub 许可证识别因此给 `NOASSERTION` → 改为纯文本，说明移到根 `NOTICE`（独立非官方 Windows 复刻、与原作者无关亦未获背书、参考来源清单），README「许可证」小节指向 NOTICE。复查 `gh api repos/aduoer/SkyUltra --jq .license.spdx_id` → **MIT**。
 - 根 `README.md` `参考来源 / Credits` 表写明：原版 tu95/Skypro（MIT）、PR #17、anthropics/rattle、openrattleorg/rattle、oblitum/Interception；并明说「照规格重写、不是 fork」。
 - `docs/spec/`、`docs/plan/`、`skyultra/README.md`：原样保留（仅第 4 节脱敏）。
 - 第三方 Interception v1.0.1 zip 按官方 release 原样随 dist 分发（哈希钉扎，未改包）。
@@ -97,6 +98,8 @@
 | 16 | `gh release create v0.1.0 <zip> --target main …` | https://github.com/aduoer/SkyUltra/releases/tag/v0.1.0 |
 | 17 | `gh release view v0.1.0` | draft=false；asset `SkyUltra-v0.1.0-win64.zip` 1,293,164 B |
 | 18 | `git ls-remote origin HEAD` / `--tags` | 均为 `1e26b49`（tag `v0.1.0`） |
+| 19 | `gh api repos/aduoer/SkyUltra --jq .license.spdx_id` | `MIT`（纯 MIT 文本 + NOTICE 之后） |
+| 20 | `git ls-tree -r origin/main`（审计） | 237 文件；无 toolchain/reference/probes/.pdb/__pycache__/tmp；顶层 .gitignore LICENSE NOTICE README.md docs skyultra |
 
 ## 7. 未检查 / 遗留
 
