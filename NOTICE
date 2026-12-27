@@ -1,0 +1,20 @@
+SkyUltra — attribution notice
+================================
+
+SkyUltra is an independent, unofficial Windows re-implementation (port) of
+Skypro (https://github.com/tu95/Skypro), which is distributed under the MIT
+License (Copyright (c) 2026 tu95). This project is not affiliated with or
+endorsed by the original author.
+
+The LICENSE file is the MIT License text taken from the upstream Skypro
+LICENSE, with the original copyright notice retained and an additional
+copyright line for the Windows port (Copyright (c) 2026 aduoer).
+
+Other references:
+- Skypro PR #17 (Windows port reference): https://github.com/tu95/Skypro/pull/17
+- Rattle: https://github.com/anthropics/rattle
+- Open Rattle (community fork, x86_64-windows preview target):
+  https://github.com/openrattleorg/rattle
+- Interception v1.0.1 driver (third-party, redistributed unmodified as the
+  official release zip under skyultra/dist/driver/):
+  https://github.com/oblitum/Interception

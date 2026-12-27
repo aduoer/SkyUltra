@@ -70,7 +70,7 @@
 
 ## 5. LICENSE / 归属处理
 
-- 根 `LICENSE`（新写）：正文 = `reference/Skypro/LICENSE` 的 MIT 原文；**保留原版权行** `Copyright (c) 2026 tu95 (original Skypro, macOS)`；加本移植版权行 `Copyright (c) 2026 aduoer (Windows port: SkyUltra)`；另加一段 “About this license”：独立非官方 Windows 复刻、与原作者无关亦未获背书、MIT 文本沿用上游。
+- 根 `LICENSE`（新写）：**纯 MIT 文本**（= `reference/Skypro/LICENSE` 原文），**保留原版权行** `Copyright (c) 2026 tu95 (original Skypro, macOS)`，加本移植版权行 `Copyright (c) 2026 aduoer (Windows port: SkyUltra)`。最初版本在 LICENSE 里夹了一段说明，GitHub 许可证识别因此给 `NOASSERTION` → 改为纯文本，说明移到根 `NOTICE`（独立非官方 Windows 复刻、与原作者无关亦未获背书、参考来源清单），README「许可证」小节指向 NOTICE。
 - 根 `README.md` `参考来源 / Credits` 表写明：原版 tu95/Skypro（MIT）、PR #17、anthropics/rattle、openrattleorg/rattle、oblitum/Interception；并明说「照规格重写、不是 fork」。
 - `docs/spec/`、`docs/plan/`、`skyultra/README.md`：原样保留（仅第 4 节脱敏）。
 - 第三方 Interception v1.0.1 zip 按官方 release 原样随 dist 分发（哈希钉扎，未改包）。

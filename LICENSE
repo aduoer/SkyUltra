@@ -3,17 +3,6 @@ MIT License
 Copyright (c) 2026 tu95 (original Skypro, macOS)
 Copyright (c) 2026 aduoer (Windows port: SkyUltra)
 
---- About this license ---------------------------------------------------------
-SkyUltra is an independent, unofficial Windows re-implementation (port) of
-Skypro (https://github.com/tu95/Skypro), which is distributed under the MIT
-License, Copyright (c) 2026 tu95. This project is not affiliated with or
-endorsed by the original author.
-
-The MIT License text below is the same text as the upstream Skypro LICENSE,
-with the original copyright notice retained, and an additional copyright line
-for the Windows port.
--------------------------------------------------------------------------------
-
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
 in the Software without restriction, including without limitation the rights

@@ -249,4 +249,4 @@ cd skyultra/dist
 
 ## 许可证
 
-[MIT](LICENSE)。本复刻参考自 [tu95/Skypro](https://github.com/tu95/Skypro)（MIT，Copyright (c) 2026 tu95），LICENSE 沿用其 MIT 文本并**保留原版权声明**，另附本 Windows 复刻的版权行（Copyright (c) 2026 aduoer）。
+[MIT](LICENSE)。本复刻参考自 [tu95/Skypro](https://github.com/tu95/Skypro)（MIT，Copyright (c) 2026 tu95），LICENSE 沿用其 MIT 文本并**保留原版权声明**，另附本 Windows 复刻的版权行（Copyright (c) 2026 aduoer）。 归属说明见 [NOTICE](NOTICE)。
