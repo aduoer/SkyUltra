@@ -1,0 +1,7 @@
+A60 uuid fresh-install check (2026-12-27 08:22, test key Software\SkyUltraWpM)
+install#1: ControlPipeUUID=f0cb796b-9c20-45a9-97d3-7b8f87dc62d3 BridgePipeUUID=41552904-b08e-4064-906c-f6b4a733345f
+           pipe=\.\pipe\skypro-f0cb796b-9c20-45a9-97d3-7b8f87dc62d3 bridge=\.\pipe\skypro-vhid-41552904-b08e-4064-906c-f6b4a733345f
+install#2: ControlPipeUUID=6ef0f6d8-9e91-43d4-83eb-59005a517a49 BridgePipeUUID=e1ccc456-6037-497d-9947-a54b9e9ec0c6
+           pipe=\.\pipe\skypro-6ef0f6d8-9e91-43d4-83eb-59005a517a49 bridge=\.\pipe\skypro-vhid-e1ccc456-6037-497d-9947-a54b9e9ec0c6
+LogDirUUID/LogFileUUID: not generated; log path stays %LOCALAPPDATA%\Skypro\logs\skyultra.log (deviation D-09)
+original UUID values restored after the test.

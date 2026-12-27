@@ -1,0 +1,39 @@
+[     10.8ms] VHIDPROBE start: pid=43984 is64bit=True session=1 mode=passive delayMs=600 seconds=5
+[     11.7ms] VHIDPROBE OS=Microsoft Windows NT 6.2.9200.0 user=A
+[     12.5ms] VHIDPROBE screen virtualized: cx=2560 cy=1440 (--self=False --pos=(unset))
+[     13.2ms] RegisterClassExW -> atom=0xC2F6 lastErr=0
+[     15.3ms] CreateWindowExW hidden -> hwnd=0x3F0636 lastErr=0
+[     15.6ms] RegisterRawInputDevices(mouse+keyboard, RIDEV_INPUTSINK) -> True lastErr=0
+[     16.0ms] SetWindowsHookExW(WH_MOUSE_LL) -> 0x2A56094D err=0; SetWindowsHookExW(WH_KEYBOARD_LL) -> 0x8080B4F err=0
+[    618.0ms] WORKER: trigger phase begins (mode=passive)
+[   1347.2ms] RAW-INPUT type=MOUSE hDevice=0x0 flags16=0x0000 buttons=0x00000001 lastX=0 lastY=0 extra=0x00000000 device="(null hDevice)"
+[   1348.0ms] HOOK-MOUSE msg=0x0201(WM_LBUTTONDOWN) flags=0x00000001[LLMHF_INJECTED(0x01)] pt=(750,495) mouseData=0x00000000 time=25922218 extra=0x0
+[   1348.3ms] HOOK-MOUSE msg=0x0200(WM_MOUSEMOVE) flags=0x00000000[NONE] pt=(750,495) mouseData=0x00000000 time=25922218 extra=0x52594B53
+[   1348.6ms] RAW-INPUT type=MOUSE hDevice=0x1004E flags16=0x0000 buttons=0x00000001 lastX=-1 lastY=0 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_01#a&24ce9a40&0&0000#{378de44c-56ef-11d1-bc8c-00a0c91405dd}"
+[   1348.7ms] HOOK-MOUSE msg=0x0201(WM_LBUTTONDOWN) flags=0x00000000[NONE] pt=(750,495) mouseData=0x00000000 time=25922218 extra=0x52594B53
+[   1463.0ms] HOOK-MOUSE msg=0x0200(WM_MOUSEMOVE) flags=0x00000001[LLMHF_INJECTED(0x01)] pt=(795,509) mouseData=0x00000000 time=25922343 extra=0x0
+[   1463.1ms] HOOK-MOUSE msg=0x0200(WM_MOUSEMOVE) flags=0x00000000[NONE] pt=(795,509) mouseData=0x00000000 time=25922343 extra=0x52594B53
+[   1463.2ms] RAW-INPUT type=MOUSE hDevice=0x0 flags16=0x0000 buttons=0x00000000 lastX=30 lastY=10 extra=0x00000000 device="(null hDevice)"
+[   1513.6ms] RAW-INPUT type=MOUSE hDevice=0x1004E flags16=0x0000 buttons=0x00000000 lastX=1 lastY=0 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_01#a&24ce9a40&0&0000#{378de44c-56ef-11d1-bc8c-00a0c91405dd}"
+[   1588.0ms] HOOK-MOUSE msg=0x0200(WM_MOUSEMOVE) flags=0x00000001[LLMHF_INJECTED(0x01)] pt=(840,524) mouseData=0x00000000 time=25922468 extra=0x0
+[   1588.2ms] HOOK-MOUSE msg=0x0200(WM_MOUSEMOVE) flags=0x00000000[NONE] pt=(841,524) mouseData=0x00000000 time=25922468 extra=0x52594B53
+[   1588.4ms] RAW-INPUT type=MOUSE hDevice=0x0 flags16=0x0000 buttons=0x00000000 lastX=30 lastY=10 extra=0x00000000 device="(null hDevice)"
+[   1639.6ms] RAW-INPUT type=MOUSE hDevice=0x1004E flags16=0x0000 buttons=0x00000000 lastX=1 lastY=0 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_01#a&24ce9a40&0&0000#{378de44c-56ef-11d1-bc8c-00a0c91405dd}"
+[   1712.3ms] HOOK-MOUSE msg=0x0200(WM_MOUSEMOVE) flags=0x00000001[LLMHF_INJECTED(0x01)] pt=(886,539) mouseData=0x00000000 time=25922593 extra=0x0
+[   1712.4ms] HOOK-MOUSE msg=0x0200(WM_MOUSEMOVE) flags=0x00000000[NONE] pt=(886,539) mouseData=0x00000000 time=25922593 extra=0x52594B53
+[   1712.7ms] RAW-INPUT type=MOUSE hDevice=0x0 flags16=0x0000 buttons=0x00000000 lastX=30 lastY=10 extra=0x00000000 device="(null hDevice)"
+[   1763.0ms] RAW-INPUT type=MOUSE hDevice=0x1004E flags16=0x0000 buttons=0x00000000 lastX=1 lastY=0 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_01#a&24ce9a40&0&0000#{378de44c-56ef-11d1-bc8c-00a0c91405dd}"
+[   1837.6ms] HOOK-MOUSE msg=0x0200(WM_MOUSEMOVE) flags=0x00000001[LLMHF_INJECTED(0x01)] pt=(931,554) mouseData=0x00000000 time=25922718 extra=0x0
+[   1837.7ms] HOOK-MOUSE msg=0x0200(WM_MOUSEMOVE) flags=0x00000000[NONE] pt=(932,554) mouseData=0x00000000 time=25922718 extra=0x52594B53
+[   1838.0ms] RAW-INPUT type=MOUSE hDevice=0x0 flags16=0x0000 buttons=0x00000000 lastX=30 lastY=10 extra=0x00000000 device="(null hDevice)"
+[   1887.5ms] RAW-INPUT type=MOUSE hDevice=0x1004E flags16=0x0000 buttons=0x00000000 lastX=1 lastY=0 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_01#a&24ce9a40&0&0000#{378de44c-56ef-11d1-bc8c-00a0c91405dd}"
+[   1963.3ms] HOOK-MOUSE msg=0x0200(WM_MOUSEMOVE) flags=0x00000001[LLMHF_INJECTED(0x01)] pt=(977,569) mouseData=0x00000000 time=25922843 extra=0x0
+[   1963.5ms] HOOK-MOUSE msg=0x0200(WM_MOUSEMOVE) flags=0x00000000[NONE] pt=(977,569) mouseData=0x00000000 time=25922843 extra=0x52594B53
+[   1963.8ms] RAW-INPUT type=MOUSE hDevice=0x0 flags16=0x0000 buttons=0x00000000 lastX=30 lastY=10 extra=0x00000000 device="(null hDevice)"
+[   2013.8ms] RAW-INPUT type=MOUSE hDevice=0x1004E flags16=0x0000 buttons=0x00000000 lastX=1 lastY=0 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_01#a&24ce9a40&0&0000#{378de44c-56ef-11d1-bc8c-00a0c91405dd}"
+[   2087.8ms] RAW-INPUT type=MOUSE hDevice=0x0 flags16=0x0000 buttons=0x00000002 lastX=0 lastY=0 extra=0x00000000 device="(null hDevice)"
+[   2087.8ms] HOOK-MOUSE msg=0x0202(WM_LBUTTONUP) flags=0x00000001[LLMHF_INJECTED(0x01)] pt=(977,569) mouseData=0x00000000 time=25922968 extra=0x0
+[   2088.1ms] HOOK-MOUSE msg=0x0200(WM_MOUSEMOVE) flags=0x00000000[NONE] pt=(978,569) mouseData=0x00000000 time=25922968 extra=0x52594B53
+[   2088.3ms] RAW-INPUT type=MOUSE hDevice=0x1004E flags16=0x0000 buttons=0x00000002 lastX=1 lastY=0 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_01#a&24ce9a40&0&0000#{378de44c-56ef-11d1-bc8c-00a0c91405dd}"
+[   2088.4ms] HOOK-MOUSE msg=0x0202(WM_LBUTTONUP) flags=0x00000000[NONE] pt=(978,569) mouseData=0x00000000 time=25922968 extra=0x52594B53
+[   4999.9ms] VHIDPROBE end: hookMouseEvents=16 hookKbdEvents=0 rawMouse=14 rawKbd=0

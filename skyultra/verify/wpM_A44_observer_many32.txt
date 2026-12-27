@@ -1,0 +1,201 @@
+[     10.8ms] VHIDPROBE start: pid=44460 is64bit=True session=1 mode=passive delayMs=600 seconds=8
+[     11.8ms] VHIDPROBE OS=Microsoft Windows NT 6.2.9200.0 user=A
+[     12.6ms] VHIDPROBE screen virtualized: cx=2560 cy=1440 (--self=False --pos=(unset))
+[     13.3ms] RegisterClassExW -> atom=0xC30A lastErr=0
+[     15.2ms] CreateWindowExW hidden -> hwnd=0x6E0332 lastErr=0
+[     15.6ms] RegisterRawInputDevices(mouse+keyboard, RIDEV_INPUTSINK) -> True lastErr=0
+[     16.0ms] SetWindowsHookExW(WH_MOUSE_LL) -> 0x70DF06BD err=0; SetWindowsHookExW(WH_KEYBOARD_LL) -> 0x691034D err=0
+[    617.5ms] WORKER: trigger phase begins (mode=passive)
+[   1744.9ms] HOOK-KEY   msg=0x0100(WM_KEYDOWN) vk=0x30 scan=0x0B flags=0x00000010[LLKHF_INJECTED(0x10)] time=27923812 extra=0x0
+[   1745.6ms] HOOK-KEY   msg=0x0100(WM_KEYDOWN) vk=0x30 scan=0x0B flags=0x00000000[NONE] time=27923812 extra=0x52594B53
+[   1745.6ms] HOOK-KEY   msg=0x0100(WM_KEYDOWN) vk=0x31 scan=0x02 flags=0x00000010[LLKHF_INJECTED(0x10)] time=27923812 extra=0x0
+[   1745.7ms] HOOK-KEY   msg=0x0100(WM_KEYDOWN) vk=0x32 scan=0x03 flags=0x00000010[LLKHF_INJECTED(0x10)] time=27923812 extra=0x0
+[   1745.8ms] HOOK-KEY   msg=0x0100(WM_KEYDOWN) vk=0x33 scan=0x04 flags=0x00000010[LLKHF_INJECTED(0x10)] time=27923812 extra=0x0
+[   1747.7ms] RAW-INPUT type=KEYBOARD hDevice=0x10045 makeCode=0x0B flags=0x0000 vkey=0x30 message=0x0100 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_00&Col01#a&f75c7e&0&0000#{884b96c3-56ef-11d1-bc8c-00a0c91405dd}"
+[   1747.8ms] HOOK-KEY   msg=0x0100(WM_KEYDOWN) vk=0x34 scan=0x05 flags=0x00000010[LLKHF_INJECTED(0x10)] time=27923812 extra=0x0
+[   1747.8ms] HOOK-KEY   msg=0x0100(WM_KEYDOWN) vk=0x31 scan=0x02 flags=0x00000000[NONE] time=27923812 extra=0x52594B53
+[   1748.0ms] RAW-INPUT type=KEYBOARD hDevice=0x10045 makeCode=0x02 flags=0x0000 vkey=0x31 message=0x0100 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_00&Col01#a&f75c7e&0&0000#{884b96c3-56ef-11d1-bc8c-00a0c91405dd}"
+[   1748.0ms] HOOK-KEY   msg=0x0100(WM_KEYDOWN) vk=0x32 scan=0x03 flags=0x00000000[NONE] time=27923812 extra=0x52594B53
+[   1748.0ms] HOOK-KEY   msg=0x0100(WM_KEYDOWN) vk=0x35 scan=0x06 flags=0x00000010[LLKHF_INJECTED(0x10)] time=27923812 extra=0x0
+[   1748.2ms] RAW-INPUT type=KEYBOARD hDevice=0x10045 makeCode=0x03 flags=0x0000 vkey=0x32 message=0x0100 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_00&Col01#a&f75c7e&0&0000#{884b96c3-56ef-11d1-bc8c-00a0c91405dd}"
+[   1748.2ms] HOOK-KEY   msg=0x0100(WM_KEYDOWN) vk=0x33 scan=0x04 flags=0x00000000[NONE] time=27923812 extra=0x52594B53
+[   1748.3ms] HOOK-KEY   msg=0x0100(WM_KEYDOWN) vk=0x36 scan=0x07 flags=0x00000010[LLKHF_INJECTED(0x10)] time=27923812 extra=0x0
+[   1748.5ms] RAW-INPUT type=KEYBOARD hDevice=0x10045 makeCode=0x04 flags=0x0000 vkey=0x33 message=0x0100 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_00&Col01#a&f75c7e&0&0000#{884b96c3-56ef-11d1-bc8c-00a0c91405dd}"
+[   1748.6ms] HOOK-KEY   msg=0x0100(WM_KEYDOWN) vk=0x37 scan=0x08 flags=0x00000010[LLKHF_INJECTED(0x10)] time=27923812 extra=0x0
+[   1748.6ms] HOOK-KEY   msg=0x0100(WM_KEYDOWN) vk=0x34 scan=0x05 flags=0x00000000[NONE] time=27923812 extra=0x52594B53
+[   1748.8ms] RAW-INPUT type=KEYBOARD hDevice=0x10045 makeCode=0x05 flags=0x0000 vkey=0x34 message=0x0100 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_00&Col01#a&f75c7e&0&0000#{884b96c3-56ef-11d1-bc8c-00a0c91405dd}"
+[   1748.9ms] HOOK-KEY   msg=0x0100(WM_KEYDOWN) vk=0x35 scan=0x06 flags=0x00000000[NONE] time=27923812 extra=0x52594B53
+[   1749.0ms] HOOK-KEY   msg=0x0100(WM_KEYDOWN) vk=0x38 scan=0x09 flags=0x00000010[LLKHF_INJECTED(0x10)] time=27923812 extra=0x0
+[   1749.1ms] RAW-INPUT type=KEYBOARD hDevice=0x10045 makeCode=0x06 flags=0x0000 vkey=0x35 message=0x0100 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_00&Col01#a&f75c7e&0&0000#{884b96c3-56ef-11d1-bc8c-00a0c91405dd}"
+[   1749.2ms] HOOK-KEY   msg=0x0100(WM_KEYDOWN) vk=0x36 scan=0x07 flags=0x00000000[NONE] time=27923812 extra=0x52594B53
+[   1749.3ms] HOOK-KEY   msg=0x0100(WM_KEYDOWN) vk=0x39 scan=0x0A flags=0x00000010[LLKHF_INJECTED(0x10)] time=27923812 extra=0x0
+[   1749.5ms] RAW-INPUT type=KEYBOARD hDevice=0x10045 makeCode=0x07 flags=0x0000 vkey=0x36 message=0x0100 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_00&Col01#a&f75c7e&0&0000#{884b96c3-56ef-11d1-bc8c-00a0c91405dd}"
+[   1749.5ms] HOOK-KEY   msg=0x0100(WM_KEYDOWN) vk=0x41 scan=0x1E flags=0x00000010[LLKHF_INJECTED(0x10)] time=27923812 extra=0x0
+[   1749.6ms] HOOK-KEY   msg=0x0100(WM_KEYDOWN) vk=0x37 scan=0x08 flags=0x00000000[NONE] time=27923812 extra=0x52594B53
+[   1749.8ms] RAW-INPUT type=KEYBOARD hDevice=0x10045 makeCode=0x08 flags=0x0000 vkey=0x37 message=0x0100 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_00&Col01#a&f75c7e&0&0000#{884b96c3-56ef-11d1-bc8c-00a0c91405dd}"
+[   1749.8ms] HOOK-KEY   msg=0x0100(WM_KEYDOWN) vk=0x38 scan=0x09 flags=0x00000000[NONE] time=27923812 extra=0x52594B53
+[   1749.9ms] HOOK-KEY   msg=0x0100(WM_KEYDOWN) vk=0x42 scan=0x30 flags=0x00000010[LLKHF_INJECTED(0x10)] time=27923812 extra=0x0
+[   1750.1ms] RAW-INPUT type=KEYBOARD hDevice=0x10045 makeCode=0x09 flags=0x0000 vkey=0x38 message=0x0100 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_00&Col01#a&f75c7e&0&0000#{884b96c3-56ef-11d1-bc8c-00a0c91405dd}"
+[   1750.1ms] HOOK-KEY   msg=0x0100(WM_KEYDOWN) vk=0x39 scan=0x0A flags=0x00000000[NONE] time=27923812 extra=0x52594B53
+[   1750.2ms] HOOK-KEY   msg=0x0100(WM_KEYDOWN) vk=0x43 scan=0x2E flags=0x00000010[LLKHF_INJECTED(0x10)] time=27923812 extra=0x0
+[   1750.3ms] RAW-INPUT type=KEYBOARD hDevice=0x10045 makeCode=0x0A flags=0x0000 vkey=0x39 message=0x0100 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_00&Col01#a&f75c7e&0&0000#{884b96c3-56ef-11d1-bc8c-00a0c91405dd}"
+[   1750.4ms] HOOK-KEY   msg=0x0100(WM_KEYDOWN) vk=0x44 scan=0x20 flags=0x00000010[LLKHF_INJECTED(0x10)] time=27923812 extra=0x0
+[   1750.5ms] HOOK-KEY   msg=0x0100(WM_KEYDOWN) vk=0x41 scan=0x1E flags=0x00000000[NONE] time=27923812 extra=0x52594B53
+[   1750.7ms] RAW-INPUT type=KEYBOARD hDevice=0x10045 makeCode=0x1E flags=0x0000 vkey=0x41 message=0x0100 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_00&Col01#a&f75c7e&0&0000#{884b96c3-56ef-11d1-bc8c-00a0c91405dd}"
+[   1750.7ms] HOOK-KEY   msg=0x0100(WM_KEYDOWN) vk=0x42 scan=0x30 flags=0x00000000[NONE] time=27923812 extra=0x52594B53
+[   1750.8ms] HOOK-KEY   msg=0x0100(WM_KEYDOWN) vk=0x45 scan=0x12 flags=0x00000010[LLKHF_INJECTED(0x10)] time=27923812 extra=0x0
+[   1751.0ms] RAW-INPUT type=KEYBOARD hDevice=0x10045 makeCode=0x30 flags=0x0000 vkey=0x42 message=0x0100 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_00&Col01#a&f75c7e&0&0000#{884b96c3-56ef-11d1-bc8c-00a0c91405dd}"
+[   1751.0ms] HOOK-KEY   msg=0x0100(WM_KEYDOWN) vk=0x43 scan=0x2E flags=0x00000000[NONE] time=27923812 extra=0x52594B53
+[   1751.1ms] HOOK-KEY   msg=0x0100(WM_KEYDOWN) vk=0x46 scan=0x21 flags=0x00000010[LLKHF_INJECTED(0x10)] time=27923812 extra=0x0
+[   1751.2ms] HOOK-KEY   msg=0x0100(WM_KEYDOWN) vk=0x47 scan=0x22 flags=0x00000010[LLKHF_INJECTED(0x10)] time=27923812 extra=0x0
+[   1751.3ms] HOOK-KEY   msg=0x0100(WM_KEYDOWN) vk=0x44 scan=0x20 flags=0x00000000[NONE] time=27923812 extra=0x52594B53
+[   1751.4ms] RAW-INPUT type=KEYBOARD hDevice=0x10045 makeCode=0x2E flags=0x0000 vkey=0x43 message=0x0100 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_00&Col01#a&f75c7e&0&0000#{884b96c3-56ef-11d1-bc8c-00a0c91405dd}"
+[   1751.6ms] HOOK-KEY   msg=0x0100(WM_KEYDOWN) vk=0x45 scan=0x12 flags=0x00000000[NONE] time=27923812 extra=0x52594B53
+[   1751.6ms] HOOK-KEY   msg=0x0100(WM_KEYDOWN) vk=0x48 scan=0x23 flags=0x00000010[LLKHF_INJECTED(0x10)] time=27923812 extra=0x0
+[   1751.7ms] RAW-INPUT type=KEYBOARD hDevice=0x10045 makeCode=0x20 flags=0x0000 vkey=0x44 message=0x0100 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_00&Col01#a&f75c7e&0&0000#{884b96c3-56ef-11d1-bc8c-00a0c91405dd}"
+[   1751.9ms] HOOK-KEY   msg=0x0100(WM_KEYDOWN) vk=0x49 scan=0x17 flags=0x00000010[LLKHF_INJECTED(0x10)] time=27923828 extra=0x0
+[   1751.9ms] HOOK-KEY   msg=0x0100(WM_KEYDOWN) vk=0x46 scan=0x21 flags=0x00000000[NONE] time=27923828 extra=0x52594B53
+[   1752.1ms] RAW-INPUT type=KEYBOARD hDevice=0x10045 makeCode=0x12 flags=0x0000 vkey=0x45 message=0x0100 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_00&Col01#a&f75c7e&0&0000#{884b96c3-56ef-11d1-bc8c-00a0c91405dd}"
+[   1752.2ms] RAW-INPUT type=KEYBOARD hDevice=0x10045 makeCode=0x21 flags=0x0000 vkey=0x46 message=0x0100 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_00&Col01#a&f75c7e&0&0000#{884b96c3-56ef-11d1-bc8c-00a0c91405dd}"
+[   1752.3ms] HOOK-KEY   msg=0x0100(WM_KEYDOWN) vk=0x47 scan=0x22 flags=0x00000000[NONE] time=27923828 extra=0x52594B53
+[   1752.4ms] HOOK-KEY   msg=0x0100(WM_KEYDOWN) vk=0x4A scan=0x24 flags=0x00000010[LLKHF_INJECTED(0x10)] time=27923828 extra=0x0
+[   1752.7ms] HOOK-KEY   msg=0x0100(WM_KEYDOWN) vk=0x4B scan=0x25 flags=0x00000010[LLKHF_INJECTED(0x10)] time=27923828 extra=0x0
+[   1752.8ms] HOOK-KEY   msg=0x0100(WM_KEYDOWN) vk=0x48 scan=0x23 flags=0x00000000[NONE] time=27923828 extra=0x52594B53
+[   1752.9ms] RAW-INPUT type=KEYBOARD hDevice=0x10045 makeCode=0x22 flags=0x0000 vkey=0x47 message=0x0100 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_00&Col01#a&f75c7e&0&0000#{884b96c3-56ef-11d1-bc8c-00a0c91405dd}"
+[   1753.0ms] HOOK-KEY   msg=0x0100(WM_KEYDOWN) vk=0x49 scan=0x17 flags=0x00000000[NONE] time=27923828 extra=0x52594B53
+[   1753.0ms] HOOK-KEY   msg=0x0100(WM_KEYDOWN) vk=0x4C scan=0x26 flags=0x00000010[LLKHF_INJECTED(0x10)] time=27923828 extra=0x0
+[   1753.1ms] RAW-INPUT type=KEYBOARD hDevice=0x10045 makeCode=0x23 flags=0x0000 vkey=0x48 message=0x0100 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_00&Col01#a&f75c7e&0&0000#{884b96c3-56ef-11d1-bc8c-00a0c91405dd}"
+[   1753.3ms] HOOK-KEY   msg=0x0100(WM_KEYDOWN) vk=0x4D scan=0x32 flags=0x00000010[LLKHF_INJECTED(0x10)] time=27923828 extra=0x0
+[   1753.3ms] HOOK-KEY   msg=0x0100(WM_KEYDOWN) vk=0x4A scan=0x24 flags=0x00000000[NONE] time=27923828 extra=0x52594B53
+[   1753.4ms] RAW-INPUT type=KEYBOARD hDevice=0x10045 makeCode=0x17 flags=0x0000 vkey=0x49 message=0x0100 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_00&Col01#a&f75c7e&0&0000#{884b96c3-56ef-11d1-bc8c-00a0c91405dd}"
+[   1753.5ms] HOOK-KEY   msg=0x0100(WM_KEYDOWN) vk=0x4B scan=0x25 flags=0x00000000[NONE] time=27923828 extra=0x52594B53
+[   1753.6ms] HOOK-KEY   msg=0x0100(WM_KEYDOWN) vk=0x4E scan=0x31 flags=0x00000010[LLKHF_INJECTED(0x10)] time=27923828 extra=0x0
+[   1753.7ms] RAW-INPUT type=KEYBOARD hDevice=0x10045 makeCode=0x24 flags=0x0000 vkey=0x4A message=0x0100 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_00&Col01#a&f75c7e&0&0000#{884b96c3-56ef-11d1-bc8c-00a0c91405dd}"
+[   1753.8ms] HOOK-KEY   msg=0x0100(WM_KEYDOWN) vk=0x4F scan=0x18 flags=0x00000010[LLKHF_INJECTED(0x10)] time=27923828 extra=0x0
+[   1753.8ms] HOOK-KEY   msg=0x0100(WM_KEYDOWN) vk=0x4C scan=0x26 flags=0x00000000[NONE] time=27923828 extra=0x52594B53
+[   1754.0ms] RAW-INPUT type=KEYBOARD hDevice=0x10045 makeCode=0x25 flags=0x0000 vkey=0x4B message=0x0100 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_00&Col01#a&f75c7e&0&0000#{884b96c3-56ef-11d1-bc8c-00a0c91405dd}"
+[   1754.1ms] RAW-INPUT type=KEYBOARD hDevice=0x10045 makeCode=0x26 flags=0x0000 vkey=0x4C message=0x0100 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_00&Col01#a&f75c7e&0&0000#{884b96c3-56ef-11d1-bc8c-00a0c91405dd}"
+[   1754.1ms] HOOK-KEY   msg=0x0100(WM_KEYDOWN) vk=0x4D scan=0x32 flags=0x00000000[NONE] time=27923828 extra=0x52594B53
+[   1754.2ms] HOOK-KEY   msg=0x0100(WM_KEYDOWN) vk=0x50 scan=0x19 flags=0x00000010[LLKHF_INJECTED(0x10)] time=27923828 extra=0x0
+[   1754.4ms] HOOK-KEY   msg=0x0100(WM_KEYDOWN) vk=0x51 scan=0x10 flags=0x00000010[LLKHF_INJECTED(0x10)] time=27923828 extra=0x0
+[   1754.4ms] HOOK-KEY   msg=0x0100(WM_KEYDOWN) vk=0x4E scan=0x31 flags=0x00000000[NONE] time=27923828 extra=0x52594B53
+[   1754.6ms] RAW-INPUT type=KEYBOARD hDevice=0x10045 makeCode=0x32 flags=0x0000 vkey=0x4D message=0x0100 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_00&Col01#a&f75c7e&0&0000#{884b96c3-56ef-11d1-bc8c-00a0c91405dd}"
+[   1754.7ms] HOOK-KEY   msg=0x0100(WM_KEYDOWN) vk=0x4F scan=0x18 flags=0x00000000[NONE] time=27923828 extra=0x52594B53
+[   1754.8ms] HOOK-KEY   msg=0x0100(WM_KEYDOWN) vk=0x52 scan=0x13 flags=0x00000010[LLKHF_INJECTED(0x10)] time=27923828 extra=0x0
+[   1754.9ms] RAW-INPUT type=KEYBOARD hDevice=0x10045 makeCode=0x31 flags=0x0000 vkey=0x4E message=0x0100 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_00&Col01#a&f75c7e&0&0000#{884b96c3-56ef-11d1-bc8c-00a0c91405dd}"
+[   1755.0ms] HOOK-KEY   msg=0x0100(WM_KEYDOWN) vk=0x53 scan=0x1F flags=0x00000010[LLKHF_INJECTED(0x10)] time=27923828 extra=0x0
+[   1755.0ms] HOOK-KEY   msg=0x0100(WM_KEYDOWN) vk=0x50 scan=0x19 flags=0x00000000[NONE] time=27923828 extra=0x52594B53
+[   1755.2ms] RAW-INPUT type=KEYBOARD hDevice=0x10045 makeCode=0x18 flags=0x0000 vkey=0x4F message=0x0100 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_00&Col01#a&f75c7e&0&0000#{884b96c3-56ef-11d1-bc8c-00a0c91405dd}"
+[   1755.3ms] HOOK-KEY   msg=0x0100(WM_KEYDOWN) vk=0x51 scan=0x10 flags=0x00000000[NONE] time=27923828 extra=0x52594B53
+[   1755.3ms] HOOK-KEY   msg=0x0100(WM_KEYDOWN) vk=0x54 scan=0x14 flags=0x00000010[LLKHF_INJECTED(0x10)] time=27923828 extra=0x0
+[   1755.4ms] RAW-INPUT type=KEYBOARD hDevice=0x10045 makeCode=0x19 flags=0x0000 vkey=0x50 message=0x0100 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_00&Col01#a&f75c7e&0&0000#{884b96c3-56ef-11d1-bc8c-00a0c91405dd}"
+[   1755.5ms] HOOK-KEY   msg=0x0100(WM_KEYDOWN) vk=0x55 scan=0x16 flags=0x00000010[LLKHF_INJECTED(0x10)] time=27923828 extra=0x0
+[   1755.6ms] RAW-INPUT type=KEYBOARD hDevice=0x10045 makeCode=0x10 flags=0x0000 vkey=0x51 message=0x0100 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_00&Col01#a&f75c7e&0&0000#{884b96c3-56ef-11d1-bc8c-00a0c91405dd}"
+[   1755.7ms] HOOK-KEY   msg=0x0100(WM_KEYDOWN) vk=0x52 scan=0x13 flags=0x00000000[NONE] time=27923828 extra=0x52594B53
+[   1755.7ms] HOOK-KEY   msg=0x0100(WM_KEYDOWN) vk=0x56 scan=0x2F flags=0x00000010[LLKHF_INJECTED(0x10)] time=27923828 extra=0x0
+[   1755.9ms] RAW-INPUT type=KEYBOARD hDevice=0x10045 makeCode=0x13 flags=0x0000 vkey=0x52 message=0x0100 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_00&Col01#a&f75c7e&0&0000#{884b96c3-56ef-11d1-bc8c-00a0c91405dd}"
+[   1756.0ms] HOOK-KEY   msg=0x0100(WM_KEYDOWN) vk=0x53 scan=0x1F flags=0x00000000[NONE] time=27923828 extra=0x52594B53
+[   1756.1ms] RAW-INPUT type=KEYBOARD hDevice=0x10045 makeCode=0x1F flags=0x0000 vkey=0x53 message=0x0100 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_00&Col01#a&f75c7e&0&0000#{884b96c3-56ef-11d1-bc8c-00a0c91405dd}"
+[   1756.2ms] HOOK-KEY   msg=0x0100(WM_KEYDOWN) vk=0x54 scan=0x14 flags=0x00000000[NONE] time=27923828 extra=0x52594B53
+[   1756.4ms] RAW-INPUT type=KEYBOARD hDevice=0x10045 makeCode=0x14 flags=0x0000 vkey=0x54 message=0x0100 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_00&Col01#a&f75c7e&0&0000#{884b96c3-56ef-11d1-bc8c-00a0c91405dd}"
+[   1756.4ms] HOOK-KEY   msg=0x0100(WM_KEYDOWN) vk=0x55 scan=0x16 flags=0x00000000[NONE] time=27923828 extra=0x52594B53
+[   1756.6ms] RAW-INPUT type=KEYBOARD hDevice=0x10045 makeCode=0x16 flags=0x0000 vkey=0x55 message=0x0100 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_00&Col01#a&f75c7e&0&0000#{884b96c3-56ef-11d1-bc8c-00a0c91405dd}"
+[   1756.7ms] HOOK-KEY   msg=0x0100(WM_KEYDOWN) vk=0x56 scan=0x2F flags=0x00000000[NONE] time=27923828 extra=0x52594B53
+[   1756.9ms] RAW-INPUT type=KEYBOARD hDevice=0x10045 makeCode=0x2F flags=0x0000 vkey=0x56 message=0x0100 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_00&Col01#a&f75c7e&0&0000#{884b96c3-56ef-11d1-bc8c-00a0c91405dd}"
+[   2256.5ms] HOOK-KEY   msg=0x0101(WM_KEYUP) vk=0x56 scan=0x2F flags=0x00000090[LLKHF_INJECTED(0x10)] time=27924328 extra=0x0
+[   2256.7ms] HOOK-KEY   msg=0x0101(WM_KEYUP) vk=0x56 scan=0x2F flags=0x00000080[NONE] time=27924328 extra=0x52594B53
+[   2257.1ms] RAW-INPUT type=KEYBOARD hDevice=0x10045 makeCode=0x2F flags=0x0001 vkey=0x56 message=0x0101 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_00&Col01#a&f75c7e&0&0000#{884b96c3-56ef-11d1-bc8c-00a0c91405dd}"
+[   2257.2ms] HOOK-KEY   msg=0x0101(WM_KEYUP) vk=0x55 scan=0x16 flags=0x00000090[LLKHF_INJECTED(0x10)] time=27924328 extra=0x0
+[   2257.4ms] HOOK-KEY   msg=0x0101(WM_KEYUP) vk=0x55 scan=0x16 flags=0x00000080[NONE] time=27924328 extra=0x52594B53
+[   2257.4ms] HOOK-KEY   msg=0x0101(WM_KEYUP) vk=0x54 scan=0x14 flags=0x00000090[LLKHF_INJECTED(0x10)] time=27924328 extra=0x0
+[   2257.6ms] HOOK-KEY   msg=0x0101(WM_KEYUP) vk=0x53 scan=0x1F flags=0x00000090[LLKHF_INJECTED(0x10)] time=27924328 extra=0x0
+[   2257.7ms] HOOK-KEY   msg=0x0101(WM_KEYUP) vk=0x54 scan=0x14 flags=0x00000080[NONE] time=27924328 extra=0x52594B53
+[   2257.8ms] RAW-INPUT type=KEYBOARD hDevice=0x10045 makeCode=0x16 flags=0x0001 vkey=0x55 message=0x0101 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_00&Col01#a&f75c7e&0&0000#{884b96c3-56ef-11d1-bc8c-00a0c91405dd}"
+[   2258.0ms] HOOK-KEY   msg=0x0101(WM_KEYUP) vk=0x53 scan=0x1F flags=0x00000080[NONE] time=27924328 extra=0x52594B53
+[   2258.0ms] HOOK-KEY   msg=0x0101(WM_KEYUP) vk=0x52 scan=0x13 flags=0x00000090[LLKHF_INJECTED(0x10)] time=27924328 extra=0x0
+[   2258.1ms] RAW-INPUT type=KEYBOARD hDevice=0x10045 makeCode=0x14 flags=0x0001 vkey=0x54 message=0x0101 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_00&Col01#a&f75c7e&0&0000#{884b96c3-56ef-11d1-bc8c-00a0c91405dd}"
+[   2258.3ms] HOOK-KEY   msg=0x0101(WM_KEYUP) vk=0x51 scan=0x10 flags=0x00000090[LLKHF_INJECTED(0x10)] time=27924328 extra=0x0
+[   2258.3ms] HOOK-KEY   msg=0x0101(WM_KEYUP) vk=0x52 scan=0x13 flags=0x00000080[NONE] time=27924328 extra=0x52594B53
+[   2258.4ms] RAW-INPUT type=KEYBOARD hDevice=0x10045 makeCode=0x1F flags=0x0001 vkey=0x53 message=0x0101 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_00&Col01#a&f75c7e&0&0000#{884b96c3-56ef-11d1-bc8c-00a0c91405dd}"
+[   2258.6ms] HOOK-KEY   msg=0x0101(WM_KEYUP) vk=0x51 scan=0x10 flags=0x00000080[NONE] time=27924328 extra=0x52594B53
+[   2258.6ms] HOOK-KEY   msg=0x0101(WM_KEYUP) vk=0x50 scan=0x19 flags=0x00000090[LLKHF_INJECTED(0x10)] time=27924328 extra=0x0
+[   2258.7ms] RAW-INPUT type=KEYBOARD hDevice=0x10045 makeCode=0x13 flags=0x0001 vkey=0x52 message=0x0101 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_00&Col01#a&f75c7e&0&0000#{884b96c3-56ef-11d1-bc8c-00a0c91405dd}"
+[   2258.8ms] HOOK-KEY   msg=0x0101(WM_KEYUP) vk=0x4F scan=0x18 flags=0x00000090[LLKHF_INJECTED(0x10)] time=27924328 extra=0x0
+[   2258.9ms] HOOK-KEY   msg=0x0101(WM_KEYUP) vk=0x50 scan=0x19 flags=0x00000080[NONE] time=27924328 extra=0x52594B53
+[   2259.0ms] RAW-INPUT type=KEYBOARD hDevice=0x10045 makeCode=0x10 flags=0x0001 vkey=0x51 message=0x0101 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_00&Col01#a&f75c7e&0&0000#{884b96c3-56ef-11d1-bc8c-00a0c91405dd}"
+[   2259.1ms] RAW-INPUT type=KEYBOARD hDevice=0x10045 makeCode=0x19 flags=0x0001 vkey=0x50 message=0x0101 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_00&Col01#a&f75c7e&0&0000#{884b96c3-56ef-11d1-bc8c-00a0c91405dd}"
+[   2259.1ms] HOOK-KEY   msg=0x0101(WM_KEYUP) vk=0x4F scan=0x18 flags=0x00000080[NONE] time=27924328 extra=0x52594B53
+[   2259.2ms] HOOK-KEY   msg=0x0101(WM_KEYUP) vk=0x4E scan=0x31 flags=0x00000090[LLKHF_INJECTED(0x10)] time=27924328 extra=0x0
+[   2259.3ms] RAW-INPUT type=KEYBOARD hDevice=0x10045 makeCode=0x18 flags=0x0001 vkey=0x4F message=0x0101 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_00&Col01#a&f75c7e&0&0000#{884b96c3-56ef-11d1-bc8c-00a0c91405dd}"
+[   2259.4ms] HOOK-KEY   msg=0x0101(WM_KEYUP) vk=0x4D scan=0x32 flags=0x00000090[LLKHF_INJECTED(0x10)] time=27924328 extra=0x0
+[   2259.5ms] HOOK-KEY   msg=0x0101(WM_KEYUP) vk=0x4E scan=0x31 flags=0x00000080[NONE] time=27924328 extra=0x52594B53
+[   2259.7ms] RAW-INPUT type=KEYBOARD hDevice=0x10045 makeCode=0x31 flags=0x0001 vkey=0x4E message=0x0101 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_00&Col01#a&f75c7e&0&0000#{884b96c3-56ef-11d1-bc8c-00a0c91405dd}"
+[   2259.8ms] HOOK-KEY   msg=0x0101(WM_KEYUP) vk=0x4D scan=0x32 flags=0x00000080[NONE] time=27924328 extra=0x52594B53
+[   2259.8ms] HOOK-KEY   msg=0x0101(WM_KEYUP) vk=0x4C scan=0x26 flags=0x00000090[LLKHF_INJECTED(0x10)] time=27924328 extra=0x0
+[   2260.0ms] RAW-INPUT type=KEYBOARD hDevice=0x10045 makeCode=0x32 flags=0x0001 vkey=0x4D message=0x0101 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_00&Col01#a&f75c7e&0&0000#{884b96c3-56ef-11d1-bc8c-00a0c91405dd}"
+[   2260.0ms] HOOK-KEY   msg=0x0101(WM_KEYUP) vk=0x4B scan=0x25 flags=0x00000090[LLKHF_INJECTED(0x10)] time=27924328 extra=0x0
+[   2260.1ms] HOOK-KEY   msg=0x0101(WM_KEYUP) vk=0x4C scan=0x26 flags=0x00000080[NONE] time=27924328 extra=0x52594B53
+[   2260.3ms] RAW-INPUT type=KEYBOARD hDevice=0x10045 makeCode=0x26 flags=0x0001 vkey=0x4C message=0x0101 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_00&Col01#a&f75c7e&0&0000#{884b96c3-56ef-11d1-bc8c-00a0c91405dd}"
+[   2260.4ms] HOOK-KEY   msg=0x0101(WM_KEYUP) vk=0x4B scan=0x25 flags=0x00000080[NONE] time=27924328 extra=0x52594B53
+[   2260.5ms] HOOK-KEY   msg=0x0101(WM_KEYUP) vk=0x4A scan=0x24 flags=0x00000090[LLKHF_INJECTED(0x10)] time=27924328 extra=0x0
+[   2260.7ms] RAW-INPUT type=KEYBOARD hDevice=0x10045 makeCode=0x25 flags=0x0001 vkey=0x4B message=0x0101 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_00&Col01#a&f75c7e&0&0000#{884b96c3-56ef-11d1-bc8c-00a0c91405dd}"
+[   2260.8ms] HOOK-KEY   msg=0x0101(WM_KEYUP) vk=0x49 scan=0x17 flags=0x00000090[LLKHF_INJECTED(0x10)] time=27924328 extra=0x0
+[   2260.8ms] HOOK-KEY   msg=0x0101(WM_KEYUP) vk=0x4A scan=0x24 flags=0x00000080[NONE] time=27924328 extra=0x52594B53
+[   2261.0ms] RAW-INPUT type=KEYBOARD hDevice=0x10045 makeCode=0x24 flags=0x0001 vkey=0x4A message=0x0101 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_00&Col01#a&f75c7e&0&0000#{884b96c3-56ef-11d1-bc8c-00a0c91405dd}"
+[   2261.1ms] HOOK-KEY   msg=0x0101(WM_KEYUP) vk=0x49 scan=0x17 flags=0x00000080[NONE] time=27924328 extra=0x52594B53
+[   2261.2ms] HOOK-KEY   msg=0x0101(WM_KEYUP) vk=0x48 scan=0x23 flags=0x00000090[LLKHF_INJECTED(0x10)] time=27924328 extra=0x0
+[   2261.3ms] RAW-INPUT type=KEYBOARD hDevice=0x10045 makeCode=0x17 flags=0x0001 vkey=0x49 message=0x0101 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_00&Col01#a&f75c7e&0&0000#{884b96c3-56ef-11d1-bc8c-00a0c91405dd}"
+[   2261.4ms] HOOK-KEY   msg=0x0101(WM_KEYUP) vk=0x47 scan=0x22 flags=0x00000090[LLKHF_INJECTED(0x10)] time=27924328 extra=0x0
+[   2261.5ms] HOOK-KEY   msg=0x0101(WM_KEYUP) vk=0x48 scan=0x23 flags=0x00000080[NONE] time=27924328 extra=0x52594B53
+[   2261.6ms] RAW-INPUT type=KEYBOARD hDevice=0x10045 makeCode=0x23 flags=0x0001 vkey=0x48 message=0x0101 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_00&Col01#a&f75c7e&0&0000#{884b96c3-56ef-11d1-bc8c-00a0c91405dd}"
+[   2261.7ms] HOOK-KEY   msg=0x0101(WM_KEYUP) vk=0x47 scan=0x22 flags=0x00000080[NONE] time=27924328 extra=0x52594B53
+[   2261.8ms] HOOK-KEY   msg=0x0101(WM_KEYUP) vk=0x46 scan=0x21 flags=0x00000090[LLKHF_INJECTED(0x10)] time=27924328 extra=0x0
+[   2262.0ms] RAW-INPUT type=KEYBOARD hDevice=0x10045 makeCode=0x22 flags=0x0001 vkey=0x47 message=0x0101 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_00&Col01#a&f75c7e&0&0000#{884b96c3-56ef-11d1-bc8c-00a0c91405dd}"
+[   2262.1ms] HOOK-KEY   msg=0x0101(WM_KEYUP) vk=0x45 scan=0x12 flags=0x00000090[LLKHF_INJECTED(0x10)] time=27924328 extra=0x0
+[   2262.1ms] HOOK-KEY   msg=0x0101(WM_KEYUP) vk=0x46 scan=0x21 flags=0x00000080[NONE] time=27924328 extra=0x52594B53
+[   2262.4ms] RAW-INPUT type=KEYBOARD hDevice=0x10045 makeCode=0x21 flags=0x0001 vkey=0x46 message=0x0101 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_00&Col01#a&f75c7e&0&0000#{884b96c3-56ef-11d1-bc8c-00a0c91405dd}"
+[   2262.4ms] HOOK-KEY   msg=0x0101(WM_KEYUP) vk=0x45 scan=0x12 flags=0x00000080[NONE] time=27924328 extra=0x52594B53
+[   2262.5ms] HOOK-KEY   msg=0x0101(WM_KEYUP) vk=0x44 scan=0x20 flags=0x00000090[LLKHF_INJECTED(0x10)] time=27924328 extra=0x0
+[   2262.7ms] RAW-INPUT type=KEYBOARD hDevice=0x10045 makeCode=0x12 flags=0x0001 vkey=0x45 message=0x0101 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_00&Col01#a&f75c7e&0&0000#{884b96c3-56ef-11d1-bc8c-00a0c91405dd}"
+[   2262.7ms] HOOK-KEY   msg=0x0101(WM_KEYUP) vk=0x43 scan=0x2E flags=0x00000090[LLKHF_INJECTED(0x10)] time=27924328 extra=0x0
+[   2262.8ms] HOOK-KEY   msg=0x0101(WM_KEYUP) vk=0x44 scan=0x20 flags=0x00000080[NONE] time=27924328 extra=0x52594B53
+[   2263.0ms] RAW-INPUT type=KEYBOARD hDevice=0x10045 makeCode=0x20 flags=0x0001 vkey=0x44 message=0x0101 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_00&Col01#a&f75c7e&0&0000#{884b96c3-56ef-11d1-bc8c-00a0c91405dd}"
+[   2263.1ms] HOOK-KEY   msg=0x0101(WM_KEYUP) vk=0x43 scan=0x2E flags=0x00000080[NONE] time=27924328 extra=0x52594B53
+[   2263.1ms] HOOK-KEY   msg=0x0101(WM_KEYUP) vk=0x42 scan=0x30 flags=0x00000090[LLKHF_INJECTED(0x10)] time=27924328 extra=0x0
+[   2263.3ms] RAW-INPUT type=KEYBOARD hDevice=0x10045 makeCode=0x2E flags=0x0001 vkey=0x43 message=0x0101 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_00&Col01#a&f75c7e&0&0000#{884b96c3-56ef-11d1-bc8c-00a0c91405dd}"
+[   2263.4ms] HOOK-KEY   msg=0x0101(WM_KEYUP) vk=0x41 scan=0x1E flags=0x00000090[LLKHF_INJECTED(0x10)] time=27924328 extra=0x0
+[   2263.4ms] HOOK-KEY   msg=0x0101(WM_KEYUP) vk=0x42 scan=0x30 flags=0x00000080[NONE] time=27924328 extra=0x52594B53
+[   2263.6ms] RAW-INPUT type=KEYBOARD hDevice=0x10045 makeCode=0x30 flags=0x0001 vkey=0x42 message=0x0101 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_00&Col01#a&f75c7e&0&0000#{884b96c3-56ef-11d1-bc8c-00a0c91405dd}"
+[   2263.7ms] HOOK-KEY   msg=0x0101(WM_KEYUP) vk=0x41 scan=0x1E flags=0x00000080[NONE] time=27924328 extra=0x52594B53
+[   2263.7ms] HOOK-KEY   msg=0x0101(WM_KEYUP) vk=0x39 scan=0x0A flags=0x00000090[LLKHF_INJECTED(0x10)] time=27924328 extra=0x0
+[   2263.9ms] RAW-INPUT type=KEYBOARD hDevice=0x10045 makeCode=0x1E flags=0x0001 vkey=0x41 message=0x0101 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_00&Col01#a&f75c7e&0&0000#{884b96c3-56ef-11d1-bc8c-00a0c91405dd}"
+[   2264.0ms] HOOK-KEY   msg=0x0101(WM_KEYUP) vk=0x38 scan=0x09 flags=0x00000090[LLKHF_INJECTED(0x10)] time=27924328 extra=0x0
+[   2264.0ms] HOOK-KEY   msg=0x0101(WM_KEYUP) vk=0x39 scan=0x0A flags=0x00000080[NONE] time=27924328 extra=0x52594B53
+[   2264.2ms] RAW-INPUT type=KEYBOARD hDevice=0x10045 makeCode=0x0A flags=0x0001 vkey=0x39 message=0x0101 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_00&Col01#a&f75c7e&0&0000#{884b96c3-56ef-11d1-bc8c-00a0c91405dd}"
+[   2264.3ms] HOOK-KEY   msg=0x0101(WM_KEYUP) vk=0x38 scan=0x09 flags=0x00000080[NONE] time=27924328 extra=0x52594B53
+[   2264.3ms] HOOK-KEY   msg=0x0101(WM_KEYUP) vk=0x37 scan=0x08 flags=0x00000090[LLKHF_INJECTED(0x10)] time=27924328 extra=0x0
+[   2264.5ms] RAW-INPUT type=KEYBOARD hDevice=0x10045 makeCode=0x09 flags=0x0001 vkey=0x38 message=0x0101 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_00&Col01#a&f75c7e&0&0000#{884b96c3-56ef-11d1-bc8c-00a0c91405dd}"
+[   2264.6ms] HOOK-KEY   msg=0x0101(WM_KEYUP) vk=0x36 scan=0x07 flags=0x00000090[LLKHF_INJECTED(0x10)] time=27924328 extra=0x0
+[   2264.6ms] HOOK-KEY   msg=0x0101(WM_KEYUP) vk=0x37 scan=0x08 flags=0x00000080[NONE] time=27924328 extra=0x52594B53
+[   2264.8ms] RAW-INPUT type=KEYBOARD hDevice=0x10045 makeCode=0x08 flags=0x0001 vkey=0x37 message=0x0101 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_00&Col01#a&f75c7e&0&0000#{884b96c3-56ef-11d1-bc8c-00a0c91405dd}"
+[   2264.9ms] HOOK-KEY   msg=0x0101(WM_KEYUP) vk=0x36 scan=0x07 flags=0x00000080[NONE] time=27924328 extra=0x52594B53
+[   2264.9ms] HOOK-KEY   msg=0x0101(WM_KEYUP) vk=0x35 scan=0x06 flags=0x00000090[LLKHF_INJECTED(0x10)] time=27924328 extra=0x0
+[   2265.1ms] RAW-INPUT type=KEYBOARD hDevice=0x10045 makeCode=0x07 flags=0x0001 vkey=0x36 message=0x0101 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_00&Col01#a&f75c7e&0&0000#{884b96c3-56ef-11d1-bc8c-00a0c91405dd}"
+[   2265.2ms] HOOK-KEY   msg=0x0101(WM_KEYUP) vk=0x34 scan=0x05 flags=0x00000090[LLKHF_INJECTED(0x10)] time=27924328 extra=0x0
+[   2265.2ms] HOOK-KEY   msg=0x0101(WM_KEYUP) vk=0x35 scan=0x06 flags=0x00000080[NONE] time=27924328 extra=0x52594B53
+[   2265.4ms] RAW-INPUT type=KEYBOARD hDevice=0x10045 makeCode=0x06 flags=0x0001 vkey=0x35 message=0x0101 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_00&Col01#a&f75c7e&0&0000#{884b96c3-56ef-11d1-bc8c-00a0c91405dd}"
+[   2265.5ms] HOOK-KEY   msg=0x0101(WM_KEYUP) vk=0x34 scan=0x05 flags=0x00000080[NONE] time=27924328 extra=0x52594B53
+[   2265.5ms] HOOK-KEY   msg=0x0101(WM_KEYUP) vk=0x33 scan=0x04 flags=0x00000090[LLKHF_INJECTED(0x10)] time=27924328 extra=0x0
+[   2265.7ms] RAW-INPUT type=KEYBOARD hDevice=0x10045 makeCode=0x05 flags=0x0001 vkey=0x34 message=0x0101 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_00&Col01#a&f75c7e&0&0000#{884b96c3-56ef-11d1-bc8c-00a0c91405dd}"
+[   2265.8ms] HOOK-KEY   msg=0x0101(WM_KEYUP) vk=0x32 scan=0x03 flags=0x00000090[LLKHF_INJECTED(0x10)] time=27924328 extra=0x0
+[   2265.8ms] HOOK-KEY   msg=0x0101(WM_KEYUP) vk=0x33 scan=0x04 flags=0x00000080[NONE] time=27924328 extra=0x52594B53
+[   2266.0ms] RAW-INPUT type=KEYBOARD hDevice=0x10045 makeCode=0x04 flags=0x0001 vkey=0x33 message=0x0101 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_00&Col01#a&f75c7e&0&0000#{884b96c3-56ef-11d1-bc8c-00a0c91405dd}"
+[   2266.1ms] HOOK-KEY   msg=0x0101(WM_KEYUP) vk=0x32 scan=0x03 flags=0x00000080[NONE] time=27924328 extra=0x52594B53
+[   2266.2ms] HOOK-KEY   msg=0x0101(WM_KEYUP) vk=0x31 scan=0x02 flags=0x00000090[LLKHF_INJECTED(0x10)] time=27924328 extra=0x0
+[   2266.4ms] RAW-INPUT type=KEYBOARD hDevice=0x10045 makeCode=0x03 flags=0x0001 vkey=0x32 message=0x0101 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_00&Col01#a&f75c7e&0&0000#{884b96c3-56ef-11d1-bc8c-00a0c91405dd}"
+[   2266.5ms] HOOK-KEY   msg=0x0101(WM_KEYUP) vk=0x30 scan=0x0B flags=0x00000090[LLKHF_INJECTED(0x10)] time=27924328 extra=0x0
+[   2266.6ms] HOOK-KEY   msg=0x0101(WM_KEYUP) vk=0x31 scan=0x02 flags=0x00000080[NONE] time=27924328 extra=0x52594B53
+[   2266.7ms] RAW-INPUT type=KEYBOARD hDevice=0x10045 makeCode=0x02 flags=0x0001 vkey=0x31 message=0x0101 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_00&Col01#a&f75c7e&0&0000#{884b96c3-56ef-11d1-bc8c-00a0c91405dd}"
+[   2266.9ms] HOOK-KEY   msg=0x0101(WM_KEYUP) vk=0x30 scan=0x0B flags=0x00000080[NONE] time=27924328 extra=0x52594B53
+[   2267.3ms] RAW-INPUT type=KEYBOARD hDevice=0x10045 makeCode=0x0B flags=0x0001 vkey=0x30 message=0x0101 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_00&Col01#a&f75c7e&0&0000#{884b96c3-56ef-11d1-bc8c-00a0c91405dd}"
+[   8000.4ms] VHIDPROBE end: hookMouseEvents=0 hookKbdEvents=128 rawMouse=0 rawKbd=64

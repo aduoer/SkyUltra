@@ -1,0 +1,29 @@
+# ---- not published: large / third-party / private / build-intermediate ----
+# upstream Skypro clone (+ local .NET SDK download)
+/reference/
+# Open Rattle probe bundle (235 MB) and notes
+/rattle-probe/
+# unpacked Interception, driver probes, logs with local paths
+/probes/
+# early root-level probes
+/experiments/
+# personal assistant snapshots (never publish)
+/.alma-snapshots/
+# Rattle Windows toolchain (~136 MB) - obtain it yourself, see README
+/skyultra/toolchain/
+# early Rattle experiments (throwaway .exe/.dll/.pdb)
+/skyultra/experiments/
+# rustc scratch dir for Tester unit tests
+/skyultra/src/tester/tmp/
+
+# ---- build / debug byproducts ----
+*.pdb
+*.exp
+*.pyc
+__pycache__/
+.alma/
+
+# ---- local / OS junk ----
+Thumbs.db
+desktop.ini
+.DS_Store

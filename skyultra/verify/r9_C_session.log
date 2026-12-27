@@ -1,0 +1,23 @@
+[2026-12-27 10:13:22.017] tray: icon added active=0 dark_taskbar=false tip=Skypro
+[2026-12-27 10:13:22.017] ui: thread started
+[2026-12-27 10:13:22.018] wb_init: ready=1 pid=50648
+[2026-12-27 10:13:22.018] mirror: excludes set entries=13 bytes=272 worker_started=1
+[2026-12-27 10:13:22.018] mirror: worker started capture_source=PrintWindow mode=degraded (discover+count, KernelBlockedBlank recorded)
+[2026-12-27 10:13:22.018] skyultra: mirror excludes entries=13 rc=0
+[2026-12-27 10:13:22.019] mirror: stats protected=0 mirrored=0 frames=0 blocked=0
+[2026-12-27 10:13:22.019] skyultra: prefs key=Software\SkyUltraWpR9C accepted=1 mirror=1 auto_update=1 mode=1 lang_setting=0
+[2026-12-27 10:13:22.019] input-relay: WH_MOUSE_LL + WH_KEYBOARD_LL installed (async queue cap=256)
+[2026-12-27 10:13:22.041] vhid: no active kernel virtual HID driver found yet (will stay in Setup Gate)
+[2026-12-27 10:13:22.041] vhid: probe backend=none version=v1.0.1 installed=0 active=0 connected=0 kbdReady=0 pointingReady=0 versionMismatch=0 detail=interception.dll not found
+[2026-12-27 10:13:22.041] skyultra: input relay hooks_install rc=0 hooks_ready=1 relay_start rc=0
+[2026-12-27 10:13:22.042] relay: worker thread dpi per-monitor-v2 ok (GetDpiForSystem 96->144, cursor=(1775,1016)->(2662,1524) = physical)
+[2026-12-27 10:13:22.067] mirror: clear requested
+[2026-12-27 10:13:22.067] skyultra: started lang=0 setting=0 system=0 ready=0 capture=1 hooks=1 vhid=0 mock_ready=0 mock_lang=-1 reg_key=Software\SkyUltraWpR9C
+[2026-12-27 10:13:22.068] wb_pipe_start: listening path=\\.\pipe\skypro-aa12f34e-c0d8-44ff-b71c-343ddb8f2836 user_sid=S-1-5-21-1611491660-4025479281-3500272651-1001 bridge=\\.\pipe\skypro-vhid-6d6f1e21-d992-4ba7-8770-ce33b512beea
+[2026-12-27 10:13:22.069] skyultra: control pipe rc=0 path=\\.\pipe\skypro-aa12f34e-c0d8-44ff-b71c-343ddb8f2836 reg_rc=0
+[2026-12-27 10:13:25.458] tray: left click
+[2026-12-27 10:13:25.472] panel: shown frame=(1262,1071,372,359) ready=false bring=true noactivate=true
+[2026-12-27 10:13:25.472] skyultra: panel shown ready=0
+[2026-12-27 10:13:27.919] panel: click copy logs
+[2026-12-27 10:13:27.925] wb_copy_logs_tail: ok chars=2107 bytes=4216
+[2026-12-27 10:13:27.925] skyultra: copy logs tail rc=0

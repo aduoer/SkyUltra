@@ -1,0 +1,56 @@
+[2026-12-27 10:12:11.906] tray: icon added active=0 dark_taskbar=false tip=Skypro
+[2026-12-27 10:12:11.906] ui: thread started
+[2026-12-27 10:12:11.907] wb_init: ready=1 pid=49792
+[2026-12-27 10:12:11.907] mirror: excludes set entries=13 bytes=272 worker_started=1
+[2026-12-27 10:12:11.907] mirror: worker started capture_source=PrintWindow mode=degraded (discover+count, KernelBlockedBlank recorded)
+[2026-12-27 10:12:11.907] skyultra: mirror excludes entries=13 rc=0
+[2026-12-27 10:12:11.907] mirror: stats protected=0 mirrored=0 frames=0 blocked=0
+[2026-12-27 10:12:11.908] skyultra: prefs key=Software\SkyUltraWpR9B accepted=0 mirror=1 auto_update=1 mode=1 lang_setting=0
+[2026-12-27 10:12:11.908] input-relay: WH_MOUSE_LL + WH_KEYBOARD_LL installed (async queue cap=256)
+[2026-12-27 10:12:11.929] vhid: selected mock backend (--mock-ready)
+[2026-12-27 10:12:11.929] vhid: probe backend=mock version=v1.0.1 installed=1 active=1 connected=1 kbdReady=1 pointingReady=1 versionMismatch=0 detail=mock backend (--mock-ready); no real input is emitted
+[2026-12-27 10:12:11.929] skyultra: input relay hooks_install rc=0 hooks_ready=1 relay_start rc=0
+[2026-12-27 10:12:11.930] relay: worker thread dpi per-monitor-v2 ok (GetDpiForSystem 96->144, cursor=(1438,881)->(2157,1321) = physical)
+[2026-12-27 10:12:11.951] tray: icon state active=2 tip=Skypro 全部保护中（左键展开 · 右键菜单）
+[2026-12-27 10:12:11.952] skyultra: started lang=0 setting=0 system=0 ready=1 capture=1 hooks=1 vhid=1 mock_ready=1 mock_lang=-1 reg_key=Software\SkyUltraWpR9B
+[2026-12-27 10:12:11.973] panel: shown frame=(1340,1000,372,430) ready=true bring=true noactivate=true
+[2026-12-27 10:12:11.973] skyultra: first-run disclaimer auto-show rc=1
+[2026-12-27 10:12:11.974] wb_pipe_start: listening path=\\.\pipe\skypro-aa12f34e-c0d8-44ff-b71c-343ddb8f2836 user_sid=S-1-5-21-1611491660-4025479281-3500272651-1001 bridge=\\.\pipe\skypro-vhid-6d6f1e21-d992-4ba7-8770-ce33b512beea
+[2026-12-27 10:12:11.974] skyultra: control pipe rc=0 path=\\.\pipe\skypro-aa12f34e-c0d8-44ff-b71c-343ddb8f2836 reg_rc=0
+[2026-12-27 10:12:14.250] skyultra: mirror stats protected=0 mirrored=0 frames=0 blocked=0
+[2026-12-27 10:12:14.262] skyultra: panel shown ready=1
+[2026-12-27 10:12:15.891] panel: disclaimer agree
+[2026-12-27 10:12:15.892] skyultra: disclaimer v1 accepted rc=0
+[2026-12-27 10:12:16.997] panel: relayout size=372x277 frame=(1340,1153)
+[2026-12-27 10:12:17.404] panel: click toggle mirror (294,91)
+[2026-12-27 10:12:17.608] tray: icon state active=1 tip=Skypro 部分保护中（左键展开 · 右键菜单）
+[2026-12-27 10:12:17.612] mirror: clear requested
+[2026-12-27 10:12:17.615] skyultra: toggle mirror on=0 rc=0
+[2026-12-27 10:12:18.398] panel: click toggle mirror (294,91)
+[2026-12-27 10:12:18.596] tray: icon state active=2 tip=Skypro 全部保护中（左键展开 · 右键菜单）
+[2026-12-27 10:12:18.603] skyultra: toggle mirror on=1 rc=0
+[2026-12-27 10:12:19.392] panel: click copy logs
+[2026-12-27 10:12:19.397] wb_copy_logs_tail: ok chars=2894 bytes=5790
+[2026-12-27 10:12:19.397] skyultra: copy logs tail rc=0
+[2026-12-27 10:12:20.386] panel: click more (340,248)
+[2026-12-27 10:12:20.386] skyultra: more clicked at (340,248)
+[2026-12-27 10:12:20.386] panel: overflow menu flags=0x63 (probe)
+[2026-12-27 10:12:20.386] panel: overflow menu probe (not shown) items=14 [101=lang_auto,102=lang_zh,103=lang_en,108=test_panel,109=copy_logs,110=refresh,111=disclaimer,105=copy_pipe,104=log_folder,112=check_update,113=auto_update,114=restart,106=uninstall,107=quit] cmd=0
+[2026-12-27 10:12:24.845] tray: right click
+[2026-12-27 10:12:24.846] panel: hidden reason=tray_menu
+[2026-12-27 10:12:24.846] skyultra: panel hidden
+[2026-12-27 10:12:24.846] tray: menu flags=0x63 (probe)
+[2026-12-27 10:12:24.847] tray: menu probe (not shown) items=14 [2=toggle,5=check_update,1=open,6=refresh,7=copy_logs,8=open_log_file,9=disclaimer,10=uninstall,11=restart,12=auto_update,101=lang_auto,102=lang_zh,103=lang_en,3=quit] cmd=10
+[2026-12-27 10:12:24.851] panel: shown frame=(1340,1153,372,277) ready=true bring=true noactivate=true
+[2026-12-27 10:12:24.851] panel: uninstall confirm dialog opened
+[2026-12-27 10:12:24.851] skyultra: panel shown ready=1
+[2026-12-27 10:12:26.606] panel: dlg cancel
+[2026-12-27 10:12:26.814] skyultra: dialog canceled
+[2026-12-27 10:12:27.554] panel: click_outside pt_physical=(585,540) pt_logical=(390,360) rect=(1340,1153,1712,1430)
+[2026-12-27 10:12:27.555] panel: hidden reason=click_outside
+[2026-12-27 10:12:27.556] skyultra: panel hidden
+[2026-12-27 10:12:29.278] tray: left click
+[2026-12-27 10:12:29.282] panel: shown frame=(1340,1153,372,277) ready=true bring=true noactivate=true
+[2026-12-27 10:12:29.282] skyultra: panel shown ready=1
+[2026-12-27 10:12:30.710] panel: hidden reason=esc
+[2026-12-27 10:12:30.710] skyultra: panel hidden

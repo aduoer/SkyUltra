@@ -1,0 +1,154 @@
+#![dialect(Rust)]
+
+// Port of PR17 `Skypro.Core.Common.InputFilter`.
+// System keys and VK_PACKET (Unicode passthrough) must never be swallowed;
+// IME / text-input processes keep receiving raw physical events.
+
+/// VK_PACKET (0xE7) plus IME / language hotkeys that bypass interception.
+pub fn is_passthrough_vk(vk: u32) -> bool {
+    if vk == 0x5F || vk == 0xAD || vk == 0xAE || vk == 0xAF {
+        return true;
+    }
+    if vk >= 0xB0 && vk <= 0xB7 {
+        return true;
+    }
+    vk == 0xE7
+}
+
+fn find_sub(hay: &[u8], needle: &[u8]) -> bool {
+    if needle.is_empty() || hay.len() < needle.len() {
+        return false;
+    }
+    let mut i = 0usize;
+    while i + needle.len() <= hay.len() {
+        let mut j = 0usize;
+        let mut same = true;
+        while j < needle.len() {
+            if hay[i + j] != needle[j] {
+                same = false;
+                break;
+            }
+            j += 1;
+        }
+        if same {
+            return true;
+        }
+        i += 1;
+    }
+    false
+}
+
+fn ends_with(hay: &[u8], tail: &[u8]) -> bool {
+    if hay.len() < tail.len() {
+        return false;
+    }
+    let start = hay.len() - tail.len();
+    let mut i = 0usize;
+    while i < tail.len() {
+        if hay[start + i] != tail[i] {
+            return false;
+        }
+        i += 1;
+    }
+    true
+}
+
+fn eq_bytes(a: &[u8], b: &[u8]) -> bool {
+    if a.len() != b.len() {
+        return false;
+    }
+    let mut i = 0usize;
+    while i < a.len() {
+        if a[i] != b[i] {
+            return false;
+        }
+        i += 1;
+    }
+    true
+}
+
+/// True when `path` is an IME / text-input process that must keep receiving
+/// physical input directly (PR17 `IsInputMethodProcessPath`).
+pub fn is_input_method_process_path(path: &str) -> bool {
+    if path.is_empty() {
+        return false;
+    }
+    let lowered = path.to_lowercase();
+    let mut norm = String::new();
+    let mut chars = lowered.chars();
+    loop {
+        // Manual char iteration keeps this explicit; `chars()` yields owned chars here.
+        let next = chars.next();
+        match next {
+            Some(c) => {
+                if c == '/' {
+                    norm.push('\\');
+                } else {
+                    norm.push(c);
+                }
+            }
+            None => break,
+        }
+    }
+    let low = norm.as_bytes();
+    if find_sub(low, b"\\..\\") {
+        return false;
+    }
+    if ends_with(low, b"\\..") {
+        return false;
+    }
+    let in_win = find_sub(low, b"\\windows\\system32\\")
+        || find_sub(low, b"\\windows\\syswow64\\")
+        || find_sub(low, b"\\windows\\systemapps\\")
+        || find_sub(low, b"\\windows\\immersivecontrolpanel\\");
+    if !in_win {
+        return false;
+    }
+    let mut start = 0usize;
+    let mut i = 0usize;
+    while i < low.len() {
+        if low[i] == b'\\' {
+            start = i + 1;
+        }
+        i += 1;
+    }
+    let file = &low[start..];
+    eq_bytes(file, b"chsime.exe")
+        || eq_bytes(file, b"chtime.exe")
+        || eq_bytes(file, b"imjpuex.exe")
+        || eq_bytes(file, b"imkrtip.exe")
+        || eq_bytes(file, b"textinputhost.exe")
+        || eq_bytes(file, b"ctfmon.exe")
+        || eq_bytes(file, b"tabtip.exe")
+}
+
+/// Self-test: returns (passed, total).
+pub fn self_test() -> (i32, i32) {
+    let mut pass = 0i32;
+    let mut total = 0i32;
+    total += 1;
+    if is_passthrough_vk(0xE7) && is_passthrough_vk(0x5F) && is_passthrough_vk(0xB0) && !is_passthrough_vk(0x41) {
+        pass += 1;
+    }
+    total += 1;
+    if is_input_method_process_path("C:\\Windows\\System32\\InputMethod\\CHS\\ChsIME.exe") {
+        pass += 1;
+    }
+    total += 1;
+    if is_input_method_process_path("C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CBS\\TextInputHost.exe") {
+        pass += 1;
+    }
+    total += 1;
+    if !is_input_method_process_path("C:\\Windows\\System32\\..\\Temp\\ChsIME.exe") {
+        pass += 1;
+    }
+    total += 1;
+    if !is_input_method_process_path("C:\\Users\\alice\\Downloads\\ChsIME.exe") {
+        pass += 1;
+    }
+    total += 1;
+    if !is_input_method_process_path("") && !is_input_method_process_path("C:\\Windows\\System32\\cmd.exe") {
+        pass += 1;
+    }
+    (pass, total)
+}

@@ -1,0 +1,24 @@
+[    36ms] TARGET shown hwnd=0xF037C
+[    37ms] SetForegroundWindow=True foregroundIsOurs=True
+[   392ms] MODE unicode: 你好😀A units=5
+[   455ms] unicode unit 0x4F60 sent
+[   517ms] unicode unit 0x597D sent
+[   578ms] unicode unit 0xD83D sent
+[   639ms] unicode unit 0xDE00 sent
+[   701ms] unicode unit 0x0041 sent
+[   701ms] WND msg=0x0100 wParam=0xE7 lParam=0x1 (ç)
+[   702ms] WND msg=0x0102 wParam=0x4F60 lParam=0x1 (你)
+[   702ms] WND msg=0x0101 wParam=0xE7 lParam=0xC0000001 (ç)
+[   702ms] WND msg=0x0100 wParam=0xE7 lParam=0x1 (ç)
+[   702ms] WND msg=0x0102 wParam=0x597D lParam=0x1 (好)
+[   702ms] WND msg=0x0101 wParam=0xE7 lParam=0xC0000001 (ç)
+[   702ms] WND msg=0x0100 wParam=0xE7 lParam=0x1 (ç)
+[   702ms] WND msg=0x0102 wParam=0xD83D lParam=0x1 (�)
+[   702ms] WND msg=0x0101 wParam=0xE7 lParam=0xC0000001 (ç)
+[   702ms] WND msg=0x0100 wParam=0xE7 lParam=0x1 (ç)
+[   702ms] WND msg=0x0102 wParam=0xDE00 lParam=0x1 (�)
+[   702ms] WND msg=0x0101 wParam=0xE7 lParam=0xC0000001 (ç)
+[   702ms] WND msg=0x0100 wParam=0xE7 lParam=0x1 (ç)
+[   702ms] WND msg=0x0102 wParam=0x41 lParam=0x1 (A)
+[   702ms] WND msg=0x0101 wParam=0xE7 lParam=0xC0000001 (ç)
+[  1605ms] HARNESS exit

@@ -1,0 +1,8 @@
+[    35ms] TARGET shown hwnd=0x2A0362 bounds={X=300,Y=200,Width=500,Height=320}
+[    36ms] CURSOR SetCursorPos(500,330)=True now=(500,330) under=hWnd=0x2A0362 class="WindowsForms10.Window.8.app.0.34f5582_r6_ad1" title="SkyUltra R6 Mouse Target" isOurs=True
+[    44ms] SENDINPUT mouse LEFTDOWN (only) sent=1
+[    45ms] TARGET-WND hwnd=0x2A0362 msg=0x0201 wParam=0x1 clientXY=(197,104)
+[  1544ms] TARGET-WND hwnd=0x2A0362 msg=0x0202 wParam=0x0 clientXY=(197,104)
+[  2640ms] SENDINPUT mouse LEFTUP sent=1
+[  3139ms] HARNESS end
+[  3147ms] HARNESS exit

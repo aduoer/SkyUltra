@@ -1,0 +1,132 @@
+#![dialect(Rust)]
+
+pub const LANG_ZH: i32 = 0;
+pub const LANG_EN: i32 = 1;
+
+pub const SETTING_AUTO: i32 = 0;
+pub const SETTING_ZH: i32 = 1;
+pub const SETTING_EN: i32 = 2;
+
+/// PR17: LanguageSetting "zh"/"en"/auto + system language fallback.
+pub fn resolve(setting: i32, system_lang: i32) -> i32 {
+    if setting == SETTING_ZH {
+        LANG_ZH
+    } else if setting == SETTING_EN {
+        LANG_EN
+    } else if system_lang == LANG_EN {
+        LANG_EN
+    } else {
+        LANG_ZH
+    }
+}
+
+/// Pick the zh or en copy for the resolved language.
+pub fn s(lang: i32, zh: &str, en: &str) -> String {
+    if lang == LANG_EN {
+        String::from(en)
+    } else {
+        String::from(zh)
+    }
+}
+
+/// PR17 Localization.SystemAutoLabel: label for the "follow system" menu item
+/// (spec 02 F7). zh UI: 跟随系统 (中文)/(English); en UI: System (中文)/(English).
+pub fn auto_label(lang: i32, system_lang: i32) -> String {
+    if lang == LANG_ZH {
+        if system_lang == LANG_ZH {
+            String::from("跟随系统 (中文)")
+        } else {
+            String::from("跟随系统 (English)")
+        }
+    } else if system_lang == LANG_ZH {
+        String::from("System (中文)")
+    } else {
+        String::from("System (English)")
+    }
+}
+
+/// Parse a registry LanguageSetting string ("auto" / "zh" / "en",
+/// case-insensitive). Unknown or empty → SETTING_AUTO.
+pub fn parse_setting(text: &str) -> i32 {
+    let t = text.trim().to_lowercase();
+    if t == "zh" || t == "zh-cn" || t == "zh-hans" {
+        SETTING_ZH
+    } else if t == "en" || t == "en-us" || t == "en-gb" {
+        SETTING_EN
+    } else {
+        SETTING_AUTO
+    }
+}
+
+/// Registry value written back for a language setting.
+pub fn setting_to_string(setting: i32) -> String {
+    if setting == SETTING_ZH {
+        String::from("zh")
+    } else if setting == SETTING_EN {
+        String::from("en")
+    } else {
+        String::from("auto")
+    }
+}
+
+/// F12: iterate the preferred languages; ASCII prefix "zh" → zh, "en" → en;
+/// first match wins; default en.
+pub fn detect_system_lang(langs: &[&str]) -> i32 {
+    let mut i = 0;
+    while i < langs.len() {
+        let t = langs[i].trim().to_lowercase();
+        if t.len() >= 2 && &t[0..2] == "zh" {
+            return LANG_ZH;
+        }
+        if t.len() >= 2 && &t[0..2] == "en" {
+            return LANG_EN;
+        }
+        i = i + 1;
+    }
+    LANG_EN
+}
+
+/// Self test for localization (parse/label/detect).
+pub fn self_test() -> (i32, i32) {
+    let mut pass = 0;
+    let mut total = 0;
+    let mut t = 0;
+    let mut ok = 0;
+    t = t + 1;
+    if parse_setting("auto") == SETTING_AUTO && parse_setting(" ZH ") == SETTING_ZH
+        && parse_setting("en") == SETTING_EN && parse_setting("klingon") == SETTING_AUTO
+    {
+        ok = ok + 1;
+    }
+    t = t + 1;
+    if setting_to_string(SETTING_AUTO) == "auto" && setting_to_string(SETTING_ZH) == "zh"
+        && setting_to_string(SETTING_EN) == "en"
+    {
+        ok = ok + 1;
+    }
+    t = t + 1;
+    if auto_label(LANG_ZH, LANG_ZH) == "跟随系统 (中文)"
+        && auto_label(LANG_ZH, LANG_EN) == "跟随系统 (English)"
+        && auto_label(LANG_EN, LANG_ZH) == "System (中文)"
+        && auto_label(LANG_EN, LANG_EN) == "System (English)"
+    {
+        ok = ok + 1;
+    }
+    t = t + 1;
+    if detect_system_lang(&["zh-CN", "en-US"]) == LANG_ZH
+        && detect_system_lang(&["de-DE", "en-GB"]) == LANG_EN
+        && detect_system_lang(&["ja-JP"]) == LANG_EN
+        && detect_system_lang(&[]) == LANG_EN
+    {
+        ok = ok + 1;
+    }
+    t = t + 1;
+    if resolve(SETTING_ZH, LANG_EN) == LANG_ZH && resolve(SETTING_EN, LANG_ZH) == LANG_EN
+        && resolve(SETTING_AUTO, LANG_EN) == LANG_EN
+    {
+        ok = ok + 1;
+    }
+    pass = pass + ok;
+    total = total + t;
+    (pass, total)
+}

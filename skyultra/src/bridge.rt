@@ -1,0 +1,408 @@
+#![dialect(Rust)]
+
+// C ABI of `winbridge.dll` (see src/winbridge/lib.rs). Layouts must match
+// `src/winbridge/state.rs` exactly.
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct WbState {
+    pub ready: i32,
+    pub capture_ok: i32,
+    pub hooks_ok: i32,
+    pub vhid_ok: i32,
+    pub mirror_on: i32,
+    pub vhid_on: i32,
+    pub protected_windows: i32,
+    pub mirror_windows: i32,
+    pub vhid_relay_count: i32,
+    pub captured_frames: i32,
+    pub wda_blocked: i32,
+    pub unicode_passthrough: i32,
+    pub running_test: i32,
+    pub lang: i32,
+    pub lang_setting: i32,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct WbEvent {
+    pub kind: i32,
+    pub a: i32,
+    pub b: i32,
+}
+
+/// Counter snapshot returned by `wb_get_counters`. Layout must match
+/// `src/winbridge/state.rs` (WP-0 contract: all i32).
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct WbCounters {
+    pub vhid_relay: i32,
+    pub vhid_mouse_move: i32,
+    pub unicode_passthrough: i32,
+    pub physical_fast_path: i32,
+    pub cross_proc_wda_blocked: i32,
+}
+
+unsafe extern "C" {
+    fn wb_init() -> i32;
+    fn wb_shutdown() -> i32;
+    fn wb_next_event(ev: *mut WbEvent, timeout_ms: i32) -> i32;
+    fn wb_set_state(st: *const WbState) -> i32;
+    fn wb_set_text(slot: i32, ptr: *const u8, len: usize) -> i32;
+    fn wb_panel_toggle() -> i32;
+    fn wb_panel_show(bring: i32) -> i32;
+    fn wb_panel_hide() -> i32;
+    fn wb_panel_visible() -> i32;
+    fn wb_tray_active() -> i32;
+    fn wb_system_lang() -> i32;
+    fn wb_get_lang_setting() -> i32;
+    fn wb_set_lang_setting(v: i32) -> i32;
+    fn wb_open_log_folder() -> i32;
+    fn wb_get_log_path(ptr: *mut u8, cap: usize) -> i32;
+    fn wb_log(ptr: *const u8, len: usize) -> i32;
+    fn wb_debug_panel_rect(out: *mut i32) -> i32;
+
+    // ---- WP-0 contract freeze (see docs/plan/round1/wp0-contracts.md) ----
+    fn wb_abi_version() -> i32;
+    fn wb_state_sizeof() -> i32;
+    fn wb_set_flags(flags: u32) -> i32;
+    fn wb_set_menu_flags(flags: u32) -> i32;
+    fn wb_set_update_ver(ptr: *const u8, len: usize) -> i32;
+    fn wb_release_mutex() -> i32;
+    fn wb_reg_get_dword(
+        key_ptr: *const u8,
+        key_len: usize,
+        name_ptr: *const u8,
+        name_len: usize,
+        default_val: u32,
+    ) -> i32;
+    fn wb_reg_set_dword(
+        key_ptr: *const u8,
+        key_len: usize,
+        name_ptr: *const u8,
+        name_len: usize,
+        value: u32,
+    ) -> i32;
+    fn wb_reg_get_str(
+        key_ptr: *const u8,
+        key_len: usize,
+        name_ptr: *const u8,
+        name_len: usize,
+        buf: *mut u8,
+        cap: usize,
+    ) -> i32;
+    fn wb_reg_set_str(
+        key_ptr: *const u8,
+        key_len: usize,
+        name_ptr: *const u8,
+        name_len: usize,
+        val_ptr: *const u8,
+        val_len: usize,
+    ) -> i32;
+    fn wb_os_build() -> i32;
+    fn wb_restart_self() -> i32;
+    fn wb_open_log_file() -> i32;
+    fn wb_copy_logs_tail() -> i32;
+    fn wb_driver_probe(out: *mut u8, cap: usize) -> i32;
+    fn wb_driver_run(kind: i32, args_ptr: *const u8, args_len: usize) -> i32;
+    fn wb_hooks_install() -> i32;
+    fn wb_hooks_reinstall() -> i32;
+    fn wb_hooks_ready() -> i32;
+    fn wb_relay_start() -> i32;
+    fn wb_relay_stop() -> i32;
+    fn wb_vhid_reset_all() -> i32;
+    fn wb_get_counters(out: *mut WbCounters) -> i32;
+    fn wb_pipe_start(
+        ctrl_ptr: *const u8,
+        ctrl_len: usize,
+        bridge_ptr: *const u8,
+        bridge_len: usize,
+    ) -> i32;
+    fn wb_pipe_stop() -> i32;
+    fn wb_cmd_take(client_id: i32, buf: *mut u8, cap: usize) -> i32;
+    fn wb_cmd_reply(client_id: i32, ptr: *const u8, len: usize) -> i32;
+    fn wb_mirror_set_excludes(ptr: *const u8, len: usize) -> i32;
+    fn wb_mirror_clear() -> i32;
+    fn wb_tester_start(pid: i32, pipe_ptr: *const u8, pipe_len: usize) -> i32;
+    fn wb_tester_stop() -> i32;
+    fn wb_set_input_active(on: i32) -> i32;
+}
+
+pub fn init() -> i32 {
+    unsafe { wb_init() }
+}
+
+pub fn shutdown() -> i32 {
+    unsafe { wb_shutdown() }
+}
+
+/// Negative timeout blocks forever; None once the bridge is exiting.
+pub fn next_event(timeout_ms: i32) -> Option<WbEvent> {
+    let mut ev = WbEvent { kind: 0, a: 0, b: 0 };
+    let got = unsafe { wb_next_event(&mut ev as *mut WbEvent, timeout_ms) };
+    if got != 0 { Some(ev) } else { None }
+}
+
+pub fn set_state(st: &WbState) -> i32 {
+    unsafe { wb_set_state(st as *const WbState) }
+}
+
+pub fn set_text(slot: i32, text: &str) -> i32 {
+    unsafe { wb_set_text(slot, text.as_ptr(), text.len()) }
+}
+
+pub fn panel_toggle() -> i32 {
+    unsafe { wb_panel_toggle() }
+}
+
+pub fn panel_show(bring: bool) -> i32 {
+    unsafe { wb_panel_show(if bring { 1 } else { 0 }) }
+}
+
+pub fn panel_hide() -> i32 {
+    unsafe { wb_panel_hide() }
+}
+
+pub fn panel_visible() -> i32 {
+    unsafe { wb_panel_visible() }
+}
+
+pub fn tray_active() -> i32 {
+    unsafe { wb_tray_active() }
+}
+
+pub fn system_lang() -> i32 {
+    unsafe { wb_system_lang() }
+}
+
+pub fn lang_setting() -> i32 {
+    unsafe { wb_get_lang_setting() }
+}
+
+pub fn set_lang_setting(v: i32) -> i32 {
+    unsafe { wb_set_lang_setting(v) }
+}
+
+pub fn open_log_folder() -> i32 {
+    unsafe { wb_open_log_folder() }
+}
+
+pub fn log_path() -> Option<String> {
+    let mut buf = [0u8; 1024];
+    let n = unsafe { wb_get_log_path(buf.as_mut_ptr(), buf.len()) };
+    if n <= 0 {
+        return None;
+    }
+    match core::str::from_utf8(&buf[..n as usize]) {
+        Ok(v) => Some(String::from(v)),
+        Err(_) => None,
+    }
+}
+
+pub fn log_msg(text: &str) -> i32 {
+    unsafe { wb_log(text.as_ptr(), text.len()) }
+}
+
+// ---- WP-0 contract freeze thin wrappers (see docs/plan/round1/wp0-contracts.md) ----
+
+pub fn debug_panel_rect() -> Option<[i32; 4]> {
+    let mut out: [i32; 4] = [0, 0, 0, 0];
+    let shown = unsafe { wb_debug_panel_rect(out.as_mut_ptr()) };
+    if shown == 1 { Some(out) } else { None }
+}
+
+pub fn abi_version() -> i32 {
+    unsafe { wb_abi_version() }
+}
+
+pub fn state_sizeof() -> i32 {
+    unsafe { wb_state_sizeof() }
+}
+
+pub fn set_flags(flags: u32) -> i32 {
+    unsafe { wb_set_flags(flags) }
+}
+
+pub fn set_menu_flags(flags: u32) -> i32 {
+    unsafe { wb_set_menu_flags(flags) }
+}
+
+pub fn set_update_ver(text: &str) -> i32 {
+    unsafe { wb_set_update_ver(text.as_ptr(), text.len()) }
+}
+
+pub fn release_mutex() -> i32 {
+    unsafe { wb_release_mutex() }
+}
+
+pub fn reg_get_dword(key: &str, name: &str, default_val: u32) -> i32 {
+    unsafe { wb_reg_get_dword(key.as_ptr(), key.len(), name.as_ptr(), name.len(), default_val) }
+}
+
+pub fn reg_set_dword(key: &str, name: &str, value: u32) -> i32 {
+    unsafe { wb_reg_set_dword(key.as_ptr(), key.len(), name.as_ptr(), name.len(), value) }
+}
+
+pub fn reg_get_str(key: &str, name: &str) -> Option<String> {
+    let mut buf = [0u8; 1024];
+    let n = unsafe {
+        wb_reg_get_str(key.as_ptr(), key.len(), name.as_ptr(), name.len(), buf.as_mut_ptr(), buf.len())
+    };
+    if n <= 0 {
+        return None;
+    }
+    match core::str::from_utf8(&buf[..n as usize]) {
+        Ok(v) => Some(String::from(v)),
+        Err(_) => None,
+    }
+}
+
+pub fn reg_set_str(key: &str, name: &str, value: &str) -> i32 {
+    unsafe { wb_reg_set_str(key.as_ptr(), key.len(), name.as_ptr(), name.len(), value.as_ptr(), value.len()) }
+}
+
+pub fn os_build() -> i32 {
+    unsafe { wb_os_build() }
+}
+
+pub fn restart_self() -> i32 {
+    unsafe { wb_restart_self() }
+}
+
+pub fn open_log_file() -> i32 {
+    unsafe { wb_open_log_file() }
+}
+
+pub fn copy_logs_tail() -> i32 {
+    unsafe { wb_copy_logs_tail() }
+}
+
+pub fn driver_probe() -> Option<String> {
+    let mut buf = [0u8; 4096];
+    let n = unsafe { wb_driver_probe(buf.as_mut_ptr(), buf.len()) };
+    if n <= 0 {
+        return None;
+    }
+    match core::str::from_utf8(&buf[..n as usize]) {
+        Ok(v) => Some(String::from(v)),
+        Err(_) => None,
+    }
+}
+
+pub fn driver_run(kind: i32, args: &str) -> i32 {
+    unsafe { wb_driver_run(kind, args.as_ptr(), args.len()) }
+}
+
+pub fn hooks_install() -> i32 {
+    unsafe { wb_hooks_install() }
+}
+
+pub fn hooks_reinstall() -> i32 {
+    unsafe { wb_hooks_reinstall() }
+}
+
+pub fn hooks_ready() -> i32 {
+    unsafe { wb_hooks_ready() }
+}
+
+pub fn relay_start() -> i32 {
+    unsafe { wb_relay_start() }
+}
+
+pub fn relay_stop() -> i32 {
+    unsafe { wb_relay_stop() }
+}
+
+pub fn vhid_reset_all() -> i32 {
+    unsafe { wb_vhid_reset_all() }
+}
+
+pub fn get_counters() -> Option<WbCounters> {
+    let mut c = WbCounters {
+        vhid_relay: 0,
+        vhid_mouse_move: 0,
+        unicode_passthrough: 0,
+        physical_fast_path: 0,
+        cross_proc_wda_blocked: 0,
+    };
+    let rc = unsafe { wb_get_counters(&mut c as *mut WbCounters) };
+    if rc == 0 { Some(c) } else { None }
+}
+
+pub fn pipe_start(ctrl_name: &str, bridge_name: &str) -> i32 {
+    unsafe {
+        wb_pipe_start(ctrl_name.as_ptr(), ctrl_name.len(), bridge_name.as_ptr(), bridge_name.len())
+    }
+}
+
+pub fn pipe_stop() -> i32 {
+    unsafe { wb_pipe_stop() }
+}
+
+pub fn cmd_take(client_id: i32) -> Option<String> {
+    let mut buf = [0u8; 1024];
+    let n = unsafe { wb_cmd_take(client_id, buf.as_mut_ptr(), buf.len()) };
+    if n <= 0 {
+        return None;
+    }
+    match core::str::from_utf8(&buf[..n as usize]) {
+        Ok(v) => Some(String::from(v)),
+        Err(_) => None,
+    }
+}
+
+pub fn cmd_reply(client_id: i32, text: &str) -> i32 {
+    unsafe { wb_cmd_reply(client_id, text.as_ptr(), text.len()) }
+}
+
+pub fn mirror_set_excludes(text: &str) -> i32 {
+    unsafe { wb_mirror_set_excludes(text.as_ptr(), text.len()) }
+}
+
+pub fn mirror_clear() -> i32 {
+    unsafe { wb_mirror_clear() }
+}
+
+pub fn tester_start(pid: i32, pipe_name: &str) -> i32 {
+    unsafe { wb_tester_start(pid, pipe_name.as_ptr(), pipe_name.len()) }
+}
+
+pub fn tester_stop() -> i32 {
+    unsafe { wb_tester_stop() }
+}
+
+pub fn set_input_active(on: bool) -> i32 {
+    unsafe { wb_set_input_active(if on { 1 } else { 0 }) }
+}
+
+unsafe extern "C" {
+    fn wb_toast(code: i32) -> i32;
+}
+
+// ---- WP-I (round 4): append-only wrappers ----
+unsafe extern "C" {
+    fn wb_current_pid() -> i32;
+    fn wb_driver_probe_cached(out: *mut u8, cap: usize) -> i32;
+}
+
+pub fn current_pid() -> i32 {
+    unsafe { wb_current_pid() }
+}
+
+/// Cached VHID probe JSON (never disposes the backend; refreshed by the relay poll thread).
+pub fn driver_probe_cached() -> Option<String> {
+    let mut buf = [0u8; 4096];
+    let n = unsafe { wb_driver_probe_cached(buf.as_mut_ptr(), buf.len()) };
+    if n <= 0 {
+        return None;
+    }
+    match core::str::from_utf8(&buf[..n as usize]) {
+        Ok(v) => Some(String::from(v)),
+        Err(_) => None,
+    }
+}
+
+/// Show a toast (0 copied, 1 empty, 2 no file, else SLOT_TOAST_TEXT).
+pub fn toast(code: i32) -> i32 {
+    unsafe { wb_toast(code) }
+}

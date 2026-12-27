@@ -1,0 +1,471 @@
+#![dialect(Rust)]
+// Driver package constants + PowerShell argument construction + result-path toasts map.
+// Single source of truth for the command line passed to install_vhid.ps1 / uninstall_vhid.ps1.
+// See docs/plan/gap-remediation.md §5.2-A.
+//
+// Note: this module is intentionally dependency-free (does not import crate::json)
+// so it compiles even if main.rt has not yet declared `mod json;`.
+
+pub const INTERCEPTION_VERSION: &str = "v1.0.1";
+pub const INTERCEPTION_ZIP_NAME: &str = "Interception.zip";
+// Pinned SHA-256 (64-char UPPERCASE hex) of the official Interception v1.0.1 release
+// archive (oblitum/Interception releases/download/v1.0.1/Interception.zip), measured
+// from the offline package probes/vhid/dl/Interception.zip. skyultra/build.sh runs
+// tools/check_driver_pkg.py, which rejects the all-zero placeholder and any mismatch
+// with dist/driver/Interception.zip.
+pub const INTERCEPTION_ZIP_SHA256: &str =
+    "AD038963D6413055765128B0B931F6E765147C9916DBA79E65D872B261F9AF10";
+pub const INTERCEPTION_DOWNLOAD_URL: &str =
+    "https://github.com/oblitum/Interception/releases/download/v1.0.1/Interception.zip";
+
+pub const INSTALL_SCRIPT_NAME: &str = "install_vhid.ps1";
+pub const UNINSTALL_SCRIPT_NAME: &str = "uninstall_vhid.ps1";
+pub const INSTALL_RESULT_PATH: &str = "C:\\ProgramData\\Skypro\\install-result.json";
+pub const UNINSTALL_RESULT_PATH: &str = "C:\\ProgramData\\Skypro\\uninstall-result.json";
+
+const POWERSHELL_PREFIX: &str = "-NoProfile -NonInteractive -ExecutionPolicy Bypass -File ";
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct DriverPackage {
+    pub file: String,
+    pub sha256: String,
+    pub version: String,
+    pub download_url: String,
+    pub from_manifest: bool,
+}
+
+impl DriverPackage {
+    pub fn pinned() -> DriverPackage {
+        DriverPackage {
+            file: INTERCEPTION_ZIP_NAME.to_string(),
+            sha256: INTERCEPTION_ZIP_SHA256.to_string(),
+            version: INTERCEPTION_VERSION.to_string(),
+            download_url: INTERCEPTION_DOWNLOAD_URL.to_string(),
+            from_manifest: false,
+        }
+    }
+}
+
+/// The only place that constructs the install command line.
+/// `-LocalZipPath` is included only when `zip_path` is non-empty AND exists on disk
+/// (offline package first; otherwise the script downloads and still enforces `-ExpectedSha256`).
+pub fn install_args(script_path: &str, zip_path: &str, result_path: &str) -> String {
+    let pkg = load_package();
+    install_args_with_sha(
+        script_path,
+        zip_path,
+        result_path,
+        pkg.sha256.as_str(),
+        path_exists(zip_path),
+    )
+}
+
+/// The only place that constructs the uninstall command line.
+pub fn uninstall_args(script_path: &str, result_path: &str) -> String {
+    let mut out = String::new();
+    out.push_str(POWERSHELL_PREFIX);
+    quote_into(&mut out, script_path);
+    out.push_str(" -ResultPath ");
+    quote_into(&mut out, result_path);
+    out
+}
+
+/// Convenience wrapper for app.rt: resolves exe_dir/scripts + exe_dir/driver/<file>
+/// and the default install result path.
+pub fn default_install_args() -> String {
+    let script = script_path_for(INSTALL_SCRIPT_NAME);
+    let zip = zip_path_for_app();
+    install_args(script.as_str(), zip.as_str(), INSTALL_RESULT_PATH)
+}
+
+/// Convenience wrapper for app.rt: resolves exe_dir/scripts/uninstall_vhid.ps1.
+pub fn default_uninstall_args() -> String {
+    let script = script_path_for(UNINSTALL_SCRIPT_NAME);
+    uninstall_args(script.as_str(), UNINSTALL_RESULT_PATH)
+}
+
+pub fn script_path_for(name: &str) -> String {
+    join_path(exe_dir().as_str(), &format!("scripts\\{}", name))
+}
+
+pub fn zip_path_for_app() -> String {
+    let pkg = load_package();
+    join_path(exe_dir().as_str(), &format!("driver\\{}", pkg.file))
+}
+
+pub fn package_json_path() -> String {
+    join_path(exe_dir().as_str(), "driver\\package.json")
+}
+
+/// Runtime prefers `driver/package.json` (next to the exe); falls back to the
+/// built-in constants when the manifest is missing or invalid.
+pub fn load_package() -> DriverPackage {
+    let mut pkg = DriverPackage::pinned();
+    let text = match std::fs::read_to_string(package_json_path().as_str()) {
+        Ok(t) => t,
+        Err(_) => return pkg,
+    };
+    let parsed = parse_package_text(text.as_str());
+    match parsed {
+        Some(p) => pkg = p,
+        None => return pkg,
+    }
+    pkg.from_manifest = true;
+    pkg
+}
+
+/// Parses the flat `{file, sha256, version, downloadUrl}` manifest text.
+/// Invalid/missing sha256 falls back to the pinned constant (never an empty hash).
+pub fn parse_package_text(text: &str) -> Option<DriverPackage> {
+    let file = json_string_field(text, "file").unwrap_or(String::new());
+    let sha = json_string_field(text, "sha256").unwrap_or(String::new());
+    let version = json_string_field(text, "version").unwrap_or(String::new());
+    let url = json_string_field(text, "downloadUrl").unwrap_or(String::new());
+    if file.is_empty() && sha.is_empty() && version.is_empty() && url.is_empty() {
+        return None;
+    }
+    let base = DriverPackage::pinned();
+    let sha_ok = is_valid_sha256_hex(sha.as_str());
+    Some(DriverPackage {
+        file: if file.is_empty() { base.file } else { file },
+        sha256: if sha_ok { sha } else { base.sha256 },
+        version: if version.is_empty() { base.version } else { version },
+        download_url: if url.is_empty() { base.download_url } else { url },
+        from_manifest: true,
+    })
+}
+
+pub fn install_args_with_sha(
+    script_path: &str,
+    zip_path: &str,
+    result_path: &str,
+    sha256: &str,
+    include_zip: bool,
+) -> String {
+    let mut out = String::new();
+    out.push_str(POWERSHELL_PREFIX);
+    quote_into(&mut out, script_path);
+    out.push_str(" -ExpectedSha256 ");
+    out.push_str(if is_valid_sha256_hex(sha256) { sha256 } else { INTERCEPTION_ZIP_SHA256 });
+    if include_zip && !zip_path.is_empty() {
+        out.push_str(" -LocalZipPath ");
+        quote_into(&mut out, zip_path);
+    }
+    out.push_str(" -ResultPath ");
+    quote_into(&mut out, result_path);
+    out
+}
+
+pub fn is_valid_sha256_hex(s: &str) -> bool {
+    let bytes = s.as_bytes();
+    if bytes.len() != 64 {
+        return false;
+    }
+    let mut i = 0;
+    while i < bytes.len() {
+        let b = bytes[i];
+        let ok = (b >= b'0' && b <= b'9') || (b >= b'a' && b <= b'f') || (b >= b'A' && b <= b'F');
+        if !ok {
+            return false;
+        }
+        i += 1;
+    }
+    true
+}
+
+fn quote_into(out: &mut String, value: &str) {
+    out.push('"');
+    out.push_str(value);
+    out.push('"');
+}
+
+pub fn exe_dir() -> String {
+    let args = std::env::args().collect::<Vec<String>>();
+    if args.len() == 0 {
+        return String::new();
+    }
+    dir_of(args[0].as_str())
+}
+
+fn dir_of(path: &str) -> String {
+    let bytes = path.as_bytes();
+    let mut i = bytes.len();
+    while i > 0 {
+        i -= 1;
+        let b = bytes[i];
+        if b == b'\\' || b == b'/' {
+            return slice_to_string(bytes, i);
+        }
+    }
+    String::new()
+}
+
+fn slice_to_string(bytes: &[u8], end: usize) -> String {
+    match core::str::from_utf8(&bytes[..end]) {
+        Ok(s) => s.to_string(),
+        Err(_) => String::new(),
+    }
+}
+
+fn join_path(dir: &str, tail: &str) -> String {
+    if dir.is_empty() {
+        return tail.to_string();
+    }
+    let bytes = dir.as_bytes();
+    let last = bytes[bytes.len() - 1];
+    if last == b'\\' || last == b'/' {
+        format!("{}{}", dir, tail)
+    } else {
+        format!("{}\\{}", dir, tail)
+    }
+}
+
+fn path_exists(path: &str) -> bool {
+    if path.is_empty() {
+        return false;
+    }
+    match std::fs::metadata(path) {
+        Ok(_) => true,
+        Err(_) => false,
+    }
+}
+
+fn contains_sub(hay: &str, needle: &str) -> bool {
+    let h = hay.as_bytes();
+    let n = needle.as_bytes();
+    if n.len() == 0 {
+        return true;
+    }
+    if h.len() < n.len() {
+        return false;
+    }
+    let mut i = 0;
+    while i + n.len() <= h.len() {
+        let mut j = 0;
+        while j < n.len() && h[i + j] == n[j] {
+            j += 1;
+        }
+        if j == n.len() {
+            return true;
+        }
+        i += 1;
+    }
+    false
+}
+
+/// Value token following `-flag` in the produced command line (bare or quoted).
+pub fn flag_value(args: &str, flag: &str) -> Option<String> {
+    let mut want = false;
+    for tok in args.split_whitespace() {
+        if want {
+            return Some(tok.to_string());
+        }
+        if tok == flag {
+            want = true;
+        }
+    }
+    None
+}
+
+/// Minimal flat-JSON string field reader (no dependency on crate::json).
+fn json_string_field(text: &str, key: &str) -> Option<String> {
+    let bytes = text.as_bytes();
+    let needle = format!("\"{}\"", key);
+    let nb = needle.as_bytes();
+    let mut i = 0;
+    while i + nb.len() <= bytes.len() {
+        if slice_matches(bytes, i, nb) {
+            let mut j = i + nb.len();
+            while j < bytes.len() && is_ws(bytes[j]) {
+                j += 1;
+            }
+            if j < bytes.len() && bytes[j] == b':' {
+                j += 1;
+                while j < bytes.len() && is_ws(bytes[j]) {
+                    j += 1;
+                }
+                if j < bytes.len() && bytes[j] == b'"' {
+                    return read_json_string(bytes, j + 1);
+                }
+            }
+        }
+        i += 1;
+    }
+    None
+}
+
+fn slice_matches(bytes: &[u8], at: usize, needle: &[u8]) -> bool {
+    let mut k = 0;
+    while k < needle.len() {
+        if bytes[at + k] != needle[k] {
+            return false;
+        }
+        k += 1;
+    }
+    true
+}
+
+fn is_ws(b: u8) -> bool {
+    b == b' ' || b == b'\t' || b == b'\r' || b == b'\n'
+}
+
+fn read_json_string(bytes: &[u8], start: usize) -> Option<String> {
+    let mut out = String::new();
+    let mut i = start;
+    let mut seg = start;
+    while i < bytes.len() {
+        let b = bytes[i];
+        if b == b'"' {
+            out.push_str(slice_utf8_range(bytes, seg, i).as_str());
+            return Some(out);
+        }
+        if b == b'\\' {
+            out.push_str(slice_utf8_range(bytes, seg, i).as_str());
+            i += 1;
+            if i >= bytes.len() {
+                return None;
+            }
+            let esc = bytes[i];
+            if esc == b'n' {
+                out.push('\n');
+            } else if esc == b'r' {
+                out.push('\r');
+            } else if esc == b't' {
+                out.push('\t');
+            } else if esc == b'"' {
+                out.push('"');
+            } else if esc == b'\\' {
+                out.push('\\');
+            } else if esc == b'/' {
+                out.push('/');
+            } else {
+                out.push(esc as char);
+            }
+            i += 1;
+            seg = i;
+        } else {
+            i += 1;
+        }
+    }
+    None
+}
+
+fn slice_utf8_range(bytes: &[u8], from: usize, to: usize) -> String {
+    if to <= from {
+        return String::new();
+    }
+    match core::str::from_utf8(&bytes[from..to]) {
+        Ok(s) => s.to_string(),
+        Err(_) => String::new(),
+    }
+}
+
+// ---------- Self test ----------
+
+pub fn self_test() -> (i32, i32) {
+    let mut pass = 0;
+    let mut total = 0;
+
+    // 1. pinned sha256 constant is 64 hex chars
+    total += 1;
+    if is_valid_sha256_hex(INTERCEPTION_ZIP_SHA256)
+        && !is_valid_sha256_hex("")
+        && !is_valid_sha256_hex("abc")
+        && !is_valid_sha256_hex("zz00000000000000000000000000000000000000000000000000000000000000")
+    {
+        pass += 1;
+    }
+
+    // 2. install_args carries -ExpectedSha256 with 64-hex value + -ResultPath always
+    total += 1;
+    let script = "C:\\SkyUltra\\scripts\\install_vhid.ps1";
+    let result = INSTALL_RESULT_PATH;
+    let args = install_args(script, "", result);
+    let sha_tok = flag_value(args.as_str(), "-ExpectedSha256");
+    if contains_sub(args.as_str(), "-File \"C:\\SkyUltra\\scripts\\install_vhid.ps1\"")
+        && contains_sub(args.as_str(), "-ExpectedSha256 ")
+        && contains_sub(args.as_str(), &format!("-ResultPath \"{}\"", result))
+        && contains_sub(args.as_str(), "-NoProfile")
+        && contains_sub(args.as_str(), "-NonInteractive")
+        && contains_sub(args.as_str(), "-ExecutionPolicy Bypass")
+        && flag_value(args.as_str(), "-LocalZipPath").is_none()
+    {
+        if let Some(sha) = sha_tok {
+            if is_valid_sha256_hex(sha.as_str()) {
+                pass += 1;
+            }
+        }
+    }
+
+    // 3. install_args carries -LocalZipPath when the package exists on disk
+    total += 1;
+    let mut tmp = String::new();
+    match std::env::var("TEMP") {
+        Ok(v) => tmp.push_str(v.as_str()),
+        Err(_) => tmp.push_str("."),
+    }
+    tmp.push_str("\\skyultra_driver_pkg_selftest_zip.tmp");
+    let wrote = match std::fs::write(tmp.as_str(), "x") {
+        Ok(_) => true,
+        Err(_) => false,
+    };
+    if wrote {
+        let with_zip = install_args(script, tmp.as_str(), result);
+        let ok = flag_value(with_zip.as_str(), "-LocalZipPath").is_some()
+            && contains_sub(with_zip.as_str(), tmp.as_str());
+        match std::fs::remove_file(tmp.as_str()) {
+            Ok(_) => {}
+            Err(_) => {}
+        }
+        if ok {
+            pass += 1;
+        }
+    }
+
+    // 4. uninstall_args has -File + -ResultPath, never -ExpectedSha256
+    total += 1;
+    let uargs = uninstall_args("C:\\SkyUltra\\scripts\\uninstall_vhid.ps1", UNINSTALL_RESULT_PATH);
+    if contains_sub(uargs.as_str(), "-File \"C:\\SkyUltra\\scripts\\uninstall_vhid.ps1\"")
+        && contains_sub(
+            uargs.as_str(),
+            &format!("-ResultPath \"{}\"", UNINSTALL_RESULT_PATH),
+        )
+        && !contains_sub(uargs.as_str(), "-ExpectedSha256")
+        && !contains_sub(uargs.as_str(), "-LocalZipPath")
+    {
+        pass += 1;
+    }
+
+    // 5. package manifest parsing + fallback for bad hash
+    total += 1;
+    let manifest = "{\"file\":\"Interception.zip\",\"sha256\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"version\":\"v1.0.1\",\"downloadUrl\":\"https://example.invalid/x.zip\"}";
+    let mut ok5 = false;
+    if let Some(p) = parse_package_text(manifest) {
+        if p.file == "Interception.zip"
+            && p.version == "v1.0.1"
+            && p.download_url == "https://example.invalid/x.zip"
+            && is_valid_sha256_hex(p.sha256.as_str())
+        {
+            if let Some(bad) = parse_package_text("{\"sha256\":\"short\"}") {
+                if bad.sha256 == INTERCEPTION_ZIP_SHA256 {
+                    ok5 = true;
+                }
+            }
+        }
+    }
+    if ok5 {
+        pass += 1;
+    }
+
+    // 6. missing manifest falls back to pinned constants
+    total += 1;
+    let base = DriverPackage::pinned();
+    if base.sha256 == INTERCEPTION_ZIP_SHA256
+        && base.file == INTERCEPTION_ZIP_NAME
+        && base.version == INTERCEPTION_VERSION
+    {
+        pass += 1;
+    }
+
+    (pass, total)
+}

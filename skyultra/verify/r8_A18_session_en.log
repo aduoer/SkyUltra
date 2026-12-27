@@ -1,0 +1,67 @@
+[2026-12-27 08:43:25.375] tray: right click
+[2026-12-27 08:43:25.376] panel: hidden reason=tray_menu
+[2026-12-27 08:43:25.377] skyultra: panel hidden
+[2026-12-27 08:43:25.377] tray: menu flags=0x61 (probe)
+[2026-12-27 08:43:25.377] tray: menu probe (not shown) items=14 [2=toggle,5=check_update,1=open,6=refresh,7=copy_logs,8=open_log_file,9=disclaimer,10=uninstall,11=restart,12=auto_update,101=lang_auto,102=lang_zh,103=lang_en,3=quit] cmd=3
+[2026-12-27 08:43:25.377] skyultra: quit requested
+[2026-12-27 08:43:25.378] wb_pipe_stop: stopped
+[2026-12-27 08:43:25.378] wb_tester_stop: no tester running
+[2026-12-27 08:43:25.428] vhid-bridge reset before exit
+[2026-12-27 08:43:25.428] vhid-bridge reset before exit
+[2026-12-27 08:43:25.428] tray: icon removed
+[2026-12-27 08:43:25.429] ui: shutdown requested
+[2026-12-27 08:43:25.429] ui: message loop ended
+[2026-12-27 08:43:25.431] wb_shutdown: done
+[2026-12-27 08:43:25.431] skyultra: shutdown tester_stop=-1 relay_stop=0 vhid_reset=0 bridge=0
+[2026-12-27 08:43:25.431] skyultra: exit
+[2026-12-27 08:43:34.850] tray: icon added active=0 dark_taskbar=false tip=Skypro
+[2026-12-27 08:43:34.850] ui: thread started
+[2026-12-27 08:43:34.850] wb_init: ready=1 pid=14808
+[2026-12-27 08:43:34.850] mirror: excludes set entries=13 bytes=272 worker_started=1
+[2026-12-27 08:43:34.851] mirror: worker started capture_source=PrintWindow mode=degraded (discover+count, KernelBlockedBlank recorded)
+[2026-12-27 08:43:34.851] skyultra: mirror excludes entries=13 rc=0
+[2026-12-27 08:43:34.851] mirror: stats protected=0 mirrored=0 frames=0 blocked=0
+[2026-12-27 08:43:34.851] skyultra: prefs key=Software\SkyUltraR8A18 accepted=1 mirror=0 auto_update=1 mode=0 lang_setting=0
+[2026-12-27 08:43:34.851] input-relay: WH_MOUSE_LL + WH_KEYBOARD_LL installed (async queue cap=256)
+[2026-12-27 08:43:34.872] vhid: selected mock backend (--mock-ready)
+[2026-12-27 08:43:34.872] vhid: probe backend=mock version=v1.0.1 installed=1 active=1 connected=1 kbdReady=1 pointingReady=1 versionMismatch=0 detail=mock backend (--mock-ready); no real input is emitted
+[2026-12-27 08:43:34.872] skyultra: input relay hooks_install rc=0 hooks_ready=1 relay_start rc=0
+[2026-12-27 08:43:34.873] relay: worker thread dpi per-monitor-v2 ok (GetDpiForSystem 96->144, cursor=(1449,1400)->(2173,2100) = physical)
+[2026-12-27 08:43:34.891] mirror: clear requested
+[2026-12-27 08:43:34.891] skyultra: started lang=1 setting=0 system=0 ready=1 capture=1 hooks=1 vhid=1 mock_ready=1 mock_lang=1 reg_key=Software\SkyUltraR8A18
+[2026-12-27 08:43:34.892] wb_pipe_start: listening path=\\.\pipe\skypro-aa12f34e-c0d8-44ff-b71c-343ddb8f2836 user_sid=S-1-5-21-1611491660-4025479281-3500272651-1001 bridge=\\.\pipe\skypro-vhid-6d6f1e21-d992-4ba7-8770-ce33b512beea
+[2026-12-27 08:43:34.892] skyultra: control pipe rc=0 path=\\.\pipe\skypro-aa12f34e-c0d8-44ff-b71c-343ddb8f2836 reg_rc=0
+[2026-12-27 08:43:34.910] mirror: clear requested
+[2026-12-27 08:43:34.926] mirror: clear requested
+[2026-12-27 08:43:34.927] skyultra: mirror stats protected=0 mirrored=0 frames=0 blocked=0
+[2026-12-27 08:43:36.069] mirror: clear requested
+[2026-12-27 08:43:37.661] tray: left click
+[2026-12-27 08:43:37.670] panel: shown frame=(1262,1153,372,277) ready=true bring=true noactivate=true
+[2026-12-27 08:43:37.670] skyultra: panel shown ready=1
+[2026-12-27 08:43:38.460] tray: right click
+[2026-12-27 08:43:38.461] panel: hidden reason=tray_menu
+[2026-12-27 08:43:38.461] skyultra: panel hidden
+[2026-12-27 08:43:38.461] tray: menu flags=0x61 (probe)
+[2026-12-27 08:43:38.461] tray: menu probe (not shown) items=14 [2=toggle,5=check_update,1=open,6=refresh,7=copy_logs,8=open_log_file,9=disclaimer,10=uninstall,11=restart,12=auto_update,101=lang_auto,102=lang_zh,103=lang_en,3=quit] cmd=10
+[2026-12-27 08:43:38.464] panel: shown frame=(1262,1153,372,277) ready=true bring=true noactivate=true
+[2026-12-27 08:43:38.464] panel: uninstall confirm dialog opened
+[2026-12-27 08:43:38.464] skyultra: panel shown ready=1
+[2026-12-27 08:43:39.813] panel: dlg cancel
+[2026-12-27 08:43:39.931] mirror: clear requested
+[2026-12-27 08:43:39.932] skyultra: dialog canceled
+[2026-12-27 08:43:40.969] tray: right click
+[2026-12-27 08:43:40.970] panel: hidden reason=tray_menu
+[2026-12-27 08:43:40.970] skyultra: panel hidden
+[2026-12-27 08:43:40.970] tray: menu flags=0x61 (probe)
+[2026-12-27 08:43:40.970] tray: menu probe (not shown) items=14 [2=toggle,5=check_update,1=open,6=refresh,7=copy_logs,8=open_log_file,9=disclaimer,10=uninstall,11=restart,12=auto_update,101=lang_auto,102=lang_zh,103=lang_en,3=quit] cmd=3
+[2026-12-27 08:43:40.971] skyultra: quit requested
+[2026-12-27 08:43:40.971] wb_pipe_stop: stopped
+[2026-12-27 08:43:40.971] wb_tester_stop: no tester running
+[2026-12-27 08:43:41.007] vhid-bridge reset before exit
+[2026-12-27 08:43:41.008] vhid-bridge reset before exit
+[2026-12-27 08:43:41.008] tray: icon removed
+[2026-12-27 08:43:41.009] ui: shutdown requested
+[2026-12-27 08:43:41.009] ui: message loop ended
+[2026-12-27 08:43:41.009] wb_shutdown: done
+[2026-12-27 08:43:41.009] skyultra: shutdown tester_stop=-1 relay_stop=0 vhid_reset=0 bridge=0
+[2026-12-27 08:43:41.010] skyultra: exit

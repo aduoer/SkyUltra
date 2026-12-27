@@ -1,0 +1,735 @@
+#![dialect(Rust)]
+// WP-A core logic (Rattle): flag packing, view/tray/footer state derivation,
+// force-lock state machine, VHID probe decoding, driver-result decoding and
+// the explicit shutdown sequence. Pure functions only (no DLL state).
+
+use crate::bridge;
+use crate::json::{JsonValue, obj_get, parse};
+
+// ---------- Contract constants (docs/plan/round1/wp0-contracts.md) ----------
+
+/// wb_abi_version(): (60 << 16) | 96.
+pub const ABI_VERSION: i32 = 3932256;
+/// Windows 10 2004 (G-07 row 1 capture prerequisite).
+pub const MIN_OS_BUILD: i32 = 19041;
+pub const REG_KEY_DEFAULT: &str = "Software\\Skypro";
+
+// WbState.flags bits (wp0-contracts §5).
+pub const FLAG_VHID_SWALLOW: u32 = 1;
+pub const FLAG_MIRROR_ON: u32 = 2;
+pub const FLAG_DISCLAIMER_VISIBLE: u32 = 4;
+pub const FLAG_PANEL_DISMISS_CLICK: u32 = 8;
+pub const FLAG_DRIVER_BUSY: u32 = 16;
+pub const FLAG_TESTER_ALIVE: u32 = 32;
+pub const FLAG_TRAY_SHIFT: u32 = 6;
+pub const FLAG_TRAY_MASK: u32 = 192;
+pub const FLAG_VIEW_SHIFT: u32 = 8;
+pub const FLAG_VIEW_MASK: u32 = 768;
+
+// Menu flags bits (wp0-contracts §6).
+pub const MENU_FLAG_TOGGLE_ALL_ENABLED: u32 = 1;
+pub const MENU_FLAG_TOGGLE_ALL_CHECKED: u32 = 2;
+pub const MENU_FLAG_CHECK_UPDATE_ENABLED: u32 = 4;
+pub const MENU_FLAG_HAS_UPDATE: u32 = 8;
+pub const MENU_FLAG_DISCLAIMER_DISABLED: u32 = 16;
+pub const MENU_FLAG_UNINSTALL_ENABLED: u32 = 32;
+pub const MENU_FLAG_AUTO_UPDATE_CHECKED: u32 = 64;
+pub const MENU_FLAG_TOOLS_BUSY: u32 = 128;
+
+// View ids (panel.rs view() 0/1/2).
+pub const VIEW_DISCLAIMER: i32 = 0;
+pub const VIEW_GATE: i32 = 1;
+pub const VIEW_DASHBOARD: i32 = 2;
+
+// Tray states (wp0-contracts §5: 0=full, 1=partial, 2=idle).
+pub const TRAY_FULL: i32 = 0;
+pub const TRAY_PARTIAL: i32 = 1;
+pub const TRAY_IDLE: i32 = 2;
+
+// Footer states (G-15).
+pub const FOOTER_AGREE: i32 = 0;
+pub const FOOTER_DISCLAIMER: i32 = 1;
+pub const FOOTER_SETUP: i32 = 2;
+pub const FOOTER_RUNNING: i32 = 3;
+pub const FOOTER_MIRROR_ONLY: i32 = 4;
+pub const FOOTER_HID_ONLY: i32 = 5;
+pub const FOOTER_PAUSED: i32 = 6;
+
+// Row 3 VHID sub-states (G-08).
+pub const VHID_READY: i32 = 0;
+pub const VHID_NOT_ACTIVE: i32 = 1;
+pub const VHID_VERSION_MISMATCH: i32 = 2;
+pub const VHID_MISSING: i32 = 3;
+
+// Dashboard row 1 sub-state (G-14).
+pub const MIRROR_SUB_PAUSED: i32 = 0;
+pub const MIRROR_SUB_MIRRORS: i32 = 1;
+pub const MIRROR_SUB_WATCHING: i32 = 2;
+
+// Force-lock state machine (PR17 ForceLockStateMachine).
+pub const FORCE_LOCK_NONE: i32 = 0;
+pub const FORCE_LOCK_ARMED: i32 = 1;
+pub const FORCE_LOCK_OFFLINE: i32 = 2;
+
+// EV_DLG_CONFIRM / EV_DLG_CANCEL `a` kinds (wp0-contracts §3).
+pub const DLG_KIND_UNINSTALL: i32 = 0;
+pub const DLG_KIND_DISCLAIMER: i32 = 1;
+
+// InputMode registry values (G-33).
+pub const INPUT_MODE_OFF: i32 = 0;
+pub const INPUT_MODE_VHID: i32 = 1;
+
+// Driver run kinds (kept here until WP-D pins driver.rs; stub returns -1).
+pub const DRIVER_KIND_INSTALL: i32 = 1;
+pub const DRIVER_KIND_UNINSTALL: i32 = 2;
+/// ERROR_CANCELLED / ShellExecuteEx UAC cancel code (G-10/G-11).
+pub const DRIVER_CODE_CANCELLED: i32 = 1223;
+
+// ---------- Force-lock state machine ----------
+
+#[derive(Clone, Copy)]
+pub struct ForceLockMachine {
+    state: i32,
+}
+
+impl ForceLockMachine {
+    pub fn new() -> ForceLockMachine {
+        ForceLockMachine { state: FORCE_LOCK_NONE }
+    }
+
+    pub fn state(&self) -> i32 {
+        self.state
+    }
+
+    pub fn is_active(&self) -> bool {
+        self.state != FORCE_LOCK_NONE
+    }
+
+    /// G-11 ForceLockAndClearMirrors.
+    pub fn engage(&mut self) {
+        self.state = FORCE_LOCK_ARMED;
+    }
+
+    /// G-11 ReleaseForceLock (cancel / failure rollback).
+    pub fn release(&mut self) {
+        self.state = FORCE_LOCK_NONE;
+    }
+
+    /// PR17 `ObserveVhidReady(vhidReady, fresh)`: returns IsActive.
+    pub fn observe_vhid_ready(&mut self, vhid_ready: bool, fresh: bool) -> bool {
+        if self.state == FORCE_LOCK_NONE {
+            return false;
+        }
+        let mut desired = self.state;
+        if self.state == FORCE_LOCK_ARMED {
+            if !vhid_ready {
+                desired = FORCE_LOCK_OFFLINE;
+            }
+        } else if fresh && vhid_ready {
+            desired = FORCE_LOCK_NONE;
+        }
+        if desired != self.state {
+            self.state = desired;
+        }
+        self.state != FORCE_LOCK_NONE
+    }
+}
+
+// ---------- VHID probe decode ----------
+
+#[derive(Clone)]
+pub struct VhidInfo {
+    pub probe_ok: bool,
+    pub bridge_online: bool,
+    pub installed: bool,
+    pub connected: bool,
+    pub active: bool,
+    pub kbd_ready: bool,
+    pub pointing_ready: bool,
+    pub version_mismatch: bool,
+    pub version: String,
+    pub expected_version: String,
+}
+
+impl VhidInfo {
+    /// Probe unavailable / unparsable: nothing installed as far as we know.
+    pub fn unknown() -> VhidInfo {
+        VhidInfo {
+            probe_ok: false,
+            bridge_online: false,
+            installed: false,
+            connected: false,
+            active: false,
+            kbd_ready: false,
+            pointing_ready: false,
+            version_mismatch: false,
+            version: String::new(),
+            expected_version: String::new(),
+        }
+    }
+
+    /// `--mock-ready`: pretend the kernel bridge is online and ready.
+    pub fn mock_ready() -> VhidInfo {
+        VhidInfo {
+            probe_ok: true,
+            bridge_online: true,
+            installed: true,
+            connected: true,
+            active: true,
+            kbd_ready: true,
+            pointing_ready: true,
+            version_mismatch: false,
+            version: String::from("mock"),
+            expected_version: String::from("mock"),
+        }
+    }
+}
+
+/// Coerce JSON bool / int / float / string into a bool (G-08 probe is lenient).
+fn val_bool(v: &JsonValue) -> Option<bool> {
+    match v {
+        JsonValue::Bool(b) => Some(*b),
+        JsonValue::Int(n) => Some(*n != 0),
+        JsonValue::Float(f) => Some(*f != 0.0),
+        JsonValue::Str(s) => {
+            let t = s.trim().to_lowercase();
+            if t == "true" || t == "1" || t == "yes" || t == "on" {
+                Some(true)
+            } else if t == "false" || t == "0" || t == "no" || t == "off" {
+                Some(false)
+            } else {
+                None
+            }
+        }
+        _ => None,
+    }
+}
+
+fn val_string(v: &JsonValue) -> Option<String> {
+    match v {
+        JsonValue::Str(s) => Some(s.clone()),
+        JsonValue::Int(n) => Some(format!("{}", n)),
+        JsonValue::Float(f) => Some(format!("{}", f)),
+        JsonValue::Bool(b) => Some(String::from(if *b { "true" } else { "false" })),
+        _ => None,
+    }
+}
+
+fn has_any_probe_field(v: &JsonValue) -> bool {
+    let names = [
+        "installed", "active", "ready", "connected", "kbdReady", "kbd_ready",
+        "pointingReady", "pointing_ready", "version", "versionMismatch",
+        "version_mismatch", "bridgeOnline", "bridge_online",
+    ];
+    let mut i = 0;
+    while i < names.len() {
+        if obj_get(v, names[i]).is_some() {
+            return true;
+        }
+        i = i + 1;
+    }
+    false
+}
+
+/// Find the object carrying VHID fields: root itself or a nested wrapper
+/// (`vhid` / `driver` / `data` / `info` / `probe` / `result` / `status`).
+fn locate_probe<'a>(root: &'a JsonValue, depth: i32) -> &'a JsonValue {
+    if has_any_probe_field(root) || depth <= 0 {
+        return root;
+    }
+    let wrappers = ["vhid", "driver", "data", "info", "probe", "result", "status"];
+    let mut i = 0;
+    while i < wrappers.len() {
+        if let Some(inner) = obj_get(root, wrappers[i]) {
+            let is_obj = match inner {
+                JsonValue::Obj(_) => true,
+                _ => false,
+            };
+            if is_obj {
+                let found = locate_probe(inner, depth - 1);
+                if has_any_probe_field(found) {
+                    return found;
+                }
+            }
+        }
+        i = i + 1;
+    }
+    root
+}
+
+fn field_bool(v: &JsonValue, names: &[&str]) -> Option<bool> {
+    let mut i = 0;
+    while i < names.len() {
+        if let Some(x) = obj_get(v, names[i]) {
+            match val_bool(x) {
+                Some(b) => return Some(b),
+                None => {}
+            }
+        }
+        i = i + 1;
+    }
+    None
+}
+
+fn field_string(v: &JsonValue, names: &[&str]) -> Option<String> {
+    let mut i = 0;
+    while i < names.len() {
+        if let Some(x) = obj_get(v, names[i]) {
+            match val_string(x) {
+                Some(s) => return Some(s),
+                None => {}
+            }
+        }
+        i = i + 1;
+    }
+    None
+}
+
+/// Strip surrounding space and a leading `v`/`V`, lowercase (version compare).
+pub fn norm_version(v: &str) -> String {
+    let t = v.trim().to_lowercase();
+    if t.len() > 0 && &t[0..1] == "v" {
+        String::from(&t[1..])
+    } else {
+        t
+    }
+}
+
+/// Lenient decode of `wb_driver_probe()` JSON into `VhidInfo`.
+/// `None` / empty / malformed → `VhidInfo::unknown()` (probe_ok = false).
+pub fn vhid_info_from_probe(probe: Option<&str>) -> VhidInfo {
+    let text = match probe {
+        Some(s) => s,
+        None => return VhidInfo::unknown(),
+    };
+    if text.trim().len() == 0 {
+        return VhidInfo::unknown();
+    }
+    let root = match parse(text) {
+        Ok(v) => v,
+        Err(_) => return VhidInfo::unknown(),
+    };
+    let is_obj = match &root {
+        JsonValue::Obj(_) => true,
+        _ => false,
+    };
+    if !is_obj {
+        return VhidInfo::unknown();
+    }
+    let obj = locate_probe(&root, 4);
+    decode_probe_obj(obj)
+}
+
+fn decode_probe_obj(obj: &JsonValue) -> VhidInfo {
+    let bridge_online = pick_or_bool(obj, &["bridgeOnline", "bridge_online", "bridgeUp"], true);
+    let connected = pick_or_bool(obj, &["connected", "deviceConnected", "device_connected"], true);
+    let active = pick_or_bool(obj, &["active", "driverActive", "driver_active", "isActive"], false);
+    let ready_all = field_bool(obj, &["ready", "allReady", "ready_all"]);
+    let kbd = resolve_kbd(obj, ready_all, active);
+    let pointing = resolve_pointing(obj, ready_all, active);
+    let installed = resolve_installed(obj, active, connected, kbd, pointing);
+    let version = field_string(obj, &["version", "driverVersion", "installedVersion"]).unwrap_or(String::new());
+    let expected = field_string(obj, &["expectedVersion", "expected_version", "requiredVersion", "targetVersion"]).unwrap_or(String::new());
+    let mismatch = resolve_mismatch(obj, &version, &expected);
+    VhidInfo {
+        probe_ok: true,
+        bridge_online,
+        installed,
+        connected,
+        active,
+        kbd_ready: kbd,
+        pointing_ready: pointing,
+        version_mismatch: mismatch,
+        version,
+        expected_version: expected,
+    }
+}
+
+fn pick_or_bool(obj: &JsonValue, names: &[&str], default: bool) -> bool {
+    match field_bool(obj, names) {
+        Some(b) => b,
+        None => default,
+    }
+}
+
+fn resolve_kbd(obj: &JsonValue, ready_all: Option<bool>, active: bool) -> bool {
+    match field_bool(obj, &["kbdReady", "kbd_ready", "keyboardReady", "keyboard_ready"]) {
+        Some(b) => b,
+        None => match ready_all {
+            Some(b) => b,
+            None => active,
+        },
+    }
+}
+
+fn resolve_pointing(obj: &JsonValue, ready_all: Option<bool>, active: bool) -> bool {
+    match field_bool(obj, &["pointingReady", "pointing_ready", "mouseReady", "mouse_ready"]) {
+        Some(b) => b,
+        None => match ready_all {
+            Some(b) => b,
+            None => active,
+        },
+    }
+}
+
+fn resolve_installed(obj: &JsonValue, active: bool, connected: bool, kbd: bool, pointing: bool) -> bool {
+    match field_bool(obj, &["installed", "isInstalled", "driverInstalled", "driver_installed"]) {
+        Some(b) => b,
+        None => active || connected || kbd || pointing,
+    }
+}
+
+fn resolve_mismatch(obj: &JsonValue, version: &str, expected: &str) -> bool {
+    match field_bool(obj, &["versionMismatch", "version_mismatch", "mismatch", "needsReinstall"]) {
+        Some(b) => b,
+        None => {
+            if version.trim().len() == 0 || expected.trim().len() == 0 {
+                false
+            } else {
+                norm_version(version) != norm_version(expected)
+            }
+        }
+    }
+}
+
+/// G-08 readiness: bridgeOnline && connected && !versionMismatch && kbdReady
+/// && pointingReady && !forceLocked (probe must have succeeded).
+pub fn vhid_ready(info: &VhidInfo, force_locked: bool) -> bool {
+    info.probe_ok
+        && info.bridge_online
+        && info.connected
+        && !info.version_mismatch
+        && info.kbd_ready
+        && info.pointing_ready
+        && !force_locked
+}
+
+/// Row 3 visual sub-state (G-08 four states; Busy is overlaid by flag).
+pub fn vhid_sub(info: &VhidInfo, force_locked: bool) -> i32 {
+    if vhid_ready(info, force_locked) {
+        VHID_READY
+    } else if !info.installed {
+        VHID_MISSING
+    } else if info.version_mismatch {
+        VHID_VERSION_MISMATCH
+    } else {
+        VHID_NOT_ACTIVE
+    }
+}
+
+// ---------- Derived state ----------
+
+/// G-03 tray tri-state; wp0-contracts §5 numbering: 0 full, 1 partial, 2 idle.
+pub fn compute_tray_state(ready: bool, mirror_on: bool, vhid_on: bool) -> i32 {
+    if !ready || (!mirror_on && !vhid_on) {
+        TRAY_IDLE
+    } else if mirror_on && vhid_on {
+        TRAY_FULL
+    } else {
+        TRAY_PARTIAL
+    }
+}
+
+/// Which panel view should show (0 disclaimer, 1 gate, 2 dashboard).
+pub fn compute_view(accepted: bool, showing_disclaimer: bool, ready: bool) -> i32 {
+    if !accepted || showing_disclaimer {
+        VIEW_DISCLAIMER
+    } else if !ready {
+        VIEW_GATE
+    } else {
+        VIEW_DASHBOARD
+    }
+}
+
+/// G-15 footer state (7 variants; AGREE and DISCLAIMER share the MIT copy).
+pub fn compute_footer_state(
+    accepted: bool,
+    showing_disclaimer: bool,
+    ready: bool,
+    mirror_on: bool,
+    vhid_on: bool,
+) -> i32 {
+    if !accepted {
+        FOOTER_AGREE
+    } else if showing_disclaimer {
+        FOOTER_DISCLAIMER
+    } else if !ready {
+        FOOTER_SETUP
+    } else if mirror_on && vhid_on {
+        FOOTER_RUNNING
+    } else if mirror_on {
+        FOOTER_MIRROR_ONLY
+    } else if vhid_on {
+        FOOTER_HID_ONLY
+    } else {
+        FOOTER_PAUSED
+    }
+}
+
+/// G-14 mirror row sub-state: 0 paused, 1 mirrors, 2 watching.
+pub fn compute_mirror_sub_state(mirror_on: bool, mirror_windows: i32) -> i32 {
+    if !mirror_on {
+        MIRROR_SUB_PAUSED
+    } else if mirror_windows > 0 {
+        MIRROR_SUB_MIRRORS
+    } else {
+        MIRROR_SUB_WATCHING
+    }
+}
+
+/// G-27 swallow = ready && vhid_on && VHID cache ready.
+pub fn swallow_enabled(ready: bool, vhid_on: bool, vhid_cache_ready: bool) -> bool {
+    ready && vhid_on && vhid_cache_ready
+}
+
+/// G-05 click-outside dismiss bit.
+pub fn can_dismiss_click(ready: bool, driver_busy: bool, accepted: bool, showing_disclaimer: bool) -> bool {
+    ready && !driver_busy && accepted && !showing_disclaimer
+}
+
+/// panel.rs `review()`: display flag is set only for the first-run card.
+pub fn disclaimer_first_run_flag(accepted: bool) -> bool {
+    !accepted
+}
+
+// ---------- Flag packing ----------
+
+pub fn compute_flags(
+    vhid_swallow: bool,
+    mirror_on: bool,
+    disclaimer_first_run: bool,
+    dismiss_click: bool,
+    driver_busy: bool,
+    tester_alive: bool,
+    tray_state: i32,
+    view: i32,
+) -> u32 {
+    let mut f: u32 = 0;
+    if vhid_swallow {
+        f = f | FLAG_VHID_SWALLOW;
+    }
+    if mirror_on {
+        f = f | FLAG_MIRROR_ON;
+    }
+    if disclaimer_first_run {
+        f = f | FLAG_DISCLAIMER_VISIBLE;
+    }
+    if dismiss_click {
+        f = f | FLAG_PANEL_DISMISS_CLICK;
+    }
+    if driver_busy {
+        f = f | FLAG_DRIVER_BUSY;
+    }
+    if tester_alive {
+        f = f | FLAG_TESTER_ALIVE;
+    }
+    let tray = (tray_state & 3) as u32;
+    f = f | (tray * 64);
+    let v = (view & 3) as u32;
+    f = f | (v * 256);
+    f
+}
+
+pub fn compute_menu_flags(
+    toggle_enabled: bool,
+    toggle_checked: bool,
+    check_enabled: bool,
+    has_update: bool,
+    disclaimer_disabled: bool,
+    uninstall_enabled: bool,
+    auto_update: bool,
+    tools_busy: bool,
+) -> u32 {
+    let mut f: u32 = 0;
+    if toggle_enabled {
+        f = f | MENU_FLAG_TOGGLE_ALL_ENABLED;
+    }
+    if toggle_checked {
+        f = f | MENU_FLAG_TOGGLE_ALL_CHECKED;
+    }
+    if check_enabled {
+        f = f | MENU_FLAG_CHECK_UPDATE_ENABLED;
+    }
+    if has_update {
+        f = f | MENU_FLAG_HAS_UPDATE;
+    }
+    if disclaimer_disabled {
+        f = f | MENU_FLAG_DISCLAIMER_DISABLED;
+    }
+    if uninstall_enabled {
+        f = f | MENU_FLAG_UNINSTALL_ENABLED;
+    }
+    if auto_update {
+        f = f | MENU_FLAG_AUTO_UPDATE_CHECKED;
+    }
+    if tools_busy {
+        f = f | MENU_FLAG_TOOLS_BUSY;
+    }
+    f
+}
+
+// ---------- Event payload decode ----------
+
+/// EV_DRIVER_RESULT `a = (stage << 1) | ok_flag`.
+pub fn driver_result_stage(a: i32) -> i32 {
+    a >> 1
+}
+
+pub fn driver_result_ok(a: i32) -> bool {
+    (a & 1) != 0
+}
+
+/// EV_DLG_CONFIRM/CANCEL: a=1 is the disclaimer confirm, a=0 uninstall.
+pub fn dialog_confirm_is_disclaimer(a: i32) -> bool {
+    a == DLG_KIND_DISCLAIMER
+}
+
+// ---------- Shutdown (G-26 / G-37) ----------
+
+/// Explicit teardown before `wb_shutdown`:
+/// tester_stop (G-37) -> relay_stop (G-26) -> vhid_reset_all + log -> wb_shutdown.
+pub fn shutdown() {
+    let r_tester = bridge::tester_stop();
+    let r_relay = bridge::relay_stop();
+    let r_reset = bridge::vhid_reset_all();
+    bridge::log_msg("vhid-bridge reset before exit");
+    let r_bridge = bridge::shutdown();
+    bridge::log_msg(&format!(
+        "skyultra: shutdown tester_stop={} relay_stop={} vhid_reset={} bridge={}",
+        r_tester, r_relay, r_reset, r_bridge
+    ));
+}
+
+// ---------- Self test ----------
+
+fn tally(pass: &mut i32, total: &mut i32, ok: bool) {
+    *total = *total + 1;
+    if ok {
+        *pass = *pass + 1;
+    }
+}
+
+fn self_test_force_lock() -> (i32, i32) {
+    let mut pass = 0;
+    let mut total = 0;
+    let mut m = ForceLockMachine::new();
+    tally(&mut pass, &mut total, m.state() == FORCE_LOCK_NONE && !m.is_active());
+    tally(&mut pass, &mut total, m.observe_vhid_ready(true, true) == false);
+    m.engage();
+    tally(&mut pass, &mut total, m.state() == FORCE_LOCK_ARMED && m.is_active());
+    tally(&mut pass, &mut total, m.observe_vhid_ready(true, false) == true);
+    tally(&mut pass, &mut total, m.state() == FORCE_LOCK_ARMED);
+    tally(&mut pass, &mut total, m.observe_vhid_ready(false, false) == true);
+    tally(&mut pass, &mut total, m.state() == FORCE_LOCK_OFFLINE);
+    tally(&mut pass, &mut total, m.observe_vhid_ready(true, false) == true);
+    tally(&mut pass, &mut total, m.state() == FORCE_LOCK_OFFLINE);
+    tally(&mut pass, &mut total, m.observe_vhid_ready(true, true) == false);
+    tally(&mut pass, &mut total, m.state() == FORCE_LOCK_NONE);
+    m.engage();
+    m.release();
+    tally(&mut pass, &mut total, m.state() == FORCE_LOCK_NONE && !m.is_active());
+    (pass, total)
+}
+
+fn self_test_states() -> (i32, i32) {
+    let mut pass = 0;
+    let mut total = 0;
+    tally(&mut pass, &mut total, compute_tray_state(false, true, true) == TRAY_IDLE);
+    tally(&mut pass, &mut total, compute_tray_state(true, true, true) == TRAY_FULL);
+    tally(&mut pass, &mut total, compute_tray_state(true, true, false) == TRAY_PARTIAL);
+    tally(&mut pass, &mut total, compute_tray_state(true, false, true) == TRAY_PARTIAL);
+    tally(&mut pass, &mut total, compute_tray_state(true, false, false) == TRAY_IDLE);
+    tally(&mut pass, &mut total, compute_view(false, false, true) == VIEW_DISCLAIMER);
+    tally(&mut pass, &mut total, compute_view(true, true, true) == VIEW_DISCLAIMER);
+    tally(&mut pass, &mut total, compute_view(true, false, false) == VIEW_GATE);
+    tally(&mut pass, &mut total, compute_view(true, false, true) == VIEW_DASHBOARD);
+    tally(&mut pass, &mut total, compute_footer_state(false, false, true, true, true) == FOOTER_AGREE);
+    tally(&mut pass, &mut total, compute_footer_state(true, true, true, true, true) == FOOTER_DISCLAIMER);
+    tally(&mut pass, &mut total, compute_footer_state(true, false, false, true, true) == FOOTER_SETUP);
+    tally(&mut pass, &mut total, compute_footer_state(true, false, true, true, true) == FOOTER_RUNNING);
+    tally(&mut pass, &mut total, compute_footer_state(true, false, true, true, false) == FOOTER_MIRROR_ONLY);
+    tally(&mut pass, &mut total, compute_footer_state(true, false, true, false, true) == FOOTER_HID_ONLY);
+    tally(&mut pass, &mut total, compute_footer_state(true, false, true, false, false) == FOOTER_PAUSED);
+    tally(&mut pass, &mut total, compute_mirror_sub_state(false, 5) == MIRROR_SUB_PAUSED);
+    tally(&mut pass, &mut total, compute_mirror_sub_state(true, 5) == MIRROR_SUB_MIRRORS);
+    tally(&mut pass, &mut total, compute_mirror_sub_state(true, 0) == MIRROR_SUB_WATCHING);
+    tally(&mut pass, &mut total, swallow_enabled(true, true, true));
+    tally(&mut pass, &mut total, !swallow_enabled(true, true, false));
+    tally(&mut pass, &mut total, !swallow_enabled(false, true, true));
+    tally(&mut pass, &mut total, can_dismiss_click(true, false, true, false));
+    tally(&mut pass, &mut total, !can_dismiss_click(true, true, true, false));
+    tally(&mut pass, &mut total, !can_dismiss_click(true, false, false, false));
+    tally(&mut pass, &mut total, !can_dismiss_click(true, false, true, true));
+    tally(&mut pass, &mut total, disclaimer_first_run_flag(false) && !disclaimer_first_run_flag(true));
+    (pass, total)
+}
+
+fn self_test_flags() -> (i32, i32) {
+    let mut pass = 0;
+    let mut total = 0;
+    let f = compute_flags(true, true, false, true, false, true, TRAY_IDLE, VIEW_GATE);
+    tally(&mut pass, &mut total, f == (1 + 2 + 8 + 32 + 128 + 256));
+    tally(&mut pass, &mut total, (f & FLAG_TRAY_MASK) == 128);
+    tally(&mut pass, &mut total, (f & FLAG_VIEW_MASK) == 256);
+    let g = compute_flags(false, false, true, false, true, false, TRAY_FULL, VIEW_DISCLAIMER);
+    tally(&mut pass, &mut total, g == (4 + 16));
+    let m = compute_menu_flags(true, true, true, false, true, true, true, false);
+    tally(&mut pass, &mut total, m == (1 + 2 + 4 + 16 + 32 + 64));
+    let m2 = compute_menu_flags(false, false, true, true, false, false, false, true);
+    tally(&mut pass, &mut total, m2 == (4 + 8 + 128));
+    tally(&mut pass, &mut total, driver_result_stage(5) == 2 && driver_result_ok(5));
+    tally(&mut pass, &mut total, driver_result_stage(4) == 2 && !driver_result_ok(4));
+    tally(&mut pass, &mut total, dialog_confirm_is_disclaimer(1) && !dialog_confirm_is_disclaimer(0));
+    (pass, total)
+}
+
+fn check_probe(pass: &mut i32, total: &mut i32, info: &VhidInfo, ready: bool, sub: i32) {
+    let is_ready = vhid_ready(info, false) == ready;
+    let is_sub = vhid_sub(info, false) == sub;
+    tally(pass, total, is_ready && is_sub);
+}
+
+fn self_test_probe() -> (i32, i32) {
+    let mut pass = 0;
+    let mut total = 0;
+    let none = vhid_info_from_probe(None);
+    tally(&mut pass, &mut total, !none.probe_ok && !vhid_ready(&none, false) && vhid_sub(&none, false) == VHID_MISSING);
+    let bad = vhid_info_from_probe(Some("not json"));
+    tally(&mut pass, &mut total, !bad.probe_ok);
+    let bools = vhid_info_from_probe(Some(
+        "{\"installed\":true,\"active\":true,\"connected\":true,\"kbdReady\":true,\"pointingReady\":true,\"version\":\"9.0.0\",\"expectedVersion\":\"v9.0.0\"}",
+    ));
+    check_probe(&mut pass, &mut total, &bools, true, VHID_READY);
+    let ints = vhid_info_from_probe(Some(
+        "{\"installed\":1,\"connected\":1,\"kbdReady\":1,\"pointingReady\":1,\"version\":\"9.0.0\",\"expectedVersion\":\"9.0.0\"}",
+    ));
+    check_probe(&mut pass, &mut total, &ints, true, VHID_READY);
+    let mismatch = vhid_info_from_probe(Some(
+        "{\"installed\":true,\"connected\":true,\"kbdReady\":true,\"pointingReady\":true,\"version\":\"8.0.0\",\"expectedVersion\":\"9.0.0\"}",
+    ));
+    check_probe(&mut pass, &mut total, &mismatch, false, VHID_VERSION_MISMATCH);
+    let nested = vhid_info_from_probe(Some(
+        "{\"ok\":true,\"data\":{\"vhid\":{\"installed\":true,\"connected\":true,\"kbdReady\":true,\"pointingReady\":true}}}",
+    ));
+    check_probe(&mut pass, &mut total, &nested, true, VHID_READY);
+    let not_active = vhid_info_from_probe(Some(
+        "{\"installed\":true,\"active\":false,\"connected\":true,\"kbdReady\":false,\"pointingReady\":false}",
+    ));
+    check_probe(&mut pass, &mut total, &not_active, false, VHID_NOT_ACTIVE);
+    let ready_flag = vhid_info_from_probe(Some("{\"installed\":true,\"connected\":true,\"ready\":true}"));
+    check_probe(&mut pass, &mut total, &ready_flag, true, VHID_READY);
+    tally(&mut pass, &mut total, vhid_sub(&nested, true) == VHID_NOT_ACTIVE);
+    tally(&mut pass, &mut total, !vhid_ready(&nested, true));
+    let mock = VhidInfo::mock_ready();
+    check_probe(&mut pass, &mut total, &mock, true, VHID_READY);
+    tally(&mut pass, &mut total, norm_version(" V9.0.0 ") == "9.0.0");
+    (pass, total)
+}
+
+pub fn self_test() -> (i32, i32) {
+    let a = self_test_force_lock();
+    let b = self_test_states();
+    let c = self_test_flags();
+    let d = self_test_probe();
+    (a.0 + b.0 + c.0 + d.0, a.1 + b.1 + c.1 + d.1)
+}

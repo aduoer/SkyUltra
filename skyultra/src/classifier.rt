@@ -1,0 +1,134 @@
+#![dialect(Rust)]
+
+// Port of PR17 `Skypro.Core.Input.InputEventClassifier`.
+// Pure event classifier for the built-in test window (anti-screenshot / HID
+// source comparison), adapted to Windows signals:
+//   isInjected / isLowerIlInjected  <-> synthetic source marker
+//   rawDeviceHandle                 <-> WM_INPUT hDevice
+//   extraInfo                       <-> dwExtraInfo
+
+pub const VERDICT_HARDWARE_PASS: i32 = 0;
+pub const VERDICT_SYNTHETIC_INJECTED: i32 = 1;
+pub const VERDICT_SUSPICIOUS_NO_DEVICE: i32 = 2;
+pub const VERDICT_SUSPICIOUS_EXTRA_INFO: i32 = 3;
+pub const VERDICT_NEUTRAL_INFO: i32 = 4;
+
+/// SkyUltra's own VHID relay tag (`winbridge/vhid.rs` `RELAY_EXTRA_INFO`, ASCII
+/// "SKYR"): Interception stroke `information` -> `dwExtraInfo` on every event the
+/// relay emits. The Windows stand-in for macOS' virtual-device id (f87): a
+/// relayed hardware-level event passes as hardware bound (`✅硬件/放行`), the tag
+/// stays visible in the extraInfo column.
+pub const RELAY_EXTRA_INFO: i64 = 0x5259_4B53;
+
+#[derive(Clone)]
+pub struct Classification {
+    pub verdict: i32,
+    pub source_label: String,
+    pub source_verdict: String,
+}
+
+fn cat(a: &str, b: &str) -> String {
+    let mut out = String::from(a);
+    out.push_str(b);
+    out
+}
+
+pub fn classify(
+    is_injected: bool,
+    is_lower_il_injected: bool,
+    raw_device_handle: i64,
+    extra_info: i64,
+    is_primary_event_type: bool,
+    process_label: &str,
+) -> Classification {
+    if is_injected || is_lower_il_injected {
+        let tag = if is_lower_il_injected { "LOWER_IL_INJECTED" } else { "INJECTED" };
+        let who = if process_label.is_empty() {
+            String::from(tag)
+        } else {
+            cat(&cat(tag, ":"), process_label)
+        };
+        return Classification {
+            verdict: VERDICT_SYNTHETIC_INJECTED,
+            source_label: cat(&cat("合成注入(", &who), ")"),
+            source_verdict: String::from("告警(注入标志!=0)"),
+        };
+    }
+    if raw_device_handle == 0 {
+        if is_primary_event_type {
+            return Classification {
+                verdict: VERDICT_SUSPICIOUS_NO_DEVICE,
+                source_label: String::from("疑似伪造(无 RawInput hDevice)"),
+                source_verdict: String::from("告警(hDevice=0)"),
+            };
+        }
+        return Classification {
+            verdict: VERDICT_NEUTRAL_INFO,
+            source_label: String::from("系统事件(无设备句柄)"),
+            source_verdict: String::from("非主检类型"),
+        };
+    }
+    if extra_info == RELAY_EXTRA_INFO {
+        return Classification {
+            verdict: VERDICT_HARDWARE_PASS,
+            source_label: String::from("硬件HID"),
+            source_verdict: String::from("放行(硬件事件)"),
+        };
+    }
+    if extra_info != 0 {
+        return Classification {
+            verdict: VERDICT_SUSPICIOUS_EXTRA_INFO,
+            source_label: String::from("硬件/含额外标记(extraInfo!=0)"),
+            source_verdict: String::from("放行但含dwExtraInfo"),
+        };
+    }
+    Classification {
+        verdict: VERDICT_HARDWARE_PASS,
+        source_label: String::from("硬件HID"),
+        source_verdict: String::from("放行(硬件事件)"),
+    }
+}
+
+/// PR17 `FormatHandle`: "0x" + lowercase hex of the unsigned 64-bit handle.
+pub fn format_handle(handle: i64) -> String {
+    format!("0x{}", crate::uuid::hex_lower(handle as u64, 0))
+}
+
+pub fn self_test() -> (i32, i32) {
+    let mut pass = 0i32;
+    let mut total = 0i32;
+    total += 1;
+    if classify(true, false, 0x1234, 0, true, "test").verdict == VERDICT_SYNTHETIC_INJECTED {
+        pass += 1;
+    }
+    total += 1;
+    if classify(false, true, 0x1234, 0, true, "").verdict == VERDICT_SYNTHETIC_INJECTED {
+        pass += 1;
+    }
+    total += 1;
+    if classify(false, false, 0, 0, true, "").verdict == VERDICT_SUSPICIOUS_NO_DEVICE {
+        pass += 1;
+    }
+    total += 1;
+    if classify(false, false, 0, 0, false, "").verdict == VERDICT_NEUTRAL_INFO {
+        pass += 1;
+    }
+    total += 1;
+    if classify(false, false, 0x9999, 0x42, true, "").verdict == VERDICT_SUSPICIOUS_EXTRA_INFO {
+        pass += 1;
+    }
+    total += 1;
+    if classify(false, false, 0x9999, 0, true, "").verdict == VERDICT_HARDWARE_PASS {
+        pass += 1;
+    }
+    total += 1;
+    if format_handle(0x1234) == "0x1234" {
+        pass += 1;
+    }
+    total += 1;
+    let c = classify(true, false, 0, 0, true, "test");
+    if c.source_label == "合成注入(INJECTED:test)" && c.source_verdict == "告警(注入标志!=0)" {
+        pass += 1;
+    }
+    (pass, total)
+}

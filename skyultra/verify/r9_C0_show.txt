@@ -1,0 +1,4 @@
+pids=50648
+bridge hwnd=0x60D5C visible=False rect=(0,0,136,39) size=136x39 pid=50648
+panel hwnd=0x110BE2 visible=True rect=(1262,1071,1634,1430) size=372x359 pid=50648
+menus=

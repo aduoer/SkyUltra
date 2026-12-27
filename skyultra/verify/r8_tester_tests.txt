@@ -1,0 +1,159 @@
+warning: constant `REG_PIPE_VALUE` is never used
+  --> main.rs:27:7
+   |
+27 | const REG_PIPE_VALUE: &str = "ControlPipePath";
+   |       ^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `method_ime` is never used
+   --> i18n.rs:387:12
+    |
+ 49 | impl S {
+    | ------ method in this implementation
+...
+387 |     pub fn method_ime(&self, key_desc: &str, source: &str) -> String {
+    |            ^^^^^^^^^^
+
+warning: type alias `MarkerAlias` is never used
+   --> i18n.rs:574:10
+    |
+574 | pub type MarkerAlias = Marker;
+    |          ^^^^^^^^^^^
+
+warning: field `mirror_windows` is never read
+  --> screenshot.rs:16:9
+   |
+13 | pub struct ShotResult {
+   |            ---------- field in this struct
+...
+16 |     pub mirror_windows: Option<i64>,
+   |         ^^^^^^^^^^^^^^
+
+warning: fields `x` and `y` are never read
+  --> synth.rs:17:9
+   |
+16 | pub struct SynthResult {
+   |            ----------- fields in this struct
+17 |     pub x: i32,
+   |         ^
+18 |     pub y: i32,
+   |         ^
+
+warning: field `last_move_log` is never read
+  --> window.rs:62:9
+   |
+42 | pub struct AppState {
+   |            -------- field in this struct
+...
+62 |     pub last_move_log: Option<Instant>,
+   |         ^^^^^^^^^^^^^
+
+warning: direct cast of function item into an integer
+   --> window.rs:881:91
+    |
+881 |     let old = unsafe { ffi::SetWindowLongPtrW(hwnd_edit, GWLP_WNDPROC, edit_subclass_proc as usize as isize) };
+    |                                                                                           ^^^^^^^^
+    |
+    = note: `#[warn(function_casts_as_integer)]` on by default
+help: first cast to a pointer `as *const ()`
+    |
+881 |     let old = unsafe { ffi::SetWindowLongPtrW(hwnd_edit, GWLP_WNDPROC, edit_subclass_proc as *const () as usize as isize) };
+    |                                                                                           ++++++++++++
+
+warning: 7 warnings emitted
+
+
+running 89 tests
+test capture::tests::device_tracking_resets ... ok
+test capture::tests::queue_roundtrip_preserves_order ... ok
+test capture::tests::hook_point_physical_to_logical_at_150_percent ... ok
+test capture::tests::rawinput_struct_is_large_enough ... ok
+test capture::tests::relay_event_after_injected_zero_device_still_passes_as_hardware ... ok
+test capture::tests::zero_hdevice_keeps_last_known_device ... ok
+test classifier::tests::flags_and_state_id ... ok
+test classifier::tests::formatting_helpers ... ok
+test classifier::tests::hardware_clean_passes ... ok
+test classifier::tests::hardware_with_extra_is_flagged_but_passes ... ok
+test classifier::tests::own_vhid_relay_tag_passes_as_hardware ... ok
+test classifier::tests::injected_ignores_device_and_extra ... ok
+test classifier::tests::injected_pid_label ... ok
+test classifier::tests::injected_without_owner_uses_tag ... ok
+test classifier::tests::no_device_non_primary_is_neutral ... ok
+test guard::tests::current_process_is_alive ... ok
+test classifier::tests::no_device_primary_is_suspicious ... ok
+test classifier::tests::non_event_const ... ok
+test ffi::tests::png_clsid_bytes ... ok
+test i18n::tests::log_and_status_templates ... ok
+test ffi::tests::rgb_color_is_colorref ... ok
+test ffi::tests::struct_sizes_match_win64_abi ... ok
+test ffi::tests::to_wide_is_nul_terminated ... ok
+test classifier::tests::no_device_non_primary_with_extra_still_neutral ... ok
+test guard::tests::zero_pid_is_always_alive ... ok
+test i18n::tests::en_titles_keep_format ... ok
+test i18n::tests::jump_and_recent ... ok
+test classifier::tests::verdict_colors_and_tags_present ... ok
+test i18n::tests::parse_and_resolve ... ok
+test json::tests::deep_nesting_is_rejected ... ok
+test i18n::tests::stats_and_buttons ... ok
+test i18n::tests::zh_titles_match_spec ... ok
+test json::tests::display_round_trips ... ok
+test json::tests::loose_integer_parsing ... ok
+test json::tests::parses_flat_object ... ok
+test json::tests::parses_nested_and_unicode ... ok
+test json::tests::quote_escapes ... ok
+test logger::tests::syslog_line_matches_spec ... ok
+test json::tests::rejects_malformed ... ok
+test layout::tests::controls_do_not_overlap ... ok
+test layout::tests::edit_and_gaps_are_none ... ok
+test layout::tests::hit_test_maps_controls ... ok
+test layout::tests::jump_pill_overlays_log ... ok
+test layout::tests::pad_rel_is_clamped ... ok
+test ffi::tests::gdiplus_library_loads ... ok
+test layout::tests::rect_contains_is_half_open ... ok
+test logger::tests::event_line_matches_spec_layout ... ok
+test logger::tests::keyboard_event_line_uses_key_column ... ok
+test logger::tests::log_buffer_visible_window_scrolls ... ok
+test logger::tests::log_path_priority ... ok
+test models::tests::trigger_context_prefers_recent_pointer_then_keyboard ... ok
+test logger::tests::stats_accumulate_and_reset ... ok
+test layout::tests::all_controls_inside_client ... ok
+test models::tests::format_time_is_zero_padded ... ok
+test models::tests::key_desc_formats_known_and_unknown_keys ... ok
+test models::tests::markers_are_capped_to_newest ... ok
+test models::tests::mouse_event_names_follow_macos_convention ... ok
+test models::tests::pad_to_pads_and_never_truncates ... ok
+test models::tests::primary_and_modifier_classification ... ok
+test logger::tests::log_buffer_caps_and_joins ... ok
+test models::tests::record_columns_format ... ok
+test models::tests::display_width_counts_wide_chars ... ok
+test paint::tests::log_viewport_fits_lines ... ok
+test paint::tests::palette_colors_are_valid_triples ... ok
+test pipe_client::tests::discovery_priority ... ok
+test pipe_client::tests::parses_screenshot_replies ... ok
+test pipe_client::tests::parses_synth_replies ... ok
+test pipe_client::tests::request_builders ... ok
+test pipe_client::tests::send_command_rejects_bad_input ... ok
+test pipe_client::tests::validates_pipe_names ... ok
+test screenshot::tests::hint_mirror_flags ... ok
+test screenshot::tests::local_capture_rejects_empty_rect ... ok
+test screenshot::tests::rect_wire_format ... ok
+test screenshot::tests::missing_pipe_falls_back_locally ... ok
+test synth::tests::absolute_normalization_edges ... ok
+test synth::tests::absolute_normalization_virtual_screen_offset ... ok
+test synth::tests::input_struct_has_win64_size ... ok
+test synth::tests::synth_input_layout_is_mouse ... ok
+test synth::tests::zero_size_screen_is_safe ... ok
+test tests::parse_args_flags ... ok
+test tests::parse_args_rejects_bad_input ... ok
+test tests::parse_args_variants ... ok
+test window::tests::filter_respects_toggles ... ok
+test tests::self_test_all_pass ... ok
+test screenshot::tests::local_capture_reads_screen_without_touching_input ... ok
+test logger::tests::file_log_appends_and_resets ... ok
+test models::tests::synth_owner_expires ... ok
+test guard::tests::exited_child_is_dead ... ok
+test pipe_client::tests::send_command_times_out_on_missing_pipe ... ok
+
+test result: ok. 89 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+

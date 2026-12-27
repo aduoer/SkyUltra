@@ -1,0 +1,317 @@
+#![dialect(Rust)]
+// uuid.rt - Pipe / log UUID persistence and resolution (WP-A, G-31/G-32).
+// Ported from reference Skypro.Core/Common/UuidStorage.cs:
+//   HKCU\Software\Skypro values ControlPipeUUID / BridgePipeUUID / LogDirUUID / LogFileUUID.
+//   Existing value is reused when len >= 16 and contains neither '\' nor '/'.
+//   Env overrides SKYPRO_CONTROL_PIPE / SKYPRO_BRIDGE_PIPE must start with "\\.\pipe\"
+//   (case-insensitive) or the default "\\.\pipe\skypro-<uuid>" / "\\.\pipe\skypro-vhid-<uuid>"
+//   is used.  Log file lives at %LOCALAPPDATA%\Skypro\<LogDirUUID>\<LogFileUUID>.log.
+
+use crate::bridge;
+use std::sync::atomic::{AtomicU32, Ordering};
+
+pub const REG_KEY: &str = "Software\\Skypro";
+pub const VAL_CONTROL_PIPE: &str = "ControlPipeUUID";
+pub const VAL_BRIDGE_PIPE: &str = "BridgePipeUUID";
+pub const VAL_LOG_DIR: &str = "LogDirUUID";
+pub const VAL_LOG_FILE: &str = "LogFileUUID";
+
+pub const ENV_CONTROL_PIPE: &str = "SKYPRO_CONTROL_PIPE";
+pub const ENV_BRIDGE_PIPE: &str = "SKYPRO_BRIDGE_PIPE";
+
+pub const PIPE_PREFIX: &str = "\\\\.\\pipe\\";
+pub const CONTROL_PIPE_PREFIX: &str = "\\\\.\\pipe\\skypro-";
+pub const BRIDGE_PIPE_PREFIX: &str = "\\\\.\\pipe\\skypro-vhid-";
+
+static GUID_COUNTER: AtomicU32 = AtomicU32::new(1);
+
+/// Lowercase hex of `v` with `digits` nibbles (zero-padded). `digits == 0` means
+/// minimal width: "0" for zero, otherwise no leading zero nibbles.
+pub fn hex_lower(v: u64, digits: usize) -> String {
+    let digits_all = b"0123456789abcdef";
+    if digits == 0 {
+        if v == 0 {
+            return String::from("0");
+        }
+        let mut width = 16usize;
+        while width > 1 && (v >> ((width - 1) * 4)) == 0 {
+            width -= 1;
+        }
+        return hex_lower(v, width);
+    }
+    let mut out = String::new();
+    let mut i = 0usize;
+    while i < digits {
+        let shift = (digits - 1 - i) * 4;
+        let nib = ((v >> shift) & 0xF) as usize;
+        out.push(digits_all[nib] as char);
+        i += 1;
+    }
+    out
+}
+
+/// Stored UUID values must be at least 16 chars and must not be a path fragment.
+pub fn is_valid_stored_uuid(s: &str) -> bool {
+    if s.len() < 16 {
+        return false;
+    }
+    let bytes = s.as_bytes();
+    let mut i = 0usize;
+    while i < bytes.len() {
+        if bytes[i] == b'\\' || bytes[i] == b'/' {
+            return false;
+        }
+        i += 1;
+    }
+    true
+}
+
+/// True when an environment override is a valid named-pipe path.
+pub fn pipe_override_valid(env: &str) -> bool {
+    let bytes = env.as_bytes();
+    let prefix = PIPE_PREFIX.as_bytes();
+    if bytes.len() < prefix.len() {
+        return false;
+    }
+    let mut i = 0usize;
+    while i < prefix.len() {
+        let mut c = bytes[i];
+        if c >= b'A' && c <= b'Z' {
+            c = c + 32;
+        }
+        if c != prefix[i] {
+            return false;
+        }
+        i += 1;
+    }
+    true
+}
+
+pub fn resolve_pipe_name(env_value: Option<&str>, uuid: &str, default_prefix: &str) -> String {
+    if let Some(v) = env_value {
+        if pipe_override_valid(v) {
+            return v.to_string();
+        }
+    }
+    format!("{}{}", default_prefix, uuid)
+}
+
+pub fn log_file_path(local_app_data: &str, log_dir_uuid: &str, log_file_uuid: &str) -> String {
+    let bytes = local_app_data.as_bytes();
+    let mut end = bytes.len();
+    while end > 0 && (bytes[end - 1] == b'\\' || bytes[end - 1] == b'/') {
+        end -= 1;
+    }
+    let base = &local_app_data[..end];
+    format!("{}\\Skypro\\{}\\{}.log", base, log_dir_uuid, log_file_uuid)
+}
+
+fn splitmix64(x: &mut u64) -> u64 {
+    *x = x.wrapping_add(0x9E37_79B9_7F4A_7C15);
+    let mut z = *x;
+    z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+    z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+    z ^ (z >> 31)
+}
+
+fn now_seed() -> u64 {
+    match std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH) {
+        Ok(d) => d.as_secs().wrapping_mul(1_000_000_000).wrapping_add(d.subsec_nanos() as u64),
+        Err(_) => 0u64,
+    }
+}
+
+/// RFC 4122 version-4 shaped GUID, lowercase, from time + pid + process counter.
+/// (PR17 uses Guid.NewGuid(); Rattle std has no CSPRNG binding, so values are mixed
+/// from time nanos and a counter - still unique per call and shape-compatible.)
+pub fn new_guid() -> String {
+    let pid = std::process::id() as u64;
+    let counter = GUID_COUNTER.fetch_add(1, Ordering::Relaxed) as u64;
+    let mut seed: u64 = now_seed() ^ (pid << 32) ^ counter.wrapping_mul(0x9E37_79B9_7F4A_7C15);
+    let a = splitmix64(&mut seed);
+    let b = splitmix64(&mut seed);
+    let mut raw = String::new();
+    raw.push_str(&hex_lower(a, 16));
+    raw.push_str(&hex_lower(b, 16));
+    let rb = raw.as_bytes();
+    let mut out = String::new();
+    let mut i = 0usize;
+    while i < 32 {
+        if i == 8 || i == 12 || i == 16 || i == 20 {
+            out.push('-');
+        }
+        let mut c = rb[i];
+        if i == 12 {
+            c = b'4';
+        }
+        if i == 16 {
+            let v = c as u32;
+            let nib = if v >= 97 { v - 97 } else { v - 48 };
+            let nv = nib % 4;
+            c = b"89ab"[nv as usize];
+        }
+        out.push(c as char);
+        i += 1;
+    }
+    out
+}
+
+fn get_or_create_uuid(name: &str) -> String {
+    if let Some(existing) = bridge::reg_get_str(REG_KEY, name) {
+        if is_valid_stored_uuid(&existing) {
+            return existing;
+        }
+    }
+    let fresh = new_guid();
+    bridge::reg_set_str(REG_KEY, name, &fresh);
+    fresh
+}
+
+pub fn log_dir_uuid() -> String {
+    get_or_create_uuid(VAL_LOG_DIR)
+}
+
+pub fn log_file_uuid() -> String {
+    get_or_create_uuid(VAL_LOG_FILE)
+}
+
+fn env_opt(name: &str) -> Option<String> {
+    match std::env::var(name) {
+        Ok(v) => Some(v),
+        Err(_) => None,
+    }
+}
+
+pub fn control_pipe_name() -> String {
+    let uuid = get_or_create_uuid(VAL_CONTROL_PIPE);
+    let env = env_opt(ENV_CONTROL_PIPE);
+    match env {
+        Some(v) => resolve_pipe_name(Some(v.as_str()), &uuid, CONTROL_PIPE_PREFIX),
+        None => resolve_pipe_name(None, &uuid, CONTROL_PIPE_PREFIX),
+    }
+}
+
+pub fn bridge_pipe_name() -> String {
+    let uuid = get_or_create_uuid(VAL_BRIDGE_PIPE);
+    let env = env_opt(ENV_BRIDGE_PIPE);
+    match env {
+        Some(v) => resolve_pipe_name(Some(v.as_str()), &uuid, BRIDGE_PIPE_PREFIX),
+        None => resolve_pipe_name(None, &uuid, BRIDGE_PIPE_PREFIX),
+    }
+}
+
+pub fn local_app_data() -> String {
+    match env_opt("LOCALAPPDATA") {
+        Some(v) => v,
+        None => String::new(),
+    }
+}
+
+pub fn log_path() -> String {
+    let dir = get_or_create_uuid(VAL_LOG_DIR);
+    let file = get_or_create_uuid(VAL_LOG_FILE);
+    log_file_path(&local_app_data(), &dir, &file)
+}
+
+fn guid_shape_ok(g: &str) -> bool {
+    let gb = g.as_bytes();
+    if gb.len() != 36 {
+        return false;
+    }
+    if gb[8] != b'-' || gb[13] != b'-' || gb[18] != b'-' || gb[23] != b'-' {
+        return false;
+    }
+    if gb[14] != b'4' {
+        return false;
+    }
+    let vc = gb[19];
+    if !(vc == b'8' || vc == b'9' || vc == b'a' || vc == b'b') {
+        return false;
+    }
+    let mut i = 0usize;
+    while i < gb.len() {
+        let c = gb[i];
+        let is_hex = (c >= b'0' && c <= b'9') || (c >= b'a' && c <= b'f');
+        let is_dash = i == 8 || i == 13 || i == 18 || i == 23;
+        if !is_hex && !is_dash {
+            return false;
+        }
+        i += 1;
+    }
+    true
+}
+
+pub fn self_test() -> (i32, i32) {
+    let mut passed: i32 = 0;
+    let mut total: i32 = 0;
+
+    total += 1;
+    if is_valid_stored_uuid("0123456789abcdef") && is_valid_stored_uuid("3f2504e0-4f89-41d3-9a0c-0305e82c3301") {
+        passed += 1;
+    }
+    total += 1;
+    if !is_valid_stored_uuid("abc") {
+        passed += 1;
+    }
+    total += 1;
+    if !is_valid_stored_uuid("C:\\some\\very\\long\\path") && !is_valid_stored_uuid("/some/very/long/path") {
+        passed += 1;
+    }
+
+    total += 1;
+    if pipe_override_valid("\\\\.\\pipe\\skypro-test")
+        && pipe_override_valid("\\\\.\\PIPE\\custom")
+        && pipe_override_valid("\\\\.\\pipe\\")
+    {
+        passed += 1;
+    }
+    total += 1;
+    if !pipe_override_valid("skypro-pipe") && !pipe_override_valid("\\\\.\\pip") && !pipe_override_valid("") {
+        passed += 1;
+    }
+
+    total += 1;
+    if resolve_pipe_name(Some("\\\\.\\pipe\\my-ctrl"), "uuid-1234567890", CONTROL_PIPE_PREFIX)
+        == "\\\\.\\pipe\\my-ctrl"
+    {
+        passed += 1;
+    }
+    total += 1;
+    if resolve_pipe_name(Some("C:\\bad"), "uuid-1234567890", CONTROL_PIPE_PREFIX)
+        == "\\\\.\\pipe\\skypro-uuid-1234567890"
+    {
+        passed += 1;
+    }
+    total += 1;
+    if resolve_pipe_name(None, "abc1234567890xyz", BRIDGE_PIPE_PREFIX)
+        == "\\\\.\\pipe\\skypro-vhid-abc1234567890xyz"
+    {
+        passed += 1;
+    }
+
+    let g1 = new_guid();
+    let g2 = new_guid();
+    total += 1;
+    if guid_shape_ok(&g1) && guid_shape_ok(&g2) {
+        passed += 1;
+    }
+    total += 1;
+    if g1 != g2 {
+        passed += 1;
+    }
+
+    total += 1;
+    if log_file_path("C:\\Users\\me\\AppData\\Local", "diruuid", "fileuuid")
+        == "C:\\Users\\me\\AppData\\Local\\Skypro\\diruuid\\fileuuid.log"
+    {
+        passed += 1;
+    }
+    total += 1;
+    if log_file_path("C:\\Users\\me\\AppData\\Local\\", "diruuid", "fileuuid")
+        == "C:\\Users\\me\\AppData\\Local\\Skypro\\diruuid\\fileuuid.log"
+    {
+        passed += 1;
+    }
+
+    (passed, total)
+}

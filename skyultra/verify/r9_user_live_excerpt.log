@@ -1,0 +1,18 @@
+# R9 evidence excerpt: the USER's own real clicks on the R9 test instance (fixed binary)
+# Instance: pid 50648, SkyUltra.exe --mock-ready, SKYULTRA_REG_KEY=Software\SkyUltraWpR9A,
+# SKYULTRA_PANEL_NOACTIVATE=1, 2026-12-27 10:10:07 (Asia/Shanghai), 150% single monitor.
+# Log came from the isolated test-localappdata log; this excerpt was captured from the
+# live log right after the events (the temp dir was later reused, so the excerpt is the
+# retained copy). None of these three clicks was injected by the R9 harness.
+[2026-12-27 10:10:07.862] panel: shown frame=(1262,1000,372,430) ready=true bring=true noactivate=true
+[2026-12-27 10:10:07.862] skyultra: first-run disclaimer auto-show rc=1
+[2026-12-27 10:10:10.699] panel: disclaimer agree
+[2026-12-27 10:10:11.048] skyultra: disclaimer v1 accepted rc=0
+[2026-12-27 10:10:12.213] panel: relayout size=372x277 frame=(1262,1153)
+[2026-12-27 10:10:13.815] panel: click test (181,242)
+[2026-12-27 10:10:13.821] wb_tester_start: launched pid=50752 parent_pid=50648 ...
+[2026-12-27 10:10:13.823] skyultra: tester start parent_pid=50648 rc=0 ...
+[2026-12-27 10:10:14.326] skyultra: tester started pid=50752
+[2026-12-27 10:10:22.252] panel: click_outside pt_physical=(1439,788) pt_logical=(959,525) rect=(1262,1153,1634,1430)
+[2026-12-27 10:10:22.253] panel: hidden reason=click_outside
+[2026-12-27 10:10:22.254] skyultra: panel hidden

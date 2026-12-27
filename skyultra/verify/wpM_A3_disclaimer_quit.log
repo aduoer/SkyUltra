@@ -1,0 +1,13 @@
+[2026-12-27 07:57:21.697] panel: disclaimer quit
+[2026-12-27 07:57:21.697] skyultra: quit requested
+[2026-12-27 07:57:21.697] wb_pipe_stop: stopped
+[2026-12-27 07:57:21.698] wb_tester_stop: no tester running
+[2026-12-27 07:57:21.698] vhid-bridge reset before exit
+[2026-12-27 07:57:21.698] vhid-bridge reset before exit
+[2026-12-27 07:57:21.699] panel: hidden reason=quit
+[2026-12-27 07:57:21.700] tray: icon removed
+[2026-12-27 07:57:21.700] ui: shutdown requested
+[2026-12-27 07:57:21.701] ui: message loop ended
+[2026-12-27 07:57:21.701] wb_shutdown: done
+[2026-12-27 07:57:21.701] skyultra: shutdown tester_stop=-1 relay_stop=0 vhid_reset=0 bridge=0
+[2026-12-27 07:57:21.701] skyultra: exit

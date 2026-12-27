@@ -1,0 +1,494 @@
+#![dialect(Rust)]
+
+// Text slots pushed into the WinBridge DLL. Slot ids must match
+// `src/winbridge/state.rs` (SLOT_*). Copy follows docs/spec/02-features.md
+// (F1..F8, F12) and the WP-0 slot contract (slots 33..=95). Bilingual via
+// `crate::localization`; dynamic state selection mirrors `winbridge/panel.rs`.
+
+use crate::bridge;
+use crate::core;
+use crate::localization;
+use crate::state::Snapshot;
+
+pub const SLOT_TITLE: i32 = 0;
+pub const SLOT_VERSION: i32 = 1;
+pub const SLOT_SUBTITLE: i32 = 2;
+pub const SLOT_PILL: i32 = 3;
+pub const SLOT_ROW1_TITLE: i32 = 4;
+pub const SLOT_ROW1_SUB: i32 = 5;
+pub const SLOT_ROW2_TITLE: i32 = 6;
+pub const SLOT_ROW2_SUB: i32 = 7;
+pub const SLOT_ROW2_ACTION: i32 = 8;
+pub const SLOT_ROW3_TITLE: i32 = 9;
+pub const SLOT_ROW3_SUB: i32 = 10;
+pub const SLOT_ROW3_ACTION: i32 = 11;
+pub const SLOT_NOTE: i32 = 12;
+pub const SLOT_TEST_BTN: i32 = 13;
+pub const SLOT_MORE_BTN: i32 = 14;
+pub const SLOT_MENU_OPEN: i32 = 15;
+pub const SLOT_MENU_TOGGLE: i32 = 16;
+pub const SLOT_MENU_QUIT: i32 = 17;
+pub const SLOT_TRAY_TIP: i32 = 18;
+pub const SLOT_LANG_AUTO: i32 = 19;
+pub const SLOT_LANG_ZH: i32 = 20;
+pub const SLOT_LANG_EN: i32 = 21;
+pub const SLOT_LOG_FOLDER: i32 = 22;
+pub const SLOT_COPY_PIPE: i32 = 23;
+pub const SLOT_UNINSTALL: i32 = 24;
+pub const SLOT_OVERFLOW_QUIT: i32 = 25;
+pub const SLOT_DASH_MIRROR_TITLE: i32 = 26;
+pub const SLOT_DASH_MIRROR_SUB: i32 = 27;
+pub const SLOT_TOGGLE_ON: i32 = 28;
+pub const SLOT_TOGGLE_OFF: i32 = 29;
+pub const SLOT_DASH_VHID_TITLE: i32 = 30;
+pub const SLOT_DASH_VHID_SUB: i32 = 31;
+pub const SLOT_STATS: i32 = 32;
+
+// ---- WP-0 contract freeze: slots 33..=95 (see docs/plan/round1/wp0-contracts.md) ----
+pub const SLOT_DISCLAIMER_TITLE: i32 = 33;
+pub const SLOT_DISCLAIMER_SUB: i32 = 34;
+pub const SLOT_DISCLAIMER_PILL: i32 = 35;
+pub const SLOT_DISCLAIMER_BODY: i32 = 36;
+pub const SLOT_DISCLAIMER_POINT1_TITLE: i32 = 37;
+pub const SLOT_DISCLAIMER_POINT1_DETAIL: i32 = 38;
+pub const SLOT_DISCLAIMER_POINT2_TITLE: i32 = 39;
+pub const SLOT_DISCLAIMER_POINT2_DETAIL: i32 = 40;
+pub const SLOT_DISCLAIMER_POINT3_TITLE: i32 = 41;
+pub const SLOT_DISCLAIMER_POINT3_DETAIL: i32 = 42;
+pub const SLOT_DISCLAIMER_AGREE: i32 = 43;
+pub const SLOT_DISCLAIMER_QUIT: i32 = 44;
+pub const SLOT_DISCLAIMER_REVIEW_TITLE: i32 = 45;
+pub const SLOT_DISCLAIMER_REVIEW_CLOSE: i32 = 46;
+pub const SLOT_ROW1_ACTION: i32 = 47;
+pub const SLOT_ROW1_STATUS: i32 = 48;
+pub const SLOT_ROW2_STATUS: i32 = 49;
+pub const SLOT_ROW3_STATUS: i32 = 50;
+pub const SLOT_ROW3_SUB_READY: i32 = 51;
+pub const SLOT_ROW3_SUB_NOT_ACTIVE: i32 = 52;
+pub const SLOT_ROW3_ACTION_RESTART: i32 = 53;
+pub const SLOT_ROW3_SUB_VERSION_MISMATCH: i32 = 54;
+pub const SLOT_ROW3_ACTION_REINSTALL: i32 = 55;
+pub const SLOT_ROW3_SUB_MISSING: i32 = 56;
+pub const SLOT_ROW3_ACTION_INSTALL: i32 = 57;
+pub const SLOT_ROW3_SUB_BUSY: i32 = 58;
+pub const SLOT_TRAY_TIP_FULL: i32 = 59;
+pub const SLOT_TRAY_TIP_PARTIAL: i32 = 60;
+pub const SLOT_TRAY_TIP_IDLE: i32 = 61;
+pub const SLOT_FOOTER_STATUS: i32 = 62;
+pub const SLOT_FOOTER_AGREE: i32 = 63;
+pub const SLOT_FOOTER_SETUP: i32 = 64;
+pub const SLOT_FOOTER_RUNNING: i32 = 65;
+pub const SLOT_FOOTER_MIRROR_ONLY: i32 = 66;
+pub const SLOT_FOOTER_HID_ONLY: i32 = 67;
+pub const SLOT_FOOTER_PAUSED: i32 = 68;
+pub const SLOT_FOOTER_DISCLAIMER: i32 = 69;
+pub const SLOT_COPY_LOGS: i32 = 70;
+pub const SLOT_TOAST_COPIED: i32 = 71;
+pub const SLOT_TOAST_LOGS_EMPTY: i32 = 72;
+pub const SLOT_TOAST_NO_LOGS: i32 = 73;
+pub const SLOT_TOAST_TEXT: i32 = 74;
+pub const SLOT_MENU_UPDATE_VER: i32 = 75;
+pub const SLOT_MENU_TOGGLE_DISABLED: i32 = 76;
+pub const SLOT_MENU_TOGGLE_PAUSE: i32 = 77;
+pub const SLOT_MENU_TOGGLE_ENABLE: i32 = 78;
+pub const SLOT_MENU_CHECK_UPDATE: i32 = 79;
+pub const SLOT_MENU_REFRESH: i32 = 80;
+pub const SLOT_MENU_DISCLAIMER: i32 = 81;
+pub const SLOT_MENU_AUTO_UPDATE: i32 = 82;
+pub const SLOT_MENU_TEST_PANEL_OPEN: i32 = 83;
+pub const SLOT_MENU_TEST_PANEL_CLOSE: i32 = 84;
+pub const SLOT_MENU_COPY_LOGS: i32 = 85;
+pub const SLOT_MENU_OPEN_LOG_FILE: i32 = 86;
+pub const SLOT_MENU_UNINSTALL: i32 = 87;
+pub const SLOT_MENU_RESTART: i32 = 88;
+// Slot 89 is SLOT_MENU_EXIT (SLOT_MENU_QUIT is already slot 17).
+pub const SLOT_MENU_EXIT: i32 = 89;
+pub const SLOT_MENU_LANG: i32 = 90;
+pub const SLOT_DLG_UNINSTALL_TITLE: i32 = 91;
+pub const SLOT_DLG_UNINSTALL_BODY: i32 = 92;
+pub const SLOT_DLG_CONFIRM: i32 = 93;
+pub const SLOT_DLG_CANCEL: i32 = 94;
+pub const SLOT_ROW2_ACTION_GRANT: i32 = 95;
+
+pub const APP_VERSION: &str = "v0.1.0";
+pub const BACKEND_NAME: &str = "Mock";
+
+const EMPTY: &str = "";
+
+fn put(l: i32, slot: i32, zh: &str, en: &str) {
+    let text = localization::s(l, zh, en);
+    bridge::set_text(slot, &text);
+}
+
+fn clear(slot: i32) {
+    bridge::set_text(slot, EMPTY);
+}
+
+/// Push every text slot from the snapshot + system language.
+pub fn push_all(snap: &Snapshot, sys_lang: i32) {
+    let l = snap.lang;
+    push_header(snap, l);
+    push_disclaimer(snap, l);
+    push_gate_rows(snap, l);
+    push_dashboard(snap, l);
+    push_footer_controls(snap, l);
+    push_menu(snap, l, sys_lang);
+    push_footer_states(l);
+    push_toasts(snap, l);
+    push_menu_items(snap, l);
+    push_dialog(l);
+}
+
+// ---- header (slots 0..=3) ----
+fn push_header(snap: &Snapshot, l: i32) {
+    bridge::set_text(SLOT_TITLE, "Skypro");
+    bridge::set_text(SLOT_VERSION, APP_VERSION);
+    if !snap.disclaimer_accepted {
+        put(l, SLOT_SUBTITLE, "请阅读并确认使用声明", "Review disclaimer to continue");
+    } else if snap.showing_disclaimer {
+        put(l, SLOT_SUBTITLE, "软件免责声明与中立定位", "Software disclaimer");
+    } else if snap.ready() {
+        put(l, SLOT_SUBTITLE, "底层镜像 · 内核虚拟 HID", "Window Mirror · Kernel HID");
+    } else {
+        put(l, SLOT_SUBTITLE, "完成授权后自动解锁开关", "Complete setup to unlock");
+    }
+    if snap.ready() {
+        put(l, SLOT_PILL, "已就绪", "Ready");
+    } else {
+        put(l, SLOT_PILL, "未就绪", "Setup");
+    }
+}
+
+// ---- first-run / review disclaimer (slots 33..=46) ----
+fn push_disclaimer(snap: &Snapshot, l: i32) {
+    let ready = snap.ready();
+    put(l, SLOT_DISCLAIMER_TITLE, "免责声明", "Disclaimer");
+    if snap.disclaimer_accepted {
+        put(l, SLOT_DISCLAIMER_SUB, "软件免责声明与中立定位", "Software disclaimer");
+        if ready {
+            put(l, SLOT_DISCLAIMER_PILL, "已就绪", "Ready");
+        } else {
+            put(l, SLOT_DISCLAIMER_PILL, "未就绪", "Setup");
+        }
+    } else {
+        put(l, SLOT_DISCLAIMER_SUB, "请阅读并确认使用声明", "Review disclaimer to continue");
+        put(l, SLOT_DISCLAIMER_PILL, "免责声明", "Notice");
+    }
+    put(
+        l,
+        SLOT_DISCLAIMER_BODY,
+        "本软件不针对任何特定软件或平台，仅在 Windows 系统边界提供更底层的通用画面获取与内核虚拟点击输入能力。",
+        "Skypro does not target any specific third-party software or platform. It only provides lower-level general-purpose screen mirroring and kernel HID input at the Windows boundary.",
+    );
+    put(
+        l,
+        SLOT_DISCLAIMER_POINT1_TITLE,
+        "中立通用 · 零 Hook",
+        "Neutral & Zero-Hook",
+    );
+    put(
+        l,
+        SLOT_DISCLAIMER_POINT1_DETAIL,
+        "不针对、不逆向、不注入也不修改任何第三方应用，无需关闭系统保护，100% 本地运行。",
+        "Never hooks, injects into, reverse-engineers, or modifies any third-party app. System protections stay enabled; 100% local.",
+    );
+    put(
+        l,
+        SLOT_DISCLAIMER_POINT2_TITLE,
+        "合法合规 · 责任自负",
+        "Lawful Use & Responsibility",
+    );
+    put(
+        l,
+        SLOT_DISCLAIMER_POINT2_DETAIL,
+        "仅供自有设备技术研究、无障碍与合规自动化使用；请自行遵守法律法规及第三方软件条款，一切使用后果由使用者自行承担。",
+        "For personal research, accessibility, and lawful automation on devices you own. Users are solely responsible for compliance and any consequences.",
+    );
+    put(
+        l,
+        SLOT_DISCLAIMER_POINT3_TITLE,
+        "开源按「现状」提供",
+        "Provided \"AS IS\" (MIT)",
+    );
+    put(
+        l,
+        SLOT_DISCLAIMER_POINT3_DETAIL,
+        "基于 MIT 协议开源，不对任何特定第三方软件的兼容性或特定用途作担保。",
+        "Open-sourced under MIT without warranty of any kind or guarantee of compatibility with specific apps.",
+    );
+    put(l, SLOT_DISCLAIMER_AGREE, "同意并继续", "Agree & Continue");
+    put(l, SLOT_DISCLAIMER_QUIT, "退出", "Quit");
+    put(l, SLOT_DISCLAIMER_REVIEW_TITLE, "免责声明", "Disclaimer");
+    put(l, SLOT_DISCLAIMER_REVIEW_CLOSE, "我知道了", "Close");
+}
+
+// ---- setup gate rows (slots 4..=12, 47..=58, 95) ----
+fn push_gate_rows(snap: &Snapshot, l: i32) {
+    // Row 1: screen capture.
+    put(l, SLOT_ROW1_TITLE, "屏幕录制", "Screen Recording");
+    if snap.capture_ok {
+        put(l, SLOT_ROW1_SUB, "已就绪", "Ready");
+    } else {
+        put(
+            l,
+            SLOT_ROW1_SUB,
+            "点右侧授权，可把图标直接拖进列表",
+            "Click Grant, or drag Skypro in",
+        );
+    }
+    put(l, SLOT_ROW1_ACTION, "去授权", "Grant");
+    clear(SLOT_ROW1_STATUS);
+
+    // Row 2: accessibility (hooks). Slot 8 stays empty so slot 95 wins in
+    // panel.rs `slot_any(&[SLOT_ROW2_ACTION, SLOT_ROW2_ACTION_GRANT])`.
+    put(l, SLOT_ROW2_TITLE, "辅助功能", "Accessibility");
+    if snap.hooks_ok {
+        put(l, SLOT_ROW2_SUB, "已就绪", "Ready");
+    } else {
+        put(
+            l,
+            SLOT_ROW2_SUB,
+            "点右侧授权，启用辅助功能",
+            "Click Grant to enable accessibility",
+        );
+    }
+    clear(SLOT_ROW2_ACTION);
+    clear(SLOT_ROW2_STATUS);
+    put(l, SLOT_ROW2_ACTION_GRANT, "去授权", "Grant");
+
+    push_row3(snap, l);
+
+    put(
+        l,
+        SLOT_NOTE,
+        "注：严格遵循「零进程注入 / 无 Hook」，Windows 内核阻止跨进程抓取 WDA_EXCLUDEFROMCAPTURE 窗口像素。",
+        "Note: Zero injection. Windows DWM blocks cross-process capture of WDA_EXCLUDEFROMCAPTURE frames.",
+    );
+}
+
+/// Row 3 uses `panel.rs::single_variant`: exactly one sub variant slot
+/// (51/52/54/56/58) and at most one action variant slot (53/55/57) may be
+/// non-empty. Legacy slots 10/11 stay empty.
+fn push_row3(snap: &Snapshot, l: i32) {
+    put(l, SLOT_ROW3_TITLE, "内核虚拟 HID 驱动", "Kernel Virtual HID");
+    clear(SLOT_ROW3_SUB);
+    clear(SLOT_ROW3_ACTION);
+    clear(SLOT_ROW3_STATUS);
+    clear(SLOT_ROW3_SUB_READY);
+    clear(SLOT_ROW3_SUB_NOT_ACTIVE);
+    clear(SLOT_ROW3_ACTION_RESTART);
+    clear(SLOT_ROW3_SUB_VERSION_MISMATCH);
+    clear(SLOT_ROW3_ACTION_REINSTALL);
+    clear(SLOT_ROW3_SUB_MISSING);
+    clear(SLOT_ROW3_ACTION_INSTALL);
+    clear(SLOT_ROW3_SUB_BUSY);
+
+    if snap.driver_busy {
+        put(l, SLOT_ROW3_SUB_BUSY, "正在处理…", "Busy…");
+        return;
+    }
+    let sub = core::vhid_sub(&snap.vhid_info, snap.force_lock.is_active());
+    if sub == core::VHID_READY {
+        put(l, SLOT_ROW3_SUB_READY, "已就绪", "Ready");
+    } else if sub == core::VHID_NOT_ACTIVE {
+        put(
+            l,
+            SLOT_ROW3_SUB_NOT_ACTIVE,
+            "已安装 · 请重启 Windows 激活驱动",
+            "Installed · Restart Windows to activate",
+        );
+        put(l, SLOT_ROW3_ACTION_RESTART, "重启", "Restart");
+    } else if sub == core::VHID_VERSION_MISMATCH {
+        push_row3_mismatch(snap, l);
+    } else {
+        put(
+            l,
+            SLOT_ROW3_SUB_MISSING,
+            "未检测到驱动 · 可一键安装",
+            "Driver not found · install now",
+        );
+        put(l, SLOT_ROW3_ACTION_INSTALL, "一键安装", "Install");
+    }
+}
+
+fn push_row3_mismatch(snap: &Snapshot, l: i32) {
+    let expected = &snap.vhid_info.expected_version;
+    if expected.is_empty() {
+        put(
+            l,
+            SLOT_ROW3_SUB_VERSION_MISMATCH,
+            "版本不匹配 · 请重新安装",
+            "Version mismatch · reinstall required",
+        );
+    } else {
+        let zh = format!("版本不匹配 · 需重新安装 {}", expected);
+        let en = format!("Version mismatch · reinstall {}", expected);
+        put(l, SLOT_ROW3_SUB_VERSION_MISMATCH, &zh, &en);
+    }
+    put(l, SLOT_ROW3_ACTION_REINSTALL, "重新安装", "Reinstall");
+}
+
+// ---- dashboard (slots 26..=32, 28/29) ----
+fn push_dashboard(snap: &Snapshot, l: i32) {
+    put(l, SLOT_DASH_MIRROR_TITLE, "防截屏窗口镜像", "Window Mirror");
+    let sub = core::compute_mirror_sub_state(snap.mirror_on, snap.mirror_windows);
+    if sub == core::MIRROR_SUB_PAUSED {
+        put(l, SLOT_DASH_MIRROR_SUB, "已暂停", "Paused");
+    } else if sub == core::MIRROR_SUB_MIRRORS {
+        let zh = format!("运行中 · 已镜像 {} 个窗口", snap.mirror_windows);
+        let en = format!("Active · {} window(s) mirrored", snap.mirror_windows);
+        put(l, SLOT_DASH_MIRROR_SUB, &zh, &en);
+    } else {
+        put(
+            l,
+            SLOT_DASH_MIRROR_SUB,
+            "运行中 · 自动识别防截屏窗口",
+            "Active · Watching protected windows",
+        );
+    }
+    put(l, SLOT_DASH_VHID_TITLE, "内核虚拟 HID", "Kernel Virtual HID");
+    if snap.vhid_on {
+        put(
+            l,
+            SLOT_DASH_VHID_SUB,
+            "运行中 · 原生内核硬件事件",
+            "Active · Native kernel hardware events",
+        );
+    } else {
+        put(l, SLOT_DASH_VHID_SUB, "已暂停", "Paused");
+    }
+    put(l, SLOT_TOGGLE_ON, "已开启", "ON");
+    put(l, SLOT_TOGGLE_OFF, "已暂停", "OFF");
+    let stats_zh = format!(
+        "帧数: {} · DWM跨进程屏蔽: {} · Unicode直通: {}",
+        snap.captured_frames, snap.wda_blocked, snap.unicode_passthrough
+    );
+    let stats_en = format!(
+        "Frames: {} · DWM blocked: {} · Unicode pass: {}",
+        snap.captured_frames, snap.wda_blocked, snap.unicode_passthrough
+    );
+    put(l, SLOT_STATS, &stats_zh, &stats_en);
+}
+
+// ---- footer controls + static footer states (slots 13, 14, 62..=70) ----
+fn push_footer_controls(snap: &Snapshot, l: i32) {
+    if snap.running_test {
+        put(l, SLOT_TEST_BTN, "关闭测试", "Close Test");
+    } else {
+        put(l, SLOT_TEST_BTN, "测试", "Test");
+    }
+    bridge::set_text(SLOT_MORE_BTN, "...");
+    put(l, SLOT_COPY_LOGS, "复制运行日志", "Copy Logs");
+}
+
+fn push_footer_states(l: i32) {
+    put(l, SLOT_FOOTER_STATUS, "状态", "Status");
+    put(l, SLOT_FOOTER_AGREE, "同意并继续", "Agree & Continue");
+    put(l, SLOT_FOOTER_SETUP, "等待授权", "Setup");
+    put(l, SLOT_FOOTER_RUNNING, "运行正常", "Running");
+    put(l, SLOT_FOOTER_MIRROR_ONLY, "仅镜像", "Mirror Only");
+    put(l, SLOT_FOOTER_HID_ONLY, "仅虚拟 HID", "HID Only");
+    put(l, SLOT_FOOTER_PAUSED, "已暂停", "Paused");
+    put(l, SLOT_FOOTER_DISCLAIMER, "MIT 开源 · 100% 本地运行", "MIT Open Source · 100% Local");
+}
+
+// ---- tray tooltip + menu labels (slots 15..=25, 59..=61) ----
+fn tray_tip(l: i32, zh: &str, en: &str) -> String {
+    localization::s(l, zh, en)
+}
+
+fn push_menu(snap: &Snapshot, l: i32, sys_lang: i32) {
+    let ready = snap.ready();
+    let tray_state = core::compute_tray_state(ready, snap.mirror_on, snap.vhid_on);
+    let full_zh = "Skypro 全部保护中（左键展开 · 右键菜单）";
+    let full_en = "Skypro Fully Active (Left-click panel · Right-click menu)";
+    let partial_zh = "Skypro 部分保护中（左键展开 · 右键菜单）";
+    let partial_en = "Skypro Partially Active (Left-click panel · Right-click menu)";
+    let idle_zh = "Skypro（左键打开面板 · 右键菜单）";
+    let idle_en = "Skypro (Left-click panel · Right-click menu)";
+    let full = tray_tip(l, full_zh, full_en);
+    let partial = tray_tip(l, partial_zh, partial_en);
+    let idle = tray_tip(l, idle_zh, idle_en);
+    bridge::set_text(SLOT_TRAY_TIP_FULL, &full);
+    bridge::set_text(SLOT_TRAY_TIP_PARTIAL, &partial);
+    bridge::set_text(SLOT_TRAY_TIP_IDLE, &idle);
+    if tray_state == core::TRAY_FULL {
+        bridge::set_text(SLOT_TRAY_TIP, &full);
+    } else if tray_state == core::TRAY_PARTIAL {
+        bridge::set_text(SLOT_TRAY_TIP, &partial);
+    } else {
+        bridge::set_text(SLOT_TRAY_TIP, &idle);
+    }
+
+    put(l, SLOT_MENU_OPEN, "打开面板", "Open Panel");
+    if ready && snap.mirror_on && snap.vhid_on {
+        put(l, SLOT_MENU_TOGGLE, "全部暂停保护", "Pause All Protection");
+    } else {
+        put(l, SLOT_MENU_TOGGLE, "全部开启保护", "Enable All Protection");
+    }
+    put(l, SLOT_MENU_QUIT, "退出", "Quit");
+    bridge::set_text(SLOT_LANG_AUTO, &localization::auto_label(l, sys_lang));
+    bridge::set_text(SLOT_LANG_ZH, "简体中文");
+    bridge::set_text(SLOT_LANG_EN, "English");
+    put(l, SLOT_LOG_FOLDER, "打开日志目录", "Open Log Folder");
+    put(l, SLOT_COPY_PIPE, "复制控制管道", "Copy Control Pipe");
+    put(l, SLOT_UNINSTALL, "一键卸载内核驱动…", "Uninstall Kernel Driver…");
+    put(l, SLOT_OVERFLOW_QUIT, "退出 Skypro", "Quit Skypro");
+}
+
+// ---- toasts (slots 71..=74) ----
+fn push_toasts(snap: &Snapshot, l: i32) {
+    put(l, SLOT_TOAST_COPIED, "已复制运行日志到剪贴板", "Logs copied to clipboard");
+    put(l, SLOT_TOAST_LOGS_EMPTY, "当前日志为空", "Log file is empty");
+    put(l, SLOT_TOAST_NO_LOGS, "暂无运行日志", "No logs available");
+    if snap.toast_text.is_empty() {
+        put(l, SLOT_TOAST_TEXT, "提示", "Notice");
+    } else {
+        bridge::set_text(SLOT_TOAST_TEXT, &snap.toast_text);
+    }
+}
+
+// ---- tray / overflow menu item copy (slots 75..=90) ----
+fn push_menu_items(snap: &Snapshot, l: i32) {
+    let ver: &str = if snap.update_ver.is_empty() {
+        APP_VERSION
+    } else {
+        &snap.update_ver
+    };
+    let upd_zh = format!("发现新版本 {} — 立即下载", ver);
+    let upd_en = format!("Update Available {} — Download Now", ver);
+    put(l, SLOT_MENU_UPDATE_VER, &upd_zh, &upd_en);
+    put(l, SLOT_MENU_TOGGLE_DISABLED, "保护开关（未就绪）", "Protection (Setup Required)");
+    put(l, SLOT_MENU_TOGGLE_PAUSE, "全部暂停保护", "Pause All Protection");
+    put(l, SLOT_MENU_TOGGLE_ENABLE, "全部开启保护", "Enable All Protection");
+    put(l, SLOT_MENU_CHECK_UPDATE, "检查更新…", "Check for Updates…");
+    put(l, SLOT_MENU_REFRESH, "刷新状态", "Refresh Status");
+    put(l, SLOT_MENU_DISCLAIMER, "免责声明", "Disclaimer");
+    put(l, SLOT_MENU_AUTO_UPDATE, "自动检查更新", "Auto Check Updates");
+    put(l, SLOT_MENU_TEST_PANEL_OPEN, "打开测试面板 (SkyproTester)", "Open Test Lab (SkyproTester)");
+    put(l, SLOT_MENU_TEST_PANEL_CLOSE, "关闭测试面板", "Close Test Lab");
+    put(l, SLOT_MENU_COPY_LOGS, "复制运行日志", "Copy Logs");
+    put(l, SLOT_MENU_OPEN_LOG_FILE, "打开日志文件", "Open Log File");
+    put(l, SLOT_MENU_UNINSTALL, "一键卸载内核驱动…", "Uninstall Kernel Driver…");
+    put(l, SLOT_MENU_RESTART, "重启 Skypro", "Restart Skypro");
+    put(l, SLOT_MENU_EXIT, "退出 Skypro", "Quit Skypro");
+    put(l, SLOT_MENU_LANG, "语言", "Language");
+}
+
+// ---- uninstall confirmation dialog (slots 91..=94) ----
+fn push_dialog(l: i32) {
+    put(
+        l,
+        SLOT_DLG_UNINSTALL_TITLE,
+        "确认卸载 Skypro 内核驱动组件？",
+        "Uninstall Skypro Kernel Driver Components?",
+    );
+    put(
+        l,
+        SLOT_DLG_UNINSTALL_BODY,
+        "将停用并清理 Skypro 安装的驱动组件：\n• Skypro 的随机 UUID 与历史 LaunchDaemon 后台服务\n• 安装期 UUID 支持目录、桥接程序、Socket 与守护日志\n• 若 Karabiner 虚拟 HID 驱动由 Skypro 安装，将一并停用并卸载；若检测到已有独立 Karabiner 安装，则会保留\n\n卸载后 Skypro 将锁定功能，直到重新安装内核驱动。",
+        "This will deactivate and remove the driver components installed by Skypro:\n• Skypro's UUID & legacy LaunchDaemons\n• UUID support directory, bridge binary, socket, and daemon logs\n• Karabiner-VirtualHIDDevice is deactivated and removed only if Skypro installed it; an existing standalone Karabiner installation is preserved\n\nSkypro will lock until the kernel driver is reinstalled.",
+    );
+    put(l, SLOT_DLG_CONFIRM, "确认卸载", "Uninstall");
+    put(l, SLOT_DLG_CANCEL, "取消", "Cancel");
+}

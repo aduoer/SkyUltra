@@ -1,0 +1,48 @@
+#![dialect(Rust)]
+
+// Event kinds delivered by the WinBridge UI thread through `wb_next_event`.
+// Must match `src/winbridge/state.rs` (EV_*).
+
+pub const EV_NONE: i32 = 0;
+pub const EV_TRAY_LEFT: i32 = 1;
+pub const EV_MENU_OPEN_PANEL: i32 = 2;
+pub const EV_MENU_TOGGLE_ALL: i32 = 3;
+pub const EV_QUIT: i32 = 4;
+pub const EV_TIMER_TICK: i32 = 5;
+pub const EV_PANEL_SHOWN: i32 = 6;
+pub const EV_PANEL_HIDDEN: i32 = 7;
+pub const EV_PANEL_BTN_TEST: i32 = 8;
+pub const EV_PANEL_BTN_MORE: i32 = 9;
+pub const EV_OVERFLOW_LANG_AUTO: i32 = 10;
+pub const EV_OVERFLOW_LANG_ZH: i32 = 11;
+pub const EV_OVERFLOW_LANG_EN: i32 = 12;
+pub const EV_OVERFLOW_LOG_FOLDER: i32 = 13;
+pub const EV_OVERFLOW_COPY_PIPE: i32 = 14;
+pub const EV_OVERFLOW_UNINSTALL: i32 = 15;
+
+// ---- WP-0 contract freeze: new event ids start at 16 (see wp0-contracts.md) ----
+pub const EV_MENU_CHECK_UPDATE: i32 = 16;
+pub const EV_MENU_REFRESH: i32 = 17;
+pub const EV_MENU_COPY_LOGS: i32 = 18;
+pub const EV_MENU_OPEN_LOG_FILE: i32 = 19;
+pub const EV_MENU_RESTART: i32 = 20;
+pub const EV_MENU_DISCLAIMER: i32 = 21;
+pub const EV_GATE_ROW2_ACTION: i32 = 22;
+pub const EV_GATE_ROW3_ACTION: i32 = 23;
+pub const EV_SYS_LANG_CHANGED: i32 = 24;
+pub const EV_DLG_CONFIRM: i32 = 25;
+pub const EV_DLG_CANCEL: i32 = 26;
+pub const EV_DRIVER_RESULT: i32 = 27;
+pub const EV_CMD_REQUEST: i32 = 28;
+pub const EV_TESTER_STARTED: i32 = 29;
+pub const EV_TESTER_EXITED: i32 = 30;
+pub const EV_APP_QUIT: i32 = 31;
+
+// ---- WP-E (round 3): mirror worker stats (state.rs EV_MIRROR_*) ----
+pub const EV_MIRROR_STATS: i32 = 32; // a = protected_windows, b = mirror_windows (visible mirrors)
+pub const EV_MIRROR_FRAMES: i32 = 33; // a = captured_frames (attempts), b = wda_blocked (KernelBlockedBlank)
+
+// ---- WP-I (round 4): per-switch panel buttons + auto-update preference ----
+pub const EV_PANEL_BTN_MIRROR: i32 = 34; // a = x, b = y (dashboard row 1 toggle)
+pub const EV_PANEL_BTN_VHID: i32 = 35; // a = x, b = y (dashboard row 2 toggle)
+pub const EV_MENU_AUTO_UPDATE: i32 = 36; // menu item "Auto Check Updates" clicked (toggles AutoCheckUpdates)

@@ -1,0 +1,49 @@
+[     11.1ms] VHIDPROBE start: pid=25068 is64bit=True session=1 mode=interception delayMs=900 seconds=3
+[     12.1ms] VHIDPROBE OS=Microsoft Windows NT 6.2.9200.0 user=A
+[     12.9ms] VHIDPROBE screen virtualized: cx=2560 cy=1440 (--self=True --pos=420,300)
+[     13.6ms] RegisterClassExW -> atom=0xC2F2 lastErr=0
+[     15.6ms] CreateWindowExW hidden -> hwnd=0x1406B8 lastErr=0
+[     16.2ms] CreateWindowExW self (visible test target 240x140 centered at 420,300) -> hwnd=0x2907AC lastErr=0
+[     16.6ms] RegisterRawInputDevices(mouse+keyboard, RIDEV_INPUTSINK) -> True lastErr=0
+[     17.0ms] SetWindowsHookExW(WH_MOUSE_LL) -> 0x340367 err=0; SetWindowsHookExW(WH_KEYBOARD_LL) -> 0x103033F err=0
+[    940.4ms] SELF-WINDOW SetForegroundWindow(selfHwnd=0x2907AC) -> True lastErr=0; foreground now: hWnd=0x2907AC class="VhidProbeHiddenWndClass" title="vhid-probe self window (SkyUltra test target)" pid=25068 visible=False isOurs=True
+[    941.4ms] CURSOR SetCursorPos(420,300) -> True lastErr=0; now=(420,300); top window at that point: hWnd=0x101B2 class="SysListView32" title="FolderView" pid=13120 visible=True isOurs=False
+[    941.5ms] WORKER: trigger phase begins (mode=interception)
+[    943.9ms] TRIGGER interception start: dll=D:\Programming\Code\SkyUltra\skyultra\dist\driver\interception.dll mark=0x52594B53
+[    944.5ms] INTERCEPTION exports: create=0x7FFFAC0D11E8 destroy=0x7FFFAC0D1354 is_kbd=0x7FFFAC0D1AD4 is_mouse=0x7FFFAC0D1AE8 send=0x7FFFAC0D1614 hwid=0x7FFFAC0D1A48
+[    945.1ms] INTERCEPTION interception_create_context() -> 0xF386E0 (valid context) lastErr=0
+[    945.4ms] INTERCEPTION device 1: is_keyboard=True is_mouse=False hwid="HID\VID_0B05&PID_1ACE&REV_0708&MI_00&Col01"
+[    945.5ms] INTERCEPTION device 2: is_keyboard=True is_mouse=False hwid="HID\VID_0B05&PID_1ACE&REV_0708&MI_00&Col02"
+[    945.5ms] INTERCEPTION device 3: is_keyboard=True is_mouse=False hwid="HID\VID_0B05&PID_1ACE&REV_0708&MI_00&Col01"
+[    945.5ms] INTERCEPTION device 4: is_keyboard=True is_mouse=False hwid="HID\VID_0B05&PID_1ACE&REV_0708&MI_00&Col02"
+[    945.5ms] INTERCEPTION device 5: is_keyboard=True is_mouse=False hwid="HID\VID_046D&PID_C232"
+[    945.6ms] INTERCEPTION device 6: is_keyboard=True is_mouse=False hwid=""
+[    945.6ms] INTERCEPTION device 7: is_keyboard=True is_mouse=False hwid=""
+[    945.6ms] INTERCEPTION device 8: is_keyboard=True is_mouse=False hwid=""
+[    945.6ms] INTERCEPTION device 9: is_keyboard=True is_mouse=False hwid=""
+[    945.6ms] INTERCEPTION device 10: is_keyboard=True is_mouse=False hwid=""
+[    945.6ms] INTERCEPTION device 11: is_keyboard=False is_mouse=True hwid="HID\VID_0B05&PID_1ACE&REV_0708&MI_01"
+[    945.7ms] INTERCEPTION device 12: is_keyboard=False is_mouse=True hwid="HID\VID_0B05&PID_1ACE&REV_0708&MI_01"
+[    945.7ms] INTERCEPTION device 13: is_keyboard=False is_mouse=True hwid=""
+[    945.8ms] INTERCEPTION device 14: is_keyboard=False is_mouse=True hwid=""
+[    945.8ms] INTERCEPTION device 15: is_keyboard=False is_mouse=True hwid=""
+[    945.8ms] INTERCEPTION device 16: is_keyboard=False is_mouse=True hwid=""
+[    945.9ms] INTERCEPTION device 17: is_keyboard=False is_mouse=True hwid=""
+[    945.9ms] INTERCEPTION device 18: is_keyboard=False is_mouse=True hwid=""
+[    945.9ms] INTERCEPTION device 19: is_keyboard=False is_mouse=True hwid=""
+[    945.9ms] INTERCEPTION device 20: is_keyboard=False is_mouse=True hwid=""
+[    946.0ms] INTERCEPTION selected devices: kbd=1 mouse=11
+[    946.0ms] INTERCEPTION send mouse LEFT_BUTTON_DOWN (mouseDev=11) -> ret=1
+[    947.7ms] RAW-INPUT type=MOUSE hDevice=0x1004E flags16=0x0000 buttons=0x00000001 lastX=0 lastY=0 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_01#a&24ce9a40&0&0000#{378de44c-56ef-11d1-bc8c-00a0c91405dd}"
+[    948.4ms] HOOK-MOUSE msg=0x0201(WM_LBUTTONDOWN) flags=0x00000000[NONE] pt=(630,450) mouseData=0x00000000 time=25303078 extra=0x52594B53
+[   1027.0ms] INTERCEPTION send mouse LEFT_BUTTON_UP (mouseDev=11) -> ret=1
+[   1100.2ms] HOOK-MOUSE msg=0x0202(WM_LBUTTONUP) flags=0x00000000[NONE] pt=(630,450) mouseData=0x00000000 time=25303156 extra=0x52594B53
+[   1134.8ms] RAW-INPUT type=MOUSE hDevice=0x1004E flags16=0x0000 buttons=0x00000002 lastX=0 lastY=0 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_01#a&24ce9a40&0&0000#{378de44c-56ef-11d1-bc8c-00a0c91405dd}"
+[   1243.4ms] INTERCEPTION send key DOWN scan=0x1E (kbdDev=1) -> ret=1
+[   1244.1ms] HOOK-KEY   msg=0x0100(WM_KEYDOWN) vk=0x41 scan=0x1E flags=0x00000000[NONE] time=25303375 extra=0x52594B53
+[   1244.6ms] RAW-INPUT type=KEYBOARD hDevice=0x10045 makeCode=0x1E flags=0x0000 vkey=0x41 message=0x0100 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_00&Col01#a&f75c7e&0&0000#{884b96c3-56ef-11d1-bc8c-00a0c91405dd}"
+[   1323.6ms] INTERCEPTION send key UP scan=0x1E (kbdDev=1) -> ret=1
+[   1323.6ms] HOOK-KEY   msg=0x0101(WM_KEYUP) vk=0x41 scan=0x1E flags=0x00000080[NONE] time=25303453 extra=0x52594B53
+[   1323.7ms] INTERCEPTION interception_destroy_context done
+[   1324.4ms] RAW-INPUT type=KEYBOARD hDevice=0x10045 makeCode=0x1E flags=0x0001 vkey=0x41 message=0x0101 extra=0x52594B53 device="\\?\HID#VID_0B05&PID_1ACE&MI_00&Col01#a&f75c7e&0&0000#{884b96c3-56ef-11d1-bc8c-00a0c91405dd}"
+[   3000.2ms] VHIDPROBE end: hookMouseEvents=2 hookKbdEvents=2 rawMouse=2 rawKbd=2

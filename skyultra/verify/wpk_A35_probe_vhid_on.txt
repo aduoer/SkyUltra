@@ -1,0 +1,35 @@
+[     10.9ms] VHIDPROBE start: pid=2256 is64bit=True session=1 mode=sendinput delayMs=1500 seconds=4
+[     11.7ms] VHIDPROBE OS=Microsoft Windows NT 6.2.9200.0 user=A
+[     12.4ms] VHIDPROBE screen virtualized: cx=2560 cy=1440 (--self=True --pos=420,300)
+[     13.1ms] RegisterClassExW -> atom=0xC2FE lastErr=0
+[     15.1ms] CreateWindowExW hidden -> hwnd=0x2F0AC6 lastErr=0
+[     39.6ms] CreateWindowExW self (visible test target 240x140 centered at 420,300) -> hwnd=0xB1034E lastErr=0
+[     40.1ms] RegisterRawInputDevices(mouse+keyboard, RIDEV_INPUTSINK) -> True lastErr=0
+[     40.5ms] SetWindowsHookExW(WH_MOUSE_LL) -> 0x26B5094D err=0; SetWindowsHookExW(WH_KEYBOARD_LL) -> 0x2E37099F err=0
+[   1543.4ms] SELF-WINDOW SetForegroundWindow(selfHwnd=0xB1034E) -> True lastErr=0; foreground now: hWnd=0xB1034E class="VhidProbeHiddenWndClass" title="vhid-probe self window (SkyUltra test target)" pid=2256 visible=True isOurs=True
+[   1543.9ms] CURSOR SetCursorPos(420,300) -> True lastErr=0; now=(420,300); top window at that point: hWnd=0xB1034E class="VhidProbeHiddenWndClass" title="vhid-probe self window (SkyUltra test target)" pid=2256 visible=True isOurs=True
+[   1543.9ms] WORKER: trigger phase begins (mode=sendinput)
+[   1544.3ms] TRIGGER sendinput start: current cursor=(420,300); click will happen at that position
+[   1547.0ms] HOOK-MOUSE msg=0x0201(WM_LBUTTONDOWN) flags=0x00000001[LLMHF_INJECTED(0x01)] pt=(630,450) mouseData=0x00000000 time=24256687 extra=0x0
+[   1547.2ms] SENDINPUT mouse LEFTDOWN: sent=1 (cbSize=40) lastErr=0
+[   1548.6ms] RAW-INPUT type=MOUSE hDevice=0x0 flags16=0x0000 buttons=0x00000001 lastX=0 lastY=0 extra=0x00000000 device="(null hDevice)"
+[   1548.7ms] HOOK-MOUSE msg=0x0200(WM_MOUSEMOVE) flags=0x00000000[NONE] pt=(945,675) mouseData=0x00000000 time=24256687 extra=0x0
+[   1549.1ms] RAW-INPUT type=MOUSE hDevice=0x1004E flags16=0x0000 buttons=0x00000001 lastX=1 lastY=0 extra=0x00000000 device="\\?\HID#VID_0B05&PID_1ACE&MI_01#a&24ce9a40&0&0000#{378de44c-56ef-11d1-bc8c-00a0c91405dd}"
+[   1549.4ms] HOOK-MOUSE msg=0x0201(WM_LBUTTONDOWN) flags=0x00000000[NONE] pt=(945,675) mouseData=0x00000000 time=24256687 extra=0x0
+[   1553.8ms] HOOK-MOUSE msg=0x0202(WM_LBUTTONUP) flags=0x00000000[NONE] pt=(945,675) mouseData=0x00000000 time=24256687 extra=0x0
+[   1554.1ms] RAW-INPUT type=MOUSE hDevice=0x1004E flags16=0x0000 buttons=0x00000002 lastX=0 lastY=0 extra=0x00000000 device="\\?\HID#VID_0B05&PID_1ACE&MI_01#a&24ce9a40&0&0000#{378de44c-56ef-11d1-bc8c-00a0c91405dd}"
+[   1628.2ms] RAW-INPUT type=MOUSE hDevice=0x0 flags16=0x0000 buttons=0x00000002 lastX=0 lastY=0 extra=0x00000000 device="(null hDevice)"
+[   1628.2ms] HOOK-MOUSE msg=0x0202(WM_LBUTTONUP) flags=0x00000001[LLMHF_INJECTED(0x01)] pt=(945,675) mouseData=0x00000000 time=24256765 extra=0x0
+[   1628.3ms] SENDINPUT mouse LEFTUP: sent=1 (cbSize=40) lastErr=0
+[   1628.3ms] HOOK-MOUSE msg=0x0200(WM_MOUSEMOVE) flags=0x00000000[NONE] pt=(1418,1013) mouseData=0x00000000 time=24256765 extra=0x0
+[   1628.4ms] RAW-INPUT type=MOUSE hDevice=0x1004E flags16=0x0000 buttons=0x00000000 lastX=1 lastY=0 extra=0x00000000 device="\\?\HID#VID_0B05&PID_1ACE&MI_01#a&24ce9a40&0&0000#{378de44c-56ef-11d1-bc8c-00a0c91405dd}"
+[   1779.5ms] HOOK-KEY   msg=0x0100(WM_KEYDOWN) vk=0x41 scan=0x1E flags=0x00000010[LLKHF_INJECTED(0x10)] time=24256921 extra=0x0
+[   1779.6ms] SENDINPUT key A (vk=0x41 scan=0x1E) DOWN: sent=1 (cbSize=40) lastErr=0
+[   1779.6ms] HOOK-KEY   msg=0x0100(WM_KEYDOWN) vk=0x41 scan=0x1E flags=0x00000000[NONE] time=24256921 extra=0x0
+[   1780.0ms] RAW-INPUT type=KEYBOARD hDevice=0x10045 makeCode=0x1E flags=0x0000 vkey=0x41 message=0x0100 extra=0x00000000 device="\\?\HID#VID_0B05&PID_1ACE&MI_00&Col01#a&f75c7e&0&0000#{884b96c3-56ef-11d1-bc8c-00a0c91405dd}"
+[   1859.9ms] HOOK-KEY   msg=0x0101(WM_KEYUP) vk=0x41 scan=0x1E flags=0x00000090[LLKHF_INJECTED(0x10)] time=24257000 extra=0x0
+[   1860.0ms] SENDINPUT key A (vk=0x41 scan=0x1E) UP: sent=1 (cbSize=40) lastErr=0
+[   1860.0ms] TRIGGER sendinput done
+[   1860.1ms] HOOK-KEY   msg=0x0101(WM_KEYUP) vk=0x41 scan=0x1E flags=0x00000080[NONE] time=24257000 extra=0x0
+[   1860.4ms] RAW-INPUT type=KEYBOARD hDevice=0x10045 makeCode=0x1E flags=0x0001 vkey=0x41 message=0x0101 extra=0x00000000 device="\\?\HID#VID_0B05&PID_1ACE&MI_00&Col01#a&f75c7e&0&0000#{884b96c3-56ef-11d1-bc8c-00a0c91405dd}"
+[   4000.1ms] VHIDPROBE end: hookMouseEvents=6 hookKbdEvents=4 rawMouse=5 rawKbd=2

@@ -1,0 +1,315 @@
+#![dialect(Rust)]
+// mirror_policy.rt — WP-E (G-18/G-19/G-20/G-21, 02 F11, 05 A28–A33).
+//
+// Rattle-side source of truth for the Windows anti-capture window mirror:
+//   * WDA display-affinity constants (discovery classification)
+//   * the Windows equivalent of the macOS exclusion list (02 F11 / 05 A33 / G-19)
+//   * the payload pushed once to the DLL via `bridge::mirror_set_excludes`
+//   * the mirror worker gate (PR17 `BehindWindowMirrorManager`: Enabled && PrerequisitesReady)
+//   * counter clamp helpers for status / reporting
+//
+// The DLL (`winbridge/mirror.rs`) only executes the list; it never hard-codes it.
+// Degraded mode (06 §2.3, gap G-18): Windows zeroes cross-process WDA frames, so
+// the worker discovers + counts protected windows and records `KernelBlockedBlank`
+// attempts instead of showing real pixels; `mirrorWindows` stays 0 by default.
+
+// `SetWindowDisplayAffinity` values (WinCompat.cs @pr17).
+pub const WDA_NONE: u32 = 0;
+pub const WDA_MONITOR: u32 = 1;
+pub const WDA_EXCLUDEFROMCAPTURE: u32 = 0x11;
+
+/// macOS F11 caps: at most 32 tracked windows, 64 mirror windows.
+pub const MAX_TRACKED_WINDOWS: i32 = 32;
+pub const MAX_MIRROR_WINDOWS: i32 = 64;
+
+/// Process image names (case-insensitive, base name with extension) that never
+/// count as protected windows and are never mirrored (G-19).
+///
+/// macOS 02 F11 originals → Windows mapping:
+///   Skypro / SkyPro / SkyDriver          → SkyUltra.exe, SkyUltraTester.exe (self, also skipped by pid)
+///   Window Server                        → dwm.exe
+///   Dock / 程序坞                        → explorer.exe (Shell_TrayWnd/Progman/WorkerW/Shell_SecondaryTrayWnd)
+///   ControlCenter / 控制中心             → ShellExperienceHost.exe
+///   NotificationCenter / 通知中心        → ShellExperienceHost.exe
+///   SystemUIServer                       → ShellExperienceHost.exe
+///   loginwindow                          → LockApp.exe
+///   Spotlight / 聚焦                     → SearchHost.exe
+///   Screen Sharing / 屏幕共享            → (no resident host process on Windows; not a process)
+///   Wallpaper                            → explorer.exe (WorkerW, below)
+///   UniversalControl / AirPlayUIAgent    → TextInputHost.exe / StartMenuExperienceHost.exe
+pub const EXCLUDED_PROCS: &str =
+    "explorer.exe\nShellExperienceHost.exe\nStartMenuExperienceHost.exe\nSearchHost.exe\nTextInputHost.exe\ndwm.exe\nLockApp.exe\nSkyUltra.exe\nSkyUltraTester.exe";
+
+/// Window classes excluded for the desktop/taskbar shell (explorer.exe windows, G-19).
+pub const EXCLUDED_CLASSES: &str = "Shell_TrayWnd\nShell_SecondaryTrayWnd\nProgman\nWorkerW";
+
+/// PR17 discovery rule: `Affinity ∈ {WDA_EXCLUDEFROMCAPTURE (0x11), WDA_MONITOR (1)}`.
+pub fn is_protected_affinity(affinity: u32) -> bool {
+    affinity == WDA_EXCLUDEFROMCAPTURE || affinity == WDA_MONITOR
+}
+
+fn to_lower_byte(b: u8) -> u8 {
+    if b >= b'A' && b <= b'Z' {
+        return b + 32;
+    }
+    b
+}
+
+/// ASCII case-insensitive equality.
+pub fn eq_ignore_case(a: &str, b: &str) -> bool {
+    let ab = a.as_bytes();
+    let bb = b.as_bytes();
+    if ab.len() != bb.len() {
+        return false;
+    }
+    let mut i = 0usize;
+    while i < ab.len() {
+        if to_lower_byte(ab[i]) != to_lower_byte(bb[i]) {
+            return false;
+        }
+        i += 1;
+    }
+    true
+}
+
+/// True when `needle` equals one `\n`-separated line of `list` (ASCII case-insensitive).
+/// Empty needles never match.
+pub fn contains_line_ignore_case(list: &str, needle: &str) -> bool {
+    let nb = needle.as_bytes();
+    if nb.len() == 0 {
+        return false;
+    }
+    let lb = list.as_bytes();
+    let mut i = 0usize;
+    while i <= lb.len() {
+        let mut j = i;
+        while j < lb.len() && lb[j] != b'\n' {
+            j += 1;
+        }
+        if j - i == nb.len() {
+            let mut k = 0usize;
+            let mut same = true;
+            while k < nb.len() {
+                if to_lower_byte(lb[i + k]) != to_lower_byte(nb[k]) {
+                    same = false;
+                }
+                k += 1;
+            }
+            if same {
+                return true;
+            }
+        }
+        i = j + 1;
+    }
+    false
+}
+
+/// G-19 / A33: a window is excluded by its process image name or its class name.
+pub fn is_excluded_owner(owner_exe: &str, class_name: &str) -> bool {
+    contains_line_ignore_case(EXCLUDED_PROCS, owner_exe)
+        || contains_line_ignore_case(EXCLUDED_CLASSES, class_name)
+}
+
+/// Number of `\n`-separated non-empty lines in `list`.
+pub fn count_lines(list: &str) -> i32 {
+    let b = list.as_bytes();
+    let mut n = 0i32;
+    let mut i = 0usize;
+    while i < b.len() {
+        let start = i;
+        while i < b.len() && b[i] != b'\n' {
+            i += 1;
+        }
+        if i > start {
+            n += 1;
+        }
+        i += 1;
+    }
+    n
+}
+
+fn push_prefixed(out: &mut String, prefix: &str, list: &str) {
+    let b = list.as_bytes();
+    let mut i = 0usize;
+    while i < b.len() {
+        let start = i;
+        while i < b.len() && b[i] != b'\n' {
+            i += 1;
+        }
+        if i > start {
+            out.push_str(prefix);
+            out.push_str(&list[start..i]);
+            out.push('\n');
+        }
+        i += 1;
+    }
+}
+
+/// Payload for `wb_mirror_set_excludes(ptr, len)`: UTF-8, one entry per line,
+/// `proc:<image.exe>` or `class:<ClassName>`. Returns fewer than 512 bytes.
+pub fn excludes_payload() -> String {
+    let mut out = String::new();
+    push_prefixed(&mut out, "proc:", EXCLUDED_PROCS);
+    push_prefixed(&mut out, "class:", EXCLUDED_CLASSES);
+    out
+}
+
+/// Total number of entries in `excludes_payload()` (for the startup log).
+pub fn excludes_entry_count() -> i32 {
+    count_lines(EXCLUDED_PROCS) + count_lines(EXCLUDED_CLASSES)
+}
+
+/// PR17 `WorkerLoop` gate: the worker runs only when the mirror switch is on AND
+/// all prerequisites are ready (`WbState.ready` = capture API && hooks && VHID).
+/// Anything else clears mirrors within one poll cycle (G-21 / A32).
+pub fn mirror_should_run(ready: bool, mirror_on: bool) -> bool {
+    ready && mirror_on
+}
+
+fn clamp_i32(v: i32, lo: i32, hi: i32) -> i32 {
+    if v < lo {
+        return lo;
+    }
+    if v > hi {
+        return hi;
+    }
+    v
+}
+
+pub fn clamp_protected(n: i32) -> i32 {
+    clamp_i32(n, 0, MAX_TRACKED_WINDOWS)
+}
+
+pub fn clamp_mirrored(n: i32) -> i32 {
+    clamp_i32(n, 0, MAX_MIRROR_WINDOWS)
+}
+
+/// Row-1 sub-state data (0 paused / 1 mirrors / 2 watching), matches
+/// `core::MIRROR_SUB_*` (G-14). Degraded Windows always shows 2 ("watching").
+pub fn mirror_sub_state(mirror_on: bool, mirror_windows: i32) -> i32 {
+    if !mirror_on {
+        return 0;
+    }
+    if mirror_windows > 0 {
+        return 1;
+    }
+    2
+}
+
+/// One-line worker stats summary for the "skyultra: mirror stats …" log.
+pub fn stats_summary(protected_windows: i32, mirror_windows: i32, frames: i32, wda_blocked: i32) -> String {
+    format!(
+        "protected={} mirrored={} frames={} blocked={}",
+        clamp_protected(protected_windows),
+        clamp_mirrored(mirror_windows),
+        frames,
+        wda_blocked
+    )
+}
+
+pub fn self_test() -> (i32, i32) {
+    let mut pass = 0;
+    let mut total = 0;
+
+    // 1. affinity classification (PR17: 0x11 or WDA_MONITOR(1))
+    total += 1;
+    if is_protected_affinity(WDA_EXCLUDEFROMCAPTURE)
+        && is_protected_affinity(WDA_MONITOR)
+        && !is_protected_affinity(WDA_NONE)
+        && !is_protected_affinity(2)
+        && WDA_EXCLUDEFROMCAPTURE == 0x11
+    {
+        pass += 1;
+    }
+
+    // 2. excluded processes (case-insensitive; G-19 set)
+    total += 1;
+    if contains_line_ignore_case(EXCLUDED_PROCS, "explorer.exe")
+        && contains_line_ignore_case(EXCLUDED_PROCS, "EXPLORER.EXE")
+        && contains_line_ignore_case(EXCLUDED_PROCS, "dwm.exe")
+        && contains_line_ignore_case(EXCLUDED_PROCS, "ShellExperienceHost.exe")
+        && contains_line_ignore_case(EXCLUDED_PROCS, "StartMenuExperienceHost.exe")
+        && contains_line_ignore_case(EXCLUDED_PROCS, "SearchHost.exe")
+        && contains_line_ignore_case(EXCLUDED_PROCS, "TextInputHost.exe")
+        && contains_line_ignore_case(EXCLUDED_PROCS, "LockApp.exe")
+        && contains_line_ignore_case(EXCLUDED_PROCS, "SkyUltra.exe")
+        && contains_line_ignore_case(EXCLUDED_PROCS, "SkyUltraTester.exe")
+        && !contains_line_ignore_case(EXCLUDED_PROCS, "chrome.exe")
+        && !contains_line_ignore_case(EXCLUDED_PROCS, "explorer")
+    {
+        pass += 1;
+    }
+
+    // 3. excluded classes (explorer shell surfaces)
+    total += 1;
+    if contains_line_ignore_case(EXCLUDED_CLASSES, "Shell_TrayWnd")
+        && contains_line_ignore_case(EXCLUDED_CLASSES, "progman")
+        && contains_line_ignore_case(EXCLUDED_CLASSES, "WorkerW")
+        && contains_line_ignore_case(EXCLUDED_CLASSES, "Shell_SecondaryTrayWnd")
+        && !contains_line_ignore_case(EXCLUDED_CLASSES, "Chrome_WidgetWin_1")
+    {
+        pass += 1;
+    }
+
+    // 4. owner exclusion combines process and class; empty never matches
+    total += 1;
+    if is_excluded_owner("explorer.exe", "Notepad")
+        && is_excluded_owner("chrome.exe", "Shell_TrayWnd")
+        && !is_excluded_owner("chrome.exe", "Chrome_WidgetWin_1")
+        && !is_excluded_owner("", "")
+        && !is_excluded_owner("notepad.exe", "Notepad")
+    {
+        pass += 1;
+    }
+
+    // 5. payload: every entry carries a prefix, counts match, round-trips through the parser rules
+    total += 1;
+    let payload = excludes_payload();
+    if contains_line_ignore_case(payload.as_str(), "proc:explorer.exe")
+        && contains_line_ignore_case(payload.as_str(), "proc:SkyUltra.exe")
+        && contains_line_ignore_case(payload.as_str(), "class:Shell_TrayWnd")
+        && contains_line_ignore_case(payload.as_str(), "class:WorkerW")
+        && count_lines(payload.as_str()) == excludes_entry_count()
+        && count_lines(payload.as_str()) == count_lines(EXCLUDED_PROCS) + count_lines(EXCLUDED_CLASSES)
+        && payload.len() < 512
+        && !contains_line_ignore_case(payload.as_str(), "proc:chrome.exe")
+    {
+        pass += 1;
+    }
+
+    // 6. eq_ignore_case + count_lines edge cases
+    total += 1;
+    if eq_ignore_case("Dwm.EXE", "dwm.exe")
+        && !eq_ignore_case("dwm.exe", "dwm")
+        && count_lines("") == 0
+        && count_lines("a\nb\n\nc\n") == 3
+    {
+        pass += 1;
+    }
+
+    // 7. worker gate (Enabled && PrerequisitesReady)
+    total += 1;
+    if mirror_should_run(true, true)
+        && !mirror_should_run(false, true)
+        && !mirror_should_run(true, false)
+        && !mirror_should_run(false, false)
+    {
+        pass += 1;
+    }
+
+    // 8. caps + sub-state + stats summary
+    total += 1;
+    if clamp_protected(-1) == 0
+        && clamp_protected(99) == MAX_TRACKED_WINDOWS
+        && clamp_mirrored(100) == MAX_MIRROR_WINDOWS
+        && clamp_mirrored(3) == 3
+        && mirror_sub_state(false, 4) == 0
+        && mirror_sub_state(true, 4) == 1
+        && mirror_sub_state(true, 0) == 2
+        && stats_summary(1, 0, 2, 2) == "protected=1 mirrored=0 frames=2 blocked=2"
+    {
+        pass += 1;
+    }
+
+    (pass, total)
+}

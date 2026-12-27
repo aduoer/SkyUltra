@@ -1,0 +1,127 @@
+#![dialect(Rust)]
+
+use crate::bridge::WbState;
+use crate::core::{self, ForceLockMachine, VhidInfo};
+use crate::localization;
+
+/// Core-side status snapshot owned by `app`. All derived UI state is computed
+/// from these fields by `app::publish` via `crate::core` and `crate::texts`.
+#[derive(Clone)]
+pub struct Snapshot {
+    pub capture_ok: bool,
+    pub hooks_ok: bool,
+    pub vhid_ok: bool,
+    pub mirror_on: bool,
+    pub vhid_on: bool,
+    pub running_test: bool,
+    pub protected_windows: i32,
+    pub mirror_windows: i32,
+    pub vhid_relay_count: i32,
+    pub captured_frames: i32,
+    pub wda_blocked: i32,
+    pub unicode_passthrough: i32,
+    pub lang: i32,
+    pub lang_setting: i32,
+    // WP-A additions (G-01..G-33).
+    pub disclaimer_accepted: bool,
+    pub showing_disclaimer: bool,
+    pub driver_busy: bool,
+    pub vhid_info: VhidInfo,
+    pub force_lock: ForceLockMachine,
+    pub auto_check_updates: bool,
+    pub update_available: bool,
+    pub update_ver: String,
+    pub input_mode: i32,
+    /// 0 = none, else `core::DRIVER_KIND_INSTALL` / `DRIVER_KIND_UNINSTALL`.
+    pub pending_driver_kind: i32,
+    /// Last text pushed into SLOT_TOAST_TEXT (also logged).
+    pub toast_text: String,
+}
+
+pub fn b2i(v: bool) -> i32 {
+    if v { 1 } else { 0 }
+}
+
+impl Snapshot {
+    pub fn new() -> Snapshot {
+        Snapshot {
+            capture_ok: true,
+            hooks_ok: false,
+            vhid_ok: false,
+            mirror_on: true,
+            vhid_on: true,
+            running_test: false,
+            protected_windows: 0,
+            mirror_windows: 0,
+            vhid_relay_count: 0,
+            captured_frames: 0,
+            wda_blocked: 0,
+            unicode_passthrough: 0,
+            lang: localization::LANG_ZH,
+            lang_setting: localization::SETTING_AUTO,
+            disclaimer_accepted: false,
+            showing_disclaimer: false,
+            driver_busy: false,
+            vhid_info: VhidInfo::unknown(),
+            force_lock: ForceLockMachine::new(),
+            auto_check_updates: true,
+            update_available: false,
+            update_ver: String::new(),
+            input_mode: core::INPUT_MODE_VHID,
+            pending_driver_kind: 0,
+            toast_text: String::new(),
+        }
+    }
+
+    /// PR17 `AllPrerequisitesReady`: capture API + hooks + kernel VHID backend.
+    pub fn ready(&self) -> bool {
+        self.capture_ok && self.hooks_ok && self.vhid_ok
+    }
+
+    /// G-27: swallow only when ready, switch on and the VHID cache is ready.
+    pub fn vhid_cache_ready(&self) -> bool {
+        self.vhid_ok
+    }
+
+    /// Recompute `vhid_ok` from the decoded probe and the force-lock machine.
+    /// `fresh` is true for a just-completed probe / driver result event.
+    pub fn sync_vhid(&mut self, fresh: bool) {
+        let raw = core::vhid_ready(&self.vhid_info, false);
+        let locked = self.force_lock.observe_vhid_ready(raw, fresh);
+        self.vhid_ok = raw && !locked;
+    }
+
+    /// `--mock-ready` switches on the dashboard for UI verification without
+    /// real hooks/driver (later replaced by real probes).
+    pub fn apply_mock_ready(&mut self) {
+        self.hooks_ok = true;
+        self.vhid_info = VhidInfo::mock_ready();
+        self.vhid_ok = core::vhid_ready(&self.vhid_info, self.force_lock.is_active());
+        self.protected_windows = 3;
+        self.mirror_windows = 2;
+        self.vhid_relay_count = 12;
+        self.captured_frames = 345;
+        self.wda_blocked = 2;
+        self.unicode_passthrough = 12;
+    }
+
+    pub fn to_wb(&self) -> WbState {
+        WbState {
+            ready: b2i(self.ready()),
+            capture_ok: b2i(self.capture_ok),
+            hooks_ok: b2i(self.hooks_ok),
+            vhid_ok: b2i(self.vhid_ok),
+            mirror_on: b2i(self.mirror_on),
+            vhid_on: b2i(self.vhid_on),
+            protected_windows: self.protected_windows,
+            mirror_windows: self.mirror_windows,
+            vhid_relay_count: self.vhid_relay_count,
+            captured_frames: self.captured_frames,
+            wda_blocked: self.wda_blocked,
+            unicode_passthrough: self.unicode_passthrough,
+            running_test: b2i(self.running_test),
+            lang: self.lang,
+            lang_setting: self.lang_setting,
+        }
+    }
+}

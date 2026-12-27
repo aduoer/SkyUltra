@@ -1,0 +1,10 @@
+[    4ms] R9CLICK start pid=50648 rel=(186,200) dry=False
+[    5ms] HARNESS sm_cxscreen=2560 sm_cyscreen=1440 (2560 => dpi-unaware virtualized logical)
+[    7ms] PANEL hwnd=0x110BE2 visible=True rect_logical=(1262,1071,1634,1430) size=372x359
+[    7ms] TARGET rel=(186,200) logical=(1448,1271)
+[  127ms] CURSOR logical=(1358,1283) physical=(1358,1283)
+[  128ms] WFP logical_pt->0x110BE2 match_panel=True; physical_pt->0x110BE2 match_panel=True
+[  129ms] INTERCEPTION ctx ok mouseDev=11 (left button only, NO keyboard stroke)
+[  129ms] SEND left DOWN ret=1
+[  200ms] SEND left UP ret=1
+[  451ms] AFTER click visible=True rect_logical=(1262,1071,1634,1430) size=372x359

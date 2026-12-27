@@ -1,0 +1,13 @@
+[    35ms] TARGET shown hwnd=0x90378
+[    35ms] SetForegroundWindow=True foregroundIsOurs=True
+[   388ms] MODE combo: Ctrl+Shift+Alt+C down/up
+[   711ms] combo sent
+[   712ms] WND msg=0x0100 wParam=0x11 lParam=0x1D0001 ()
+[   712ms] WND msg=0x0100 wParam=0x10 lParam=0x2A0001 ()
+[   712ms] WND msg=0x0100 wParam=0x12 lParam=0x20380001 ()
+[   712ms] WND msg=0x0100 wParam=0x43 lParam=0x202E0001 (C)
+[   713ms] WND msg=0x0101 wParam=0x43 lParam=0xE02E0001 (C)
+[   713ms] WND msg=0x0101 wParam=0x12 lParam=0xC0380001 ()
+[   713ms] WND msg=0x0101 wParam=0x10 lParam=0xC02A0001 ()
+[   713ms] WND msg=0x0101 wParam=0x11 lParam=0xC01D0001 ()
+[  1612ms] HARNESS exit

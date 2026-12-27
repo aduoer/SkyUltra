@@ -1,0 +1,12 @@
+skyultra self-test
+  localization: 5/5
+  core: 60/60
+  json: 10/10
+  proto: 8/8
+  keymap: 8/8
+  input_filter: 6/6
+  cursor_step: 5/5
+  uuid: 12/12
+  classifier: 8/8
+  driver_pkg: 6/6
+PASS 128/128

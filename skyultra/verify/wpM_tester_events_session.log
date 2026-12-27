@@ -1,0 +1,51 @@
+03:18:13.847 [ℹ️系统] SkyproTester started | pid=40984 | anti-capture ON by default (sharingType=none)
+03:18:13.848 [ℹ️系统] Tip: keep this window open and compare the screenshot test & click source verdict with Skypro off vs on.
+03:18:13.862 [ℹ️系统] Switched window sharingType → readOnly (capturable)
+03:18:13.862 [ℹ️系统] Switched window sharingType → none (anti-capture on)
+03:24:55.615 [ℹ️系统] SkyproTester 已启动 | pid=43452 | 默认开启防截屏 (sharingType=none)
+03:24:55.616 [ℹ️系统] 使用说明：保持本窗口开启，对比「关闭 Skypro」与「开启 Skypro」时的实测截屏与点击来源判定。
+03:29:07.798 [ℹ️系统] SkyproTester 已启动 | pid=46596 | 默认开启防截屏 (sharingType=none)
+03:29:07.798 [ℹ️系统] 使用说明：保持本窗口开启，对比「关闭 Skypro」与「开启 Skypro」时的实测截屏与点击来源判定。
+03:29:07.810 [ℹ️系统] 切换窗口 sharingType → readOnly (可截屏)
+03:29:07.810 [ℹ️系统] 切换窗口 sharingType → none (防截屏开)
+06:55:36.100 [ℹ️系统] SkyproTester 已启动 | pid=17232 | 默认开启防截屏 (sharingType=none)
+06:55:36.100 [ℹ️系统] 使用说明：保持本窗口开启，对比「关闭 Skypro」与「开启 Skypro」时的实测截屏与点击来源判定。
+06:58:00.469 [ℹ️系统] SkyproTester 已启动 | pid=15028 | 默认开启防截屏 (sharingType=none)
+06:58:00.470 [ℹ️系统] 使用说明：保持本窗口开启，对比「关闭 Skypro」与「开启 Skypro」时的实测截屏与点击来源判定。
+06:59:29.083 [ℹ️系统] SkyproTester 已启动 | pid=2684 | 默认开启防截屏 (sharingType=none)
+06:59:29.084 [ℹ️系统] 使用说明：保持本窗口开启，对比「关闭 Skypro」与「开启 Skypro」时的实测截屏与点击来源判定。
+07:12:59.119 [ℹ️系统] SkyproTester 已启动 | pid=46752 | 默认开启防截屏 (sharingType=none)
+07:12:59.119 [ℹ️系统] 使用说明：保持本窗口开启，对比「关闭 Skypro」与「开启 Skypro」时的实测截屏与点击来源判定。
+08:06:12.066 [ℹ️系统] SkyproTester 已启动 | pid=21456 | 默认开启防截屏 (sharingType=none)
+08:06:12.066 [ℹ️系统] 使用说明：保持本窗口开启，对比「关闭 Skypro」与「开启 Skypro」时的实测截屏与点击来源判定。
+08:06:33.569 [ℹ️系统] 切换窗口 sharingType → readOnly (可截屏)
+08:06:35.016 [ℹ️系统] 切换窗口 sharingType → none (防截屏开)
+08:06:50.684 [ℹ️系统] 切换窗口 sharingType → readOnly (可截屏)
+08:06:51.846 [ℹ️系统] 准备发送模拟软件点击 CGEventPost(.cghidEventTap) → (1280, 599)
+08:06:52.038 [🚨合成/告警] MouseMove      @主窗口       win(1100,558) scr(1920,899) | 来源=合成注入:INJECTED      | f41=1 f87=0x0 f45=0 f42=0 f7=0 | 判定:告警(f41!=0)
+08:06:52.186 [🚨合成/告警] LeftDown       @主窗口       win(1100,558) scr(1920,899) | 来源=合成注入:INJECTED      | f41=1 f87=0x0 f45=0 f42=0 f7=0 | 判定:告警(f41!=0)
+08:06:52.228 [🚨合成/告警] LeftUp         @主窗口       win(1100,558) scr(1920,899) | 来源=合成注入:INJECTED      | f41=1 f87=0x0 f45=0 f42=0 f7=0 | 判定:告警(f41!=0)
+  synthetic input disabled (SendInput not used in this build)
+08:06:52.228 [ℹ️系统] 已触发模拟软件点击（本地 SendInput 回退）
+08:08:07.409 [ℹ️系统] SkyproTester 已启动 | pid=22832 | 默认开启防截屏 (sharingType=none)
+08:08:07.409 [ℹ️系统] 使用说明：保持本窗口开启，对比「关闭 Skypro」与「开启 Skypro」时的实测截屏与点击来源判定。
+08:08:20.134 [ℹ️系统] 切换窗口 sharingType → readOnly (可截屏)
+08:08:21.056 [ℹ️系统] 准备发送模拟软件点击 CGEventPost(.cghidEventTap) → (1280, 599)
+08:08:21.240 [🚨合成/告警] MouseMove      @点击靶区     win(460,258) scr(1280,599)  | 来源=合成注入:INJECTED      | f41=1 f87=0x0 f45=0 f42=0 f7=0 | 判定:告警(f41!=0)
+08:08:21.244 [🚨合成/告警] LeftDown       @点击靶区     win(460,258) scr(1280,599)  | 来源=合成注入:INJECTED      | f41=1 f87=0x0 f45=0 f42=0 f7=0 | 判定:告警(f41!=0)
+08:08:21.284 [🚨合成/告警] LeftUp         @点击靶区     win(460,258) scr(1280,599)  | 来源=合成注入:INJECTED      | f41=1 f87=0x0 f45=0 f42=0 f7=0 | 判定:告警(f41!=0)
+  synthetic input disabled (SendInput not used in this build)
+08:08:21.285 [ℹ️系统] 已触发模拟软件点击（本地 SendInput 回退）
+08:08:34.765 [ℹ️系统] 准备发送模拟软件点击 CGEventPost(.cghidEventTap) → (1280, 599)
+08:08:34.958 [🚨合成/告警] MouseMove      @点击靶区     win(460,258) scr(1280,599)  | 来源=合成注入:INJECTED      | f41=1 f87=0x0 f45=0 f42=0 f7=0 | 判定:告警(f41!=0)
+08:08:34.958 [ℹ️常规事件] MouseMove      @点击靶区     win(460,258) scr(1280,599)  | 来源=系统事件(f41=0,f87=0)  | f41=0 f87=0x0 f45=0 f42=0x52594b53 f7=0 | 判定:非主检类型
+08:08:34.965 [🚨合成/告警] LeftDown       @点击靶区     win(460,258) scr(1280,599)  | 来源=合成注入:INJECTED      | f41=1 f87=0x0 f45=0 f42=0 f7=0 | 判定:告警(f41!=0)
+08:08:34.966 [✅硬件/放行] MouseMove      @点击靶区     win(461,258) scr(1281,599)  | 来源=硬件HID                | f41=0 f87=0x1004e f45=1 f42=0x52594b53 f7=0 | 判定:放行(硬件事件)
+08:08:34.966 [✅硬件/放行] LeftDown       @点击靶区     win(461,258) scr(1281,599)  | 来源=硬件HID                | f41=0 f87=0x1004e f45=1 f42=0x52594b53 f7=0 | 判定:放行(硬件事件)
+08:08:35.000 [🚨合成/告警] LeftUp         @点击靶区     win(461,258) scr(1281,599)  | 来源=合成注入:INJECTED      | f41=1 f87=0x0 f45=0 f42=0 f7=0 | 判定:告警(f41!=0)
+  synthetic input disabled (SendInput not used in this build)
+08:08:35.001 [ℹ️系统] 已触发模拟软件点击（本地 SendInput 回退）
+08:08:35.001 [ℹ️常规事件] MouseMove      @点击靶区     win(461,258) scr(1281,599)  | 来源=系统事件(f41=0,f87=0)  | f41=0 f87=0x0 f45=0 f42=0x52594b53 f7=0 | 判定:非主检类型
+08:08:35.001 [ℹ️常规事件] LeftUp         @点击靶区     win(461,258) scr(1281,599)  | 来源=系统事件(f41=0,f87=0)  | f41=0 f87=0x0 f45=0 f42=0x52594b53 f7=0 | 判定:非主检类型
+08:10:22.381 [⌨️输入变更] 文本="你好 Skypro 123" (Δ=+字) | 方式=AX/无事件（未检测到前置键鼠 CGEvent，疑似 AXSetValue 直接注入）
+08:10:23.061 [💬模拟发送] #1 内容="你好 Skypro 123" | 触发方式=AX/无事件（未检测到前置键鼠 CGEvent）

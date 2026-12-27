@@ -1,0 +1,417 @@
+#![dialect(Rust)]
+// VHID bridge wire protocol. Port of reference/Skypro-pr17/windows/src/Skypro.Core/Common/HidProtocol.cs.
+// Little-endian fixed-layout structs: PointingInput (8B), KeyboardInput (67B),
+// BridgeRequest (76B), BridgeReply (32B).
+
+pub const MAGIC: u32 = 0x5344_5648;
+pub const REQUEST_WIRE_SIZE: usize = 76;
+pub const REPLY_WIRE_SIZE: usize = 32;
+pub const POINTING_WIRE_SIZE: usize = 8;
+pub const KEYBOARD_WIRE_SIZE: usize = 67;
+pub const MAX_KEYS: usize = 32;
+
+pub const OP_STATUS: u8 = 1;
+pub const OP_POINTING: u8 = 2;
+pub const OP_KEYBOARD: u8 = 3;
+pub const OP_RESET: u8 = 4;
+
+pub const BUTTON_LEFT: u32 = 0x01;
+pub const BUTTON_RIGHT: u32 = 0x02;
+pub const BUTTON_MIDDLE: u32 = 0x04;
+
+pub const MOD_LCTRL: u8 = 0x01;
+pub const MOD_LSHIFT: u8 = 0x02;
+pub const MOD_LALT: u8 = 0x04;
+pub const MOD_LGUI: u8 = 0x08;
+pub const MOD_RCTRL: u8 = 0x10;
+pub const MOD_RSHIFT: u8 = 0x20;
+pub const MOD_RALT: u8 = 0x40;
+pub const MOD_RGUI: u8 = 0x80;
+
+// ---------- little-endian helpers ----------
+
+pub fn read_u16(b: &[u8], off: usize) -> u16 {
+    if off + 2 > b.len() {
+        return 0;
+    }
+    (b[off] as u16) | ((b[off + 1] as u16) << 8)
+}
+
+pub fn write_u16(b: &mut Vec<u8>, off: usize, v: u16) {
+    if off + 2 > b.len() {
+        return;
+    }
+    b[off] = (v & 0xFF) as u8;
+    b[off + 1] = ((v >> 8) & 0xFF) as u8;
+}
+
+pub fn read_u32(b: &[u8], off: usize) -> u32 {
+    if off + 4 > b.len() {
+        return 0;
+    }
+    (b[off] as u32)
+        | ((b[off + 1] as u32) << 8)
+        | ((b[off + 2] as u32) << 16)
+        | ((b[off + 3] as u32) << 24)
+}
+
+pub fn write_u32(b: &mut Vec<u8>, off: usize, v: u32) {
+    if off + 4 > b.len() {
+        return;
+    }
+    b[off] = (v & 0xFF) as u8;
+    b[off + 1] = ((v >> 8) & 0xFF) as u8;
+    b[off + 2] = ((v >> 16) & 0xFF) as u8;
+    b[off + 3] = ((v >> 24) & 0xFF) as u8;
+}
+
+pub fn read_u64(b: &[u8], off: usize) -> u64 {
+    if off + 8 > b.len() {
+        return 0;
+    }
+    let mut v: u64 = 0;
+    for i in 0..8 {
+        v |= (b[off + i] as u64) << (8 * i);
+    }
+    v
+}
+
+pub fn write_u64(b: &mut Vec<u8>, off: usize, v: u64) {
+    if off + 8 > b.len() {
+        return;
+    }
+    for i in 0..8 {
+        b[off + i] = ((v >> (8 * i)) & 0xFF) as u8;
+    }
+}
+
+// ---------- PointingInput ----------
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct PointingInput {
+    pub buttons: u32,
+    pub x: i8,
+    pub y: i8,
+    pub v_wheel: i8,
+    pub h_wheel: i8,
+}
+
+impl PointingInput {
+    pub fn new(buttons: u32, x: i8, y: i8, v_wheel: i8, h_wheel: i8) -> PointingInput {
+        PointingInput { buttons, x, y, v_wheel, h_wheel }
+    }
+
+    pub fn to_bytes(&self) -> Vec<u8> {
+        let mut b = vec![0u8; POINTING_WIRE_SIZE];
+        write_u32(&mut b, 0, self.buttons);
+        b[4] = self.x as u8;
+        b[5] = self.y as u8;
+        b[6] = self.v_wheel as u8;
+        b[7] = self.h_wheel as u8;
+        b
+    }
+
+    pub fn from_bytes(b: &[u8]) -> Option<PointingInput> {
+        if b.len() < POINTING_WIRE_SIZE {
+            return None;
+        }
+        Some(PointingInput {
+            buttons: read_u32(b, 0),
+            x: b[4] as i8,
+            y: b[5] as i8,
+            v_wheel: b[6] as i8,
+            h_wheel: b[7] as i8,
+        })
+    }
+}
+
+// ---------- KeyboardInput ----------
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct KeyboardInput {
+    pub report_id: u8,
+    pub modifiers: u8,
+    pub reserved: u8,
+    pub keys: Vec<u16>,
+}
+
+impl KeyboardInput {
+    pub fn empty() -> KeyboardInput {
+        KeyboardInput { report_id: 1, modifiers: 0, reserved: 0, keys: vec![0u16; MAX_KEYS] }
+    }
+
+    pub fn new(modifiers: u8, keys: Vec<u16>) -> KeyboardInput {
+        let mut k = vec![0u16; MAX_KEYS];
+        for (i, code) in keys.iter().enumerate() {
+            if i < MAX_KEYS {
+                k[i] = *code;
+            }
+        }
+        KeyboardInput { report_id: 1, modifiers, reserved: 0, keys: k }
+    }
+
+    pub fn to_bytes(&self) -> Vec<u8> {
+        let mut b = vec![0u8; KEYBOARD_WIRE_SIZE];
+        b[0] = if self.report_id == 0 { 1 } else { self.report_id };
+        b[1] = self.modifiers;
+        b[2] = self.reserved;
+        for i in 0..MAX_KEYS {
+            let code = if i < self.keys.len() { self.keys[i] } else { 0 };
+            write_u16(&mut b, 3 + 2 * i, code);
+        }
+        b
+    }
+
+    pub fn from_bytes(b: &[u8]) -> Option<KeyboardInput> {
+        if b.len() < KEYBOARD_WIRE_SIZE {
+            return None;
+        }
+        let mut keys = vec![0u16; MAX_KEYS];
+        for i in 0..MAX_KEYS {
+            keys[i] = read_u16(b, 3 + 2 * i);
+        }
+        Some(KeyboardInput { report_id: b[0], modifiers: b[1], reserved: b[2], keys })
+    }
+}
+
+// ---------- BridgeRequest ----------
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct BridgeRequest {
+    pub op: u8,
+    pub payload: Vec<u8>,
+}
+
+impl BridgeRequest {
+    fn with_payload(op: u8, payload: Vec<u8>) -> BridgeRequest {
+        let mut p = vec![0u8; 68];
+        for (i, v) in payload.iter().enumerate() {
+            if i < 68 {
+                p[i] = *v;
+            }
+        }
+        BridgeRequest { op, payload: p }
+    }
+
+    pub fn status() -> BridgeRequest {
+        BridgeRequest::with_payload(OP_STATUS, Vec::new())
+    }
+
+    pub fn reset() -> BridgeRequest {
+        BridgeRequest::with_payload(OP_RESET, Vec::new())
+    }
+
+    pub fn pointing(p: &PointingInput) -> BridgeRequest {
+        BridgeRequest::with_payload(OP_POINTING, p.to_bytes())
+    }
+
+    pub fn keyboard(k: &KeyboardInput) -> BridgeRequest {
+        BridgeRequest::with_payload(OP_KEYBOARD, k.to_bytes())
+    }
+
+    pub fn to_bytes(&self) -> Vec<u8> {
+        let mut b = vec![0u8; REQUEST_WIRE_SIZE];
+        write_u32(&mut b, 0, MAGIC);
+        b[4] = self.op;
+        for i in 0..68 {
+            let v = if i < self.payload.len() { self.payload[i] } else { 0 };
+            b[8 + i] = v;
+        }
+        b
+    }
+
+    pub fn from_bytes(b: &[u8]) -> Option<BridgeRequest> {
+        if b.len() < REQUEST_WIRE_SIZE || read_u32(b, 0) != MAGIC {
+            return None;
+        }
+        let mut payload = vec![0u8; 68];
+        for i in 0..68 {
+            payload[i] = b[8 + i];
+        }
+        Some(BridgeRequest { op: b[4], payload })
+    }
+
+    pub fn pointing_payload(&self) -> Option<PointingInput> {
+        PointingInput::from_bytes(&self.payload)
+    }
+
+    pub fn keyboard_payload(&self) -> Option<KeyboardInput> {
+        KeyboardInput::from_bytes(&self.payload)
+    }
+}
+
+// ---------- BridgeReply ----------
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct BridgeReply {
+    pub ok: bool,
+    pub connected: bool,
+    pub driver_activated: bool,
+    pub driver_connected: bool,
+    pub version_mismatch: bool,
+    pub kbd_ready: bool,
+    pub pointing_ready: bool,
+    pub bridge_pid: i32,
+    pub reports_sent: u64,
+    pub reports_failed: u64,
+}
+
+impl BridgeReply {
+    pub fn from_bytes(b: &[u8]) -> Option<BridgeReply> {
+        if b.len() < REPLY_WIRE_SIZE || read_u32(b, 0) != MAGIC {
+            return None;
+        }
+        Some(BridgeReply {
+            ok: b[4] != 0,
+            connected: b[5] != 0,
+            driver_activated: b[6] != 0,
+            driver_connected: b[7] != 0,
+            version_mismatch: b[8] != 0,
+            kbd_ready: b[9] != 0,
+            pointing_ready: b[10] != 0,
+            bridge_pid: read_u32(b, 12) as i32,
+            reports_sent: read_u64(b, 16),
+            reports_failed: read_u64(b, 24),
+        })
+    }
+
+    pub fn to_bytes(&self) -> Vec<u8> {
+        let mut b = vec![0u8; REPLY_WIRE_SIZE];
+        write_u32(&mut b, 0, MAGIC);
+        b[4] = self.ok as u8;
+        b[5] = self.connected as u8;
+        b[6] = self.driver_activated as u8;
+        b[7] = self.driver_connected as u8;
+        b[8] = self.version_mismatch as u8;
+        b[9] = self.kbd_ready as u8;
+        b[10] = self.pointing_ready as u8;
+        write_u32(&mut b, 12, self.bridge_pid as u32);
+        write_u64(&mut b, 16, self.reports_sent);
+        write_u64(&mut b, 24, self.reports_failed);
+        b
+    }
+
+    pub fn is_fully_ready(&self) -> bool {
+        self.ok
+            && self.connected
+            && self.driver_activated
+            && self.driver_connected
+            && !self.version_mismatch
+            && self.kbd_ready
+            && self.pointing_ready
+    }
+}
+
+// ---------- Self test ----------
+
+pub fn self_test() -> (i32, i32) {
+    let mut pass = 0;
+    let mut total = 0;
+
+    // pointing roundtrip
+    total += 1;
+    let p = PointingInput::new(BUTTON_LEFT | BUTTON_RIGHT, -12, 45, -3, 2);
+    let pb = p.to_bytes();
+    if pb.len() == POINTING_WIRE_SIZE && PointingInput::from_bytes(&pb) == Some(p) {
+        pass += 1;
+    }
+
+    // keyboard roundtrip
+    total += 1;
+    let k = KeyboardInput::new(0x03, vec![0x04, 0x28]);
+    let kb = k.to_bytes();
+    if kb.len() == KEYBOARD_WIRE_SIZE
+        && kb[0] == 1
+        && kb[1] == 0x03
+        && read_u16(&kb, 3) == 0x04
+        && read_u16(&kb, 5) == 0x28
+        && KeyboardInput::from_bytes(&kb) == Some(k.clone())
+    {
+        pass += 1;
+    }
+
+    // empty keyboard report id defaults to 1
+    total += 1;
+    let empty = KeyboardInput::empty();
+    if empty.report_id == 1 && empty.to_bytes()[0] == 1 && empty.keys.len() == MAX_KEYS {
+        pass += 1;
+    }
+
+    // request layout
+    total += 1;
+    let req = BridgeRequest::pointing(&p);
+    let rb = req.to_bytes();
+    if rb.len() == REQUEST_WIRE_SIZE
+        && read_u32(&rb, 0) == MAGIC
+        && rb[4] == OP_POINTING
+        && BridgeRequest::from_bytes(&rb) == Some(req.clone())
+    {
+        pass += 1;
+    }
+
+    // bad magic rejected
+    total += 1;
+    let mut bad = rb.clone();
+    bad[0] = bad[0].wrapping_add(1);
+    if BridgeRequest::from_bytes(&bad).is_none() {
+        pass += 1;
+    }
+
+    // reply parse + fully ready
+    total += 1;
+    let mut rep = vec![0u8; REPLY_WIRE_SIZE];
+    write_u32(&mut rep, 0, MAGIC);
+    for i in 4..=10 {
+        rep[i] = 1;
+    }
+    rep[8] = 0;
+    write_u32(&mut rep, 12, 12345);
+    write_u64(&mut rep, 16, 999999);
+    write_u64(&mut rep, 24, 3);
+    if let Some(r) = BridgeReply::from_bytes(&rep) {
+        if r.ok
+            && r.connected
+            && r.driver_activated
+            && r.driver_connected
+            && !r.version_mismatch
+            && r.kbd_ready
+            && r.pointing_ready
+            && r.bridge_pid == 12345
+            && r.reports_sent == 999999
+            && r.reports_failed == 3
+            && r.is_fully_ready()
+            && BridgeReply::from_bytes(&r.to_bytes()) == Some(r)
+        {
+            pass += 1;
+        }
+    }
+
+    // reply not ready when version mismatch or pointing not ready
+    total += 1;
+    let mut r2 = rep.clone();
+    r2[8] = 1;
+    let mut r3 = rep.clone();
+    r3[10] = 0;
+    let mut r4 = rep.clone();
+    r4[0] = 0;
+    if BridgeReply::from_bytes(&r2).map(|r| !r.is_fully_ready()).unwrap_or(false)
+        && BridgeReply::from_bytes(&r3).map(|r| !r.is_fully_ready()).unwrap_or(false)
+        && BridgeReply::from_bytes(&r4).is_none()
+        && BridgeReply::from_bytes(&rep[..10]).is_none()
+    {
+        pass += 1;
+    }
+
+    // status / reset / keyboard request ops
+    total += 1;
+    let sb = BridgeRequest::status().to_bytes();
+    let xb = BridgeRequest::reset().to_bytes();
+    let kreq = BridgeRequest::keyboard(&k);
+    if sb[4] == OP_STATUS && xb[4] == OP_RESET && kreq.op == OP_KEYBOARD
+        && kreq.keyboard_payload() == Some(k.clone())
+    {
+        pass += 1;
+    }
+
+    (pass, total)
+}

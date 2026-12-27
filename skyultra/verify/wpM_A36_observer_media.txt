@@ -1,0 +1,17 @@
+[     11.0ms] VHIDPROBE start: pid=36564 is64bit=True session=1 mode=passive delayMs=600 seconds=7
+[     12.0ms] VHIDPROBE OS=Microsoft Windows NT 6.2.9200.0 user=A
+[     12.8ms] VHIDPROBE screen virtualized: cx=2560 cy=1440 (--self=False --pos=(unset))
+[     13.5ms] RegisterClassExW -> atom=0xC2F8 lastErr=0
+[     15.5ms] CreateWindowExW hidden -> hwnd=0x49003E lastErr=0
+[     15.9ms] RegisterRawInputDevices(mouse+keyboard, RIDEV_INPUTSINK) -> True lastErr=0
+[     16.3ms] SetWindowsHookExW(WH_MOUSE_LL) -> 0x1CC400CB err=0; SetWindowsHookExW(WH_KEYBOARD_LL) -> 0xA40036F err=0
+[    617.6ms] WORKER: trigger phase begins (mode=passive)
+[   1614.3ms] HOOK-KEY   msg=0x0100(WM_KEYDOWN) vk=0xAD scan=0x20 flags=0x00000011[LLKHF_EXTENDED(0x01)|LLKHF_INJECTED(0x10)] time=27990468 extra=0x0
+[   1616.4ms] RAW-INPUT type=KEYBOARD hDevice=0x0 makeCode=0x20 flags=0x0002 vkey=0xAD message=0x0100 extra=0x00000000 device="(null hDevice)"
+[   1695.4ms] HOOK-KEY   msg=0x0101(WM_KEYUP) vk=0xAD scan=0x20 flags=0x00000091[LLKHF_EXTENDED(0x01)|LLKHF_INJECTED(0x10)] time=27990546 extra=0x0
+[   1695.8ms] RAW-INPUT type=KEYBOARD hDevice=0x0 makeCode=0x20 flags=0x0003 vkey=0xAD message=0x0101 extra=0x00000000 device="(null hDevice)"
+[   2045.9ms] HOOK-KEY   msg=0x0100(WM_KEYDOWN) vk=0xAD scan=0x20 flags=0x00000011[LLKHF_EXTENDED(0x01)|LLKHF_INJECTED(0x10)] time=27990890 extra=0x0
+[   2046.3ms] RAW-INPUT type=KEYBOARD hDevice=0x0 makeCode=0x20 flags=0x0002 vkey=0xAD message=0x0100 extra=0x00000000 device="(null hDevice)"
+[   2126.6ms] HOOK-KEY   msg=0x0101(WM_KEYUP) vk=0xAD scan=0x20 flags=0x00000091[LLKHF_EXTENDED(0x01)|LLKHF_INJECTED(0x10)] time=27990984 extra=0x0
+[   2127.0ms] RAW-INPUT type=KEYBOARD hDevice=0x0 makeCode=0x20 flags=0x0003 vkey=0xAD message=0x0101 extra=0x00000000 device="(null hDevice)"
+[   7000.7ms] VHIDPROBE end: hookMouseEvents=0 hookKbdEvents=4 rawMouse=0 rawKbd=4

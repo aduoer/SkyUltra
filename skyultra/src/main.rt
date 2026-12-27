@@ -1,0 +1,23 @@
+#![dialect(Rust)]
+
+mod app;
+mod bridge;
+mod classifier;
+mod cmd;
+mod core;
+mod cursor_step;
+mod driver_pkg;
+mod events;
+mod input_filter;
+mod json;
+mod keymap;
+mod localization;
+mod mirror_policy;
+mod proto;
+mod state;
+mod texts;
+mod uuid;
+
+fn main() -> u8 {
+    app::run()
+}

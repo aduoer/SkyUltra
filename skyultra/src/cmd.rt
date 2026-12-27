@@ -1,0 +1,529 @@
+#![dialect(Rust)]
+
+// WP-C: control-pipe command dispatcher (docs/spec/03-control-api.md, §9 Windows).
+//
+// Each request is one JSON line (read by the DLL pipe server, buffered per
+// client); `app::handle_event` receives EV_CMD_REQUEST(client_id), calls
+// `dispatch`, and the reply is written back through `wb_cmd_reply`.
+// State changes are applied to the `Snapshot` and persisted to the test/user
+// preference key (`MirrorEnabled` dword, `InputMode` string); `dispatch`
+// returns true when at least one state field changed so `app` re-publishes.
+
+use crate::bridge;
+use crate::core;
+use crate::json;
+use crate::json::JsonValue;
+use crate::state;
+use crate::state::Snapshot;
+use crate::uuid;
+
+unsafe extern "C" {
+    fn wb_cmd_take(client_id: i32, buf: *mut u8, cap: usize) -> i32;
+    fn wb_cmd_reply(client_id: i32, ptr: *const u8, len: usize) -> i32;
+    fn wb_current_pid() -> i32;
+    fn wb_cmd_inspect(out: *mut u8, cap: usize) -> i32;
+    fn wb_cmd_compat(out: *mut u8, cap: usize) -> i32;
+    fn wb_pipe_cmd_screenshot(
+        path_ptr: *const u8,
+        path_len: usize,
+        rect_ptr: *const u8,
+        rect_len: usize,
+        flags: u32,
+        mirror: i32,
+        mirror_windows: i32,
+        out: *mut u8,
+        cap: usize,
+    ) -> i32;
+    fn wb_reg_delete_value(
+        key_ptr: *const u8,
+        key_len: usize,
+        name_ptr: *const u8,
+        name_len: usize,
+    ) -> i32;
+}
+
+const MAX_REQ: usize = 65536;
+const PREREQ_ERR: &str =
+    "prerequisites not ready (Capture API, Input Hooks, and Kernel Virtual HID required)";
+
+// ---------- JSON building helpers ----------
+
+fn jint(n: i64) -> JsonValue {
+    JsonValue::Int(n)
+}
+
+fn jstr(s: &str) -> JsonValue {
+    JsonValue::Str(String::from(s))
+}
+
+fn jpair(k: &str, v: JsonValue) -> (String, JsonValue) {
+    (String::from(k), v)
+}
+
+/// Bool rendered as 0/1 number (control-API convention).
+fn jbool01(b: bool) -> JsonValue {
+    JsonValue::Int(state::b2i(b) as i64)
+}
+
+fn err_text(msg: &str) -> String {
+    let v = JsonValue::Obj(vec![
+        jpair("ok", JsonValue::Bool(false)),
+        jpair("error", jstr(msg)),
+    ]);
+    json::serialize(&v)
+}
+
+// ---------- Reply helpers ----------
+
+fn send_reply(client_id: i32, text: &str) -> i32 {
+    unsafe { wb_cmd_reply(client_id, text.as_ptr(), text.len()) }
+}
+
+fn send_obj(client_id: i32, v: &JsonValue) -> i32 {
+    let text = json::serialize(v);
+    send_reply(client_id, text.as_str())
+}
+
+fn send_err(client_id: i32, msg: &str) {
+    let text = err_text(msg);
+    let _ = send_reply(client_id, text.as_str());
+}
+
+// ---------- Status ----------
+
+fn gate_ok(snap: &Snapshot) -> bool {
+    snap.ready() && !snap.force_lock.is_active()
+}
+
+fn read_compat() -> String {
+    let mut buf = vec![0u8; 1024];
+    let n = unsafe { wb_cmd_compat(buf.as_mut_ptr(), buf.len()) };
+    if n <= 0 {
+        return String::new();
+    }
+    match std::str::from_utf8(&buf[..n as usize]) {
+        Ok(s) => String::from(s),
+        Err(_) => String::new(),
+    }
+}
+
+fn status_obj(snap: &Snapshot) -> JsonValue {
+    let info = &snap.vhid_info;
+    let (vhid_relay, vhid_mouse_move, unicode_passthrough, physical_fast_path, wda_blocked) =
+        match bridge::get_counters() {
+            Some(c) => (
+                c.vhid_relay as i64,
+                c.vhid_mouse_move as i64,
+                c.unicode_passthrough as i64,
+                c.physical_fast_path as i64,
+                c.cross_proc_wda_blocked as i64,
+            ),
+            None => (0i64, 0i64, 0i64, 0i64, 0i64),
+        };
+    let pid = unsafe { wb_current_pid() } as i64;
+    let pipe_name = uuid::control_pipe_name();
+    let compat = read_compat();
+    let mode_text = if snap.input_mode == core::INPUT_MODE_VHID { "vhid" } else { "off" };
+    let tap_level = if snap.hooks_ok { "ll-hook-rt" } else { "none" };
+    let backend = info.version.clone();
+
+    let counts = JsonValue::Obj(vec![
+        jpair("vhidRelay", jint(vhid_relay)),
+        jpair("vhidMouseMove", jint(vhid_mouse_move)),
+        jpair("unicodePassthrough", jint(unicode_passthrough)),
+        jpair("physicalFastPath", jint(physical_fast_path)),
+        jpair("crossProcWdaBlocked", jint(wda_blocked)),
+    ]);
+    let vhid = JsonValue::Obj(vec![
+        jpair("bridgeOnline", jbool01(info.probe_ok && info.bridge_online)),
+        jpair("karabinerConnected", jbool01(info.bridge_online)),
+        jpair("driverActivated", jbool01(info.installed)),
+        jpair("driverConnected", jbool01(info.connected || info.active)),
+        jpair("versionMismatch", jbool01(info.version_mismatch)),
+        jpair("kbdReady", jbool01(info.kbd_ready)),
+        jpair("pointingReady", jbool01(info.pointing_ready)),
+        jpair("bridgePid", jint(0)),
+        jpair("reportsSent", jint(0)),
+        jpair("backend", JsonValue::Str(backend)),
+    ]);
+    let platform = "windows";
+
+    JsonValue::Obj(vec![
+        jpair("ok", JsonValue::Bool(true)),
+        jpair("pid", jint(pid)),
+        jpair("socket", JsonValue::Str(pipe_name.clone())),
+        jpair("pipe", JsonValue::Str(pipe_name)),
+        jpair("prerequisitesReady", jbool01(gate_ok(snap))),
+        jpair("mirror", jbool01(snap.mirror_on)),
+        jpair("mirrorMode", jstr("global")),
+        jpair("mirrorWindows", jint(snap.mirror_windows as i64)),
+        jpair("protectedWindows", jint(snap.protected_windows as i64)),
+        jpair("frames", jint(snap.captured_frames as i64)),
+        jpair("tapReady", jbool01(snap.hooks_ok)),
+        jpair("tapLevel", jstr(tap_level)),
+        jpair("mode", jstr(mode_text)),
+        jpair("scope", jstr("global")),
+        jpair("counts", counts),
+        jpair("vhid", vhid),
+        jpair("platform", jstr(platform)),
+        jpair("compat", JsonValue::Str(compat)),
+    ])
+}
+
+fn handle_status(snap: &Snapshot, client_id: i32) -> bool {
+    let v = status_obj(snap);
+    send_obj(client_id, &v);
+    false
+}
+
+fn handle_vhid_status(snap: &mut Snapshot, mock_ready: bool, client_id: i32) -> bool {
+    if mock_ready {
+        let v = status_obj(snap);
+        send_obj(client_id, &v);
+        return false;
+    }
+    let probe = bridge::driver_probe();
+    let info = match probe {
+        Some(ref s) => core::vhid_info_from_probe(Some(s.as_str())),
+        None => core::vhid_info_from_probe(None),
+    };
+    snap.vhid_info = info;
+    snap.sync_vhid(true);
+    let v = status_obj(snap);
+    send_obj(client_id, &v);
+    true
+}
+
+// ---------- inspect_windows ----------
+
+fn handle_inspect_windows(client_id: i32) -> bool {
+    let mut buf = vec![0u8; 65536];
+    let n = unsafe { wb_cmd_inspect(buf.as_mut_ptr(), buf.len()) };
+    if n <= 0 {
+        send_err(client_id, "inspect_windows failed");
+        return false;
+    }
+    match std::str::from_utf8(&buf[..n as usize]) {
+        Ok(s) => {
+            let _ = send_reply(client_id, s);
+        }
+        Err(_) => send_err(client_id, "inspect_windows failed"),
+    }
+    false
+}
+
+// ---------- mirror ----------
+
+fn mirror_reply(client_id: i32, on: bool, windows: i32) {
+    let v = JsonValue::Obj(vec![
+        jpair("ok", JsonValue::Bool(true)),
+        jpair("mirror", jbool01(on)),
+        jpair("mirrorWindows", jint(windows as i64)),
+    ]);
+    send_obj(client_id, &v);
+}
+
+enum MirrorArg {
+    Absent,
+    Set(bool),
+    Bad,
+}
+
+fn parse_mirror_arg(v: &JsonValue) -> MirrorArg {
+    match json::obj_get(v, "enabled") {
+        None => MirrorArg::Absent,
+        Some(JsonValue::Bool(b)) => MirrorArg::Set(*b),
+        Some(JsonValue::Int(n)) => MirrorArg::Set(*n != 0),
+        Some(JsonValue::Float(f)) => MirrorArg::Set(*f != 0.0),
+        Some(_) => MirrorArg::Bad,
+    }
+}
+
+fn handle_mirror(
+    snap: &mut Snapshot,
+    reg_key: &str,
+    req: &JsonValue,
+    client_id: i32,
+) -> bool {
+    match parse_mirror_arg(req) {
+        MirrorArg::Absent => {
+            mirror_reply(client_id, snap.mirror_on, snap.mirror_windows);
+            false
+        }
+        MirrorArg::Bad => {
+            send_err(client_id, "invalid enabled (expected boolean)");
+            false
+        }
+        MirrorArg::Set(true) => {
+            if !gate_ok(snap) {
+                send_err(client_id, PREREQ_ERR);
+                return false;
+            }
+            snap.mirror_on = true;
+            bridge::reg_set_dword(reg_key, "MirrorEnabled", 1);
+            bridge::log_msg("skyultra: socket mirror=1");
+            mirror_reply(client_id, true, snap.mirror_windows);
+            true
+        }
+        MirrorArg::Set(false) => {
+            snap.mirror_on = false;
+            snap.mirror_windows = 0;
+            bridge::reg_set_dword(reg_key, "MirrorEnabled", 0);
+            bridge::mirror_clear();
+            bridge::log_msg("skyultra: socket mirror=0");
+            mirror_reply(client_id, false, 0);
+            true
+        }
+    }
+}
+
+// ---------- mode ----------
+
+fn mode_reply(client_id: i32, mode: &str) {
+    let v = JsonValue::Obj(vec![
+        jpair("ok", JsonValue::Bool(true)),
+        jpair("mode", jstr(mode)),
+    ]);
+    send_obj(client_id, &v);
+}
+
+fn handle_mode(snap: &mut Snapshot, reg_key: &str, req: &JsonValue, client_id: i32) -> bool {
+    let m = match json::obj_get(req, "mode") {
+        Some(JsonValue::Str(s)) => s.clone(),
+        _ => {
+            send_err(client_id, "missing mode (off|vhid)");
+            return false;
+        }
+    };
+    let t = m.as_str();
+    if t == "off" {
+        snap.input_mode = core::INPUT_MODE_OFF;
+        snap.vhid_on = false; // WP-I: the control-API mode and the dashboard VHID switch are one state
+        bridge::reg_set_str(reg_key, "InputMode", "off");
+        mode_reply(client_id, "off");
+        return true;
+    }
+    let is_vhid_alias = t == "vhid" || t == "on" || t == "mode2" || t == "mode2a";
+    if is_vhid_alias {
+        if !gate_ok(snap) {
+            send_err(client_id, PREREQ_ERR);
+            return false;
+        }
+        snap.input_mode = core::INPUT_MODE_VHID;
+        snap.vhid_on = true;
+        bridge::reg_set_str(reg_key, "InputMode", "vhid");
+        mode_reply(client_id, "vhid");
+        return true;
+    }
+    send_err(client_id, "invalid mode (use off|vhid)");
+    false
+}
+
+// ---------- screenshot ----------
+
+enum ShotArg {
+    Absent,
+    Text(String),
+    Bad,
+}
+
+fn shot_arg(req: &JsonValue, key: &str) -> ShotArg {
+    match json::obj_get(req, key) {
+        None => ShotArg::Absent,
+        Some(JsonValue::Str(s)) => ShotArg::Text(s.clone()),
+        Some(_) => ShotArg::Bad,
+    }
+}
+
+fn handle_screenshot(snap: &Snapshot, req: &JsonValue, client_id: i32) -> bool {
+    let path = match shot_arg(req, "path") {
+        ShotArg::Bad => {
+            send_err(client_id, "invalid path (expected string)");
+            return false;
+        }
+        ShotArg::Absent => ShotArg::Absent,
+        ShotArg::Text(s) => ShotArg::Text(s),
+    };
+    let rect = match shot_arg(req, "rect") {
+        ShotArg::Bad => {
+            send_err(client_id, "invalid rect (expected string)");
+            return false;
+        }
+        ShotArg::Absent => ShotArg::Absent,
+        ShotArg::Text(s) => ShotArg::Text(s),
+    };
+    // wid: number accepted (ignored on Windows); anything else is a type error.
+    let wid_bad = match json::obj_get(req, "wid") {
+        None => false,
+        Some(JsonValue::Int(_)) => false,
+        Some(JsonValue::Float(_)) => false,
+        Some(_) => true,
+    };
+    if wid_bad {
+        send_err(client_id, "invalid wid (expected number)");
+        return false;
+    }
+
+    let mut flags: u32 = 0;
+    let path_str: String = match path {
+        ShotArg::Text(s) => s,
+        _ => String::new(),
+    };
+    if path_str.len() > 0 {
+        flags = flags | 1;
+    }
+    let rect_str: String = match rect {
+        ShotArg::Text(s) => s,
+        _ => String::new(),
+    };
+    if rect_str.len() > 0 {
+        flags = flags | 2;
+    }
+    let _ = wid_bad;
+
+    let mut buf = vec![0u8; 65536];
+    let n = unsafe {
+        wb_pipe_cmd_screenshot(
+            path_str.as_ptr(),
+            path_str.len(),
+            rect_str.as_ptr(),
+            rect_str.len(),
+            flags,
+            state::b2i(snap.mirror_on),
+            snap.mirror_windows,
+            buf.as_mut_ptr(),
+            buf.len(),
+        )
+    };
+    if n <= 0 {
+        send_err(client_id, "screenshot failed");
+        return false;
+    }
+    match std::str::from_utf8(&buf[..n as usize]) {
+        Ok(s) => {
+            let _ = send_reply(client_id, s);
+        }
+        Err(_) => send_err(client_id, "screenshot failed"),
+    }
+    false
+}
+
+// ---------- synth_click ----------
+
+fn handle_synth_click(req: &JsonValue, client_id: i32) -> bool {
+    let (x, y) = match (json::get_double(req, "x"), json::get_double(req, "y")) {
+        (Some(xv), Some(yv)) => (xv, yv),
+        _ => {
+            send_err(client_id, "missing numeric x/y");
+            return false;
+        }
+    };
+    let in_range = x >= -100000.0 && x <= 100000.0 && y >= -100000.0 && y <= 100000.0;
+    if !in_range {
+        send_err(client_id, "invalid or out-of-range x/y");
+        return false;
+    }
+    // Constraint (WP-C brief): no SendInput / synthetic input in this build.
+    send_err(client_id, "synthetic input disabled (SendInput not used in this build)");
+    false
+}
+
+// ---------- dispatch ----------
+
+fn dispatch_cmd(
+    snap: &mut Snapshot,
+    mock_ready: bool,
+    reg_key: &str,
+    req: &JsonValue,
+    cmd: &str,
+    client_id: i32,
+) -> bool {
+    if cmd == "status" {
+        return handle_status(snap, client_id);
+    }
+    if cmd == "vhid_status" {
+        return handle_vhid_status(snap, mock_ready, client_id);
+    }
+    if cmd == "inspect_windows" {
+        return handle_inspect_windows(client_id);
+    }
+    if cmd == "mirror" {
+        return handle_mirror(snap, reg_key, req, client_id);
+    }
+    if cmd == "mode" {
+        return handle_mode(snap, reg_key, req, client_id);
+    }
+    if cmd == "screenshot" {
+        return handle_screenshot(snap, req, client_id);
+    }
+    if cmd == "synth_click" {
+        return handle_synth_click(req, client_id);
+    }
+    let msg = format!("unknown cmd: {}", cmd);
+    send_err(client_id, msg.as_str());
+    false
+}
+
+/// Process one buffered control request for `client_id`. Replies through the
+/// DLL. Returns true when state changed and the UI should be re-published.
+pub fn dispatch(snap: &mut Snapshot, mock_ready: bool, reg_key: &str, client_id: i32) -> bool {
+    let mut buf = vec![0u8; MAX_REQ];
+    let n = unsafe { wb_cmd_take(client_id, buf.as_mut_ptr(), buf.len()) };
+    if n < 0 {
+        return false;
+    }
+    if n == 0 {
+        send_err(client_id, "invalid json");
+        return false;
+    }
+    let text = match std::str::from_utf8(&buf[..n as usize]) {
+        Ok(s) => s,
+        Err(_) => {
+            send_err(client_id, "invalid json");
+            return false;
+        }
+    };
+    let parsed = match json::parse(text) {
+        Ok(v) => v,
+        Err(_) => {
+            send_err(client_id, "invalid json");
+            return false;
+        }
+    };
+    let is_obj = match &parsed {
+        JsonValue::Obj(_) => true,
+        _ => false,
+    };
+    if !is_obj {
+        send_err(client_id, "invalid json");
+        return false;
+    }
+    let cmd = match json::obj_get(&parsed, "cmd") {
+        Some(JsonValue::Str(s)) => s.clone(),
+        _ => {
+            send_err(client_id, "missing cmd");
+            return false;
+        }
+    };
+    let rc = dispatch_cmd(snap, mock_ready, reg_key, &parsed, cmd.as_str(), client_id);
+    bridge::log_msg(&format!(
+        "skyultra: cmd client={} cmd={} changed={}",
+        client_id,
+        cmd.as_str(),
+        state::b2i(rc)
+    ));
+    rc
+}
+
+/// Delete `ControlPipePath` from `reg_key` on exit (HKCU).
+pub fn clear_control_pipe_path(reg_key: &str) -> i32 {
+    let name = "ControlPipePath";
+    unsafe {
+        wb_reg_delete_value(
+            reg_key.as_ptr(),
+            reg_key.len(),
+            name.as_ptr(),
+            name.len(),
+        )
+    }
+}

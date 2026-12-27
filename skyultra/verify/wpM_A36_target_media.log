@@ -1,0 +1,9 @@
+[    35ms] TARGET shown hwnd=0x720332
+[    35ms] SetForegroundWindow=True foregroundIsOurs=True
+[   388ms] MODE media: VK_VOLUME_MUTE(0xAD) press x2
+[  1253ms] media sent
+[  1254ms] WND msg=0x0100 wParam=0xAD lParam=0x1200001 (­)
+[  1254ms] WND msg=0x0101 wParam=0xAD lParam=0xC1200001 (­)
+[  1254ms] WND msg=0x0100 wParam=0xAD lParam=0x1200001 (­)
+[  1254ms] WND msg=0x0101 wParam=0xAD lParam=0xC1200001 (­)
+[  2158ms] HARNESS exit

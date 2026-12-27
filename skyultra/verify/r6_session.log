@@ -1,0 +1,412 @@
+[2026-12-27 07:38:33.320] tray: icon added active=0 dark_taskbar=false tip=Skypro
+[2026-12-27 07:38:33.321] ui: thread started
+[2026-12-27 07:38:33.321] wb_init: ready=1 pid=11824
+[2026-12-27 07:38:33.321] mirror: excludes set entries=13 bytes=272 worker_started=1
+[2026-12-27 07:38:33.321] mirror: worker started capture_source=PrintWindow mode=degraded (discover+count, KernelBlockedBlank recorded)
+[2026-12-27 07:38:33.321] skyultra: mirror excludes entries=13 rc=0
+[2026-12-27 07:38:33.322] mirror: stats protected=0 mirrored=0 frames=0 blocked=0
+[2026-12-27 07:38:33.322] skyultra: prefs key=Software\SkyUltraWpR6 accepted=1 mirror=0 auto_update=1 mode=0 lang_setting=0
+[2026-12-27 07:38:33.322] input-relay: WH_MOUSE_LL + WH_KEYBOARD_LL installed (async queue cap=256)
+[2026-12-27 07:38:33.343] vhid: selected signed Interception backend
+[2026-12-27 07:38:33.343] vhid: probe backend=interception version=v1.0.1 installed=1 active=1 connected=1 kbdReady=1 pointingReady=1 versionMismatch=0 detail=Interception loaded (D:\Programming\Code\SkyUltra\skyultra\dist\driver\interception.dll), kbd=1, mouse=11
+[2026-12-27 07:38:33.344] skyultra: input relay hooks_install rc=0 hooks_ready=1 relay_start rc=0
+[2026-12-27 07:38:33.344] relay: worker thread dpi per-monitor-v2 ok (GetDpiForSystem 96->144, cursor=(420,300)->(630,450) = physical)
+[2026-12-27 07:38:33.359] mirror: clear requested
+[2026-12-27 07:38:33.360] skyultra: started lang=0 setting=0 system=0 ready=1 capture=1 hooks=1 vhid=1 mock_ready=0 mock_lang=-1 reg_key=Software\SkyUltraWpR6
+[2026-12-27 07:38:33.361] wb_pipe_start: listening path=\\.\pipe\skypro-aa12f34e-c0d8-44ff-b71c-343ddb8f2836 user_sid=S-1-5-21-1611491660-4025479281-3500272651-1001 bridge=\\.\pipe\skypro-vhid-6d6f1e21-d992-4ba7-8770-ce33b512beea
+[2026-12-27 07:38:33.361] skyultra: control pipe rc=0 path=\\.\pipe\skypro-aa12f34e-c0d8-44ff-b71c-343ddb8f2836 reg_rc=0
+[2026-12-27 07:38:54.898] skyultra: control pipe client connected id=1 pid=36796
+[2026-12-27 07:38:54.898] skyultra: cmd client=1 cmd=status changed=0
+[2026-12-27 07:38:54.898] skyultra: control pipe client disconnected id=1 pid=36796
+[2026-12-27 07:38:54.946] skyultra: control pipe client connected id=2 pid=12812
+[2026-12-27 07:38:54.947] skyultra: cmd client=2 cmd=mode changed=1
+[2026-12-27 07:38:54.947] skyultra: control pipe client disconnected id=2 pid=12812
+[2026-12-27 07:38:54.965] tray: icon state active=1 tip=Skypro 部分保护中（左键展开 · 右键菜单）
+[2026-12-27 07:38:54.965] mirror: clear requested
+[2026-12-27 07:39:03.413] mirror: clear requested
+[2026-12-27 07:40:32.771] skyultra: control pipe client connected id=3 pid=46728
+[2026-12-27 07:40:32.771] skyultra: cmd client=3 cmd=status changed=0
+[2026-12-27 07:40:32.771] skyultra: control pipe client disconnected id=3 pid=46728
+[2026-12-27 07:40:54.744] skyultra: control pipe client connected id=4 pid=28848
+[2026-12-27 07:40:54.744] skyultra: cmd client=4 cmd=mode changed=1
+[2026-12-27 07:40:54.744] skyultra: control pipe client disconnected id=4 pid=28848
+[2026-12-27 07:40:54.764] tray: icon state active=0 tip=Skypro（左键打开面板 · 右键菜单）
+[2026-12-27 07:40:54.764] mirror: clear requested
+[2026-12-27 07:41:20.688] skyultra: control pipe client connected id=5 pid=12192
+[2026-12-27 07:41:20.688] skyultra: cmd client=5 cmd=mode changed=1
+[2026-12-27 07:41:20.688] skyultra: control pipe client disconnected id=5 pid=12192
+[2026-12-27 07:41:20.709] tray: icon state active=1 tip=Skypro 部分保护中（左键展开 · 右键菜单）
+[2026-12-27 07:41:20.710] mirror: clear requested
+[2026-12-27 07:41:20.736] skyultra: control pipe client connected id=6 pid=45108
+[2026-12-27 07:41:20.737] skyultra: cmd client=6 cmd=status changed=0
+[2026-12-27 07:41:20.737] skyultra: control pipe client disconnected id=6 pid=45108
+[2026-12-27 07:41:21.765] mirror: clear requested
+[2026-12-27 07:41:31.686] skyultra: control pipe client connected id=7 pid=36308
+[2026-12-27 07:41:31.687] skyultra: cmd client=7 cmd=status changed=0
+[2026-12-27 07:41:31.687] skyultra: control pipe client disconnected id=7 pid=36308
+[2026-12-27 07:41:33.797] mirror: clear requested
+[2026-12-27 07:41:35.751] skyultra: control pipe client connected id=8 pid=24588
+[2026-12-27 07:41:35.751] skyultra: cmd client=8 cmd=status changed=0
+[2026-12-27 07:41:35.751] skyultra: control pipe client disconnected id=8 pid=24588
+[2026-12-27 07:42:20.859] skyultra: control pipe client connected id=9 pid=11056
+[2026-12-27 07:42:20.859] skyultra: cmd client=9 cmd=status changed=0
+[2026-12-27 07:42:20.860] skyultra: control pipe client disconnected id=9 pid=11056
+[2026-12-27 07:42:23.138] mirror: clear requested
+[2026-12-27 07:42:23.748] watchdog: auto-releasing stuck virtual mouse buttons=0x1 after 1.5s idle
+[2026-12-27 07:42:25.537] mirror: clear requested
+[2026-12-27 07:42:26.930] skyultra: control pipe client connected id=10 pid=10596
+[2026-12-27 07:42:26.931] skyultra: cmd client=10 cmd=status changed=0
+[2026-12-27 07:42:26.931] skyultra: control pipe client disconnected id=10 pid=10596
+[2026-12-27 07:43:18.474] mirror: clear requested
+[2026-12-27 07:43:19.673] mirror: clear requested
+[2026-12-27 07:43:22.079] mirror: clear requested
+[2026-12-27 07:43:24.487] mirror: clear requested
+[2026-12-27 07:43:25.692] mirror: clear requested
+[2026-12-27 07:43:28.102] mirror: clear requested
+[2026-12-27 07:43:30.507] mirror: clear requested
+[2026-12-27 07:43:31.710] mirror: clear requested
+[2026-12-27 07:43:34.112] mirror: clear requested
+[2026-12-27 07:43:37.725] mirror: clear requested
+[2026-12-27 07:43:40.132] mirror: clear requested
+[2026-12-27 07:43:43.735] mirror: clear requested
+[2026-12-27 07:43:46.141] mirror: clear requested
+[2026-12-27 07:43:49.757] mirror: clear requested
+[2026-12-27 07:43:52.163] mirror: clear requested
+[2026-12-27 07:44:18.371] skyultra: control pipe client connected id=11 pid=3028
+[2026-12-27 07:44:18.371] skyultra: cmd client=11 cmd=status changed=0
+[2026-12-27 07:44:18.372] skyultra: control pipe client disconnected id=11 pid=3028
+[2026-12-27 07:44:19.830] mirror: clear requested
+[2026-12-27 07:44:22.238] mirror: clear requested
+[2026-12-27 07:44:24.436] skyultra: control pipe client connected id=12 pid=9784
+[2026-12-27 07:44:24.437] skyultra: cmd client=12 cmd=status changed=0
+[2026-12-27 07:44:24.437] skyultra: control pipe client disconnected id=12 pid=9784
+[2026-12-27 07:45:15.883] skyultra: control pipe client connected id=13 pid=6640
+[2026-12-27 07:45:15.884] skyultra: cmd client=13 cmd=status changed=0
+[2026-12-27 07:45:15.884] skyultra: control pipe client disconnected id=13 pid=6640
+[2026-12-27 07:45:17.579] mirror: clear requested
+[2026-12-27 07:45:18.787] mirror: clear requested
+[2026-12-27 07:45:20.943] skyultra: control pipe client connected id=14 pid=6620
+[2026-12-27 07:45:20.944] skyultra: cmd client=14 cmd=status changed=0
+[2026-12-27 07:45:20.944] skyultra: control pipe client disconnected id=14 pid=6620
+[2026-12-27 07:45:28.227] skyultra: control pipe client connected id=15 pid=9408
+[2026-12-27 07:45:28.227] skyultra: cmd client=15 cmd=status changed=0
+[2026-12-27 07:45:28.227] skyultra: control pipe client disconnected id=15 pid=9408
+[2026-12-27 07:45:28.227] skyultra: control pipe client connected id=16 pid=9408
+[2026-12-27 07:45:28.228] skyultra: cmd client=16 cmd=mode changed=1
+[2026-12-27 07:45:28.228] skyultra: control pipe client disconnected id=16 pid=9408
+[2026-12-27 07:45:28.228] skyultra: control pipe client connected id=17 pid=9408
+[2026-12-27 07:45:28.247] tray: icon state active=0 tip=Skypro（左键打开面板 · 右键菜单）
+[2026-12-27 07:45:28.248] mirror: clear requested
+[2026-12-27 07:45:28.249] skyultra: cmd client=17 cmd=mode changed=1
+[2026-12-27 07:45:28.249] skyultra: control pipe client disconnected id=17 pid=9408
+[2026-12-27 07:45:28.249] skyultra: control pipe client connected id=18 pid=9408
+[2026-12-27 07:45:28.266] tray: icon state active=1 tip=Skypro 部分保护中（左键展开 · 右键菜单）
+[2026-12-27 07:45:28.266] mirror: clear requested
+[2026-12-27 07:45:28.267] skyultra: cmd client=18 cmd=mode changed=1
+[2026-12-27 07:45:28.267] skyultra: control pipe client disconnected id=18 pid=9408
+[2026-12-27 07:45:28.267] skyultra: control pipe client connected id=19 pid=9408
+[2026-12-27 07:45:28.283] mirror: clear requested
+[2026-12-27 07:45:28.284] skyultra: cmd client=19 cmd=mode changed=1
+[2026-12-27 07:45:28.284] skyultra: control pipe client disconnected id=19 pid=9408
+[2026-12-27 07:45:28.284] skyultra: control pipe client connected id=20 pid=9408
+[2026-12-27 07:45:28.303] mirror: clear requested
+[2026-12-27 07:45:28.304] skyultra: cmd client=20 cmd=mode changed=1
+[2026-12-27 07:45:28.304] skyultra: control pipe client disconnected id=20 pid=9408
+[2026-12-27 07:45:28.304] skyultra: control pipe client connected id=21 pid=9408
+[2026-12-27 07:45:28.323] mirror: clear requested
+[2026-12-27 07:45:28.323] skyultra: cmd client=21 cmd=mode changed=0
+[2026-12-27 07:45:28.323] skyultra: control pipe client disconnected id=21 pid=9408
+[2026-12-27 07:45:28.323] skyultra: control pipe client connected id=22 pid=9408
+[2026-12-27 07:45:28.324] skyultra: cmd client=22 cmd=mode changed=0
+[2026-12-27 07:45:28.324] skyultra: control pipe client disconnected id=22 pid=9408
+[2026-12-27 07:45:28.324] skyultra: control pipe client connected id=23 pid=9408
+[2026-12-27 07:45:28.324] skyultra: cmd client=23 cmd=mode changed=0
+[2026-12-27 07:45:28.324] skyultra: control pipe client disconnected id=23 pid=9408
+[2026-12-27 07:45:28.325] skyultra: control pipe client connected id=24 pid=9408
+[2026-12-27 07:45:28.325] skyultra: cmd client=24 cmd=mode changed=1
+[2026-12-27 07:45:28.325] skyultra: control pipe client disconnected id=24 pid=9408
+[2026-12-27 07:45:28.325] skyultra: control pipe client connected id=25 pid=9408
+[2026-12-27 07:45:28.341] tray: icon state active=0 tip=Skypro（左键打开面板 · 右键菜单）
+[2026-12-27 07:45:28.342] mirror: clear requested
+[2026-12-27 07:45:28.342] skyultra: cmd client=25 cmd=mirror changed=0
+[2026-12-27 07:45:28.343] skyultra: control pipe client disconnected id=25 pid=9408
+[2026-12-27 07:45:28.343] skyultra: control pipe client connected id=26 pid=9408
+[2026-12-27 07:45:28.343] mirror: clear requested
+[2026-12-27 07:45:28.343] skyultra: socket mirror=0
+[2026-12-27 07:45:28.343] skyultra: cmd client=26 cmd=mirror changed=1
+[2026-12-27 07:45:28.344] skyultra: control pipe client connected id=27 pid=9408
+[2026-12-27 07:45:28.344] skyultra: control pipe client disconnected id=26 pid=9408
+[2026-12-27 07:45:28.360] mirror: clear requested
+[2026-12-27 07:45:28.361] skyultra: cmd client=27 cmd=mirror changed=0
+[2026-12-27 07:45:28.361] skyultra: control pipe client disconnected id=27 pid=9408
+[2026-12-27 07:45:28.361] skyultra: control pipe client connected id=28 pid=9408
+[2026-12-27 07:45:28.361] skyultra: socket mirror=1
+[2026-12-27 07:45:28.361] skyultra: cmd client=28 cmd=mirror changed=1
+[2026-12-27 07:45:28.362] skyultra: control pipe client disconnected id=28 pid=9408
+[2026-12-27 07:45:28.362] skyultra: control pipe client connected id=29 pid=9408
+[2026-12-27 07:45:28.380] tray: icon state active=1 tip=Skypro 部分保护中（左键展开 · 右键菜单）
+[2026-12-27 07:45:28.381] skyultra: cmd client=29 cmd=status changed=0
+[2026-12-27 07:45:28.381] skyultra: control pipe client disconnected id=29 pid=9408
+[2026-12-27 07:45:28.381] skyultra: control pipe client connected id=30 pid=9408
+[2026-12-27 07:45:28.382] mirror: clear requested
+[2026-12-27 07:45:28.382] skyultra: socket mirror=0
+[2026-12-27 07:45:28.382] skyultra: cmd client=30 cmd=mirror changed=1
+[2026-12-27 07:45:28.382] skyultra: control pipe client disconnected id=30 pid=9408
+[2026-12-27 07:45:28.382] skyultra: control pipe client connected id=31 pid=9408
+[2026-12-27 07:45:28.399] tray: icon state active=0 tip=Skypro（左键打开面板 · 右键菜单）
+[2026-12-27 07:45:28.400] mirror: clear requested
+[2026-12-27 07:45:28.400] skyultra: cmd client=31 cmd=mirror changed=0
+[2026-12-27 07:45:28.401] skyultra: control pipe client disconnected id=31 pid=9408
+[2026-12-27 07:45:28.401] skyultra: control pipe client connected id=32 pid=9408
+[2026-12-27 07:45:28.401] skyultra: socket mirror=1
+[2026-12-27 07:45:28.401] skyultra: cmd client=32 cmd=mirror changed=1
+[2026-12-27 07:45:28.401] skyultra: control pipe client disconnected id=32 pid=9408
+[2026-12-27 07:45:28.402] skyultra: control pipe client connected id=33 pid=9408
+[2026-12-27 07:45:28.417] tray: icon state active=1 tip=Skypro 部分保护中（左键展开 · 右键菜单）
+[2026-12-27 07:45:28.419] mirror: clear requested
+[2026-12-27 07:45:28.419] skyultra: socket mirror=0
+[2026-12-27 07:45:28.419] skyultra: cmd client=33 cmd=mirror changed=1
+[2026-12-27 07:45:28.419] skyultra: control pipe client disconnected id=33 pid=9408
+[2026-12-27 07:45:28.420] skyultra: control pipe client connected id=34 pid=9408
+[2026-12-27 07:45:28.435] tray: icon state active=0 tip=Skypro（左键打开面板 · 右键菜单）
+[2026-12-27 07:45:28.436] mirror: clear requested
+[2026-12-27 07:45:28.437] skyultra: cmd client=34 cmd=vhid_status changed=1
+[2026-12-27 07:45:28.437] skyultra: control pipe client disconnected id=34 pid=9408
+[2026-12-27 07:45:28.438] skyultra: control pipe client connected id=35 pid=9408
+[2026-12-27 07:45:28.455] mirror: clear requested
+[2026-12-27 07:45:28.457] skyultra: cmd client=35 cmd=inspect_windows changed=0
+[2026-12-27 07:45:28.457] skyultra: control pipe client disconnected id=35 pid=9408
+[2026-12-27 07:45:28.458] skyultra: control pipe client connected id=36 pid=9408
+[2026-12-27 07:45:28.462] skyultra: screenshot path=C:\Users\<user>\.config\alma\scratch\shot-086f223a5d7b.png rect=0,0,64,64 bytes=12420
+[2026-12-27 07:45:28.462] skyultra: cmd client=36 cmd=screenshot changed=0
+[2026-12-27 07:45:28.463] skyultra: control pipe client disconnected id=36 pid=9408
+[2026-12-27 07:45:28.465] skyultra: control pipe client connected id=37 pid=9408
+[2026-12-27 07:45:28.470] skyultra: screenshot path=c:\Users\<user>\.config\alma\scratch\wpc-default.png rect=0,0,32,32 bytes=3172
+[2026-12-27 07:45:28.471] skyultra: cmd client=37 cmd=screenshot changed=0
+[2026-12-27 07:45:28.471] skyultra: control pipe client disconnected id=37 pid=9408
+[2026-12-27 07:45:28.473] skyultra: control pipe client connected id=38 pid=9408
+[2026-12-27 07:45:28.478] skyultra: screenshot path=c:\Users\<user>\.config\alma\scratch\wpc-rect.png rect=8,8,16,16 bytes=852
+[2026-12-27 07:45:28.479] skyultra: cmd client=38 cmd=screenshot changed=0
+[2026-12-27 07:45:28.479] skyultra: control pipe client disconnected id=38 pid=9408
+[2026-12-27 07:45:28.482] skyultra: control pipe client connected id=39 pid=9408
+[2026-12-27 07:45:28.487] skyultra: screenshot path=C:\Users\<user>\.config\alma\scratch\shot-ef13fd6bdeb9.png rect=0,0,8,8 bytes=268
+[2026-12-27 07:45:28.487] skyultra: cmd client=39 cmd=screenshot changed=0
+[2026-12-27 07:45:28.487] skyultra: control pipe client disconnected id=39 pid=9408
+[2026-12-27 07:45:28.489] skyultra: control pipe client connected id=40 pid=9408
+[2026-12-27 07:45:28.490] skyultra: cmd client=40 cmd=screenshot changed=0
+[2026-12-27 07:45:28.490] skyultra: control pipe client disconnected id=40 pid=9408
+[2026-12-27 07:45:28.490] skyultra: control pipe client connected id=41 pid=9408
+[2026-12-27 07:45:28.490] skyultra: cmd client=41 cmd=screenshot changed=0
+[2026-12-27 07:45:28.490] skyultra: control pipe client disconnected id=41 pid=9408
+[2026-12-27 07:45:28.491] skyultra: control pipe client connected id=42 pid=9408
+[2026-12-27 07:45:28.491] skyultra: cmd client=42 cmd=screenshot changed=0
+[2026-12-27 07:45:28.491] skyultra: control pipe client disconnected id=42 pid=9408
+[2026-12-27 07:45:28.491] skyultra: control pipe client connected id=43 pid=9408
+[2026-12-27 07:45:28.492] skyultra: cmd client=43 cmd=screenshot changed=0
+[2026-12-27 07:45:28.492] skyultra: control pipe client disconnected id=43 pid=9408
+[2026-12-27 07:45:28.492] skyultra: control pipe client connected id=44 pid=9408
+[2026-12-27 07:45:28.492] skyultra: cmd client=44 cmd=screenshot changed=0
+[2026-12-27 07:45:28.492] skyultra: control pipe client disconnected id=44 pid=9408
+[2026-12-27 07:45:28.492] skyultra: control pipe client connected id=45 pid=9408
+[2026-12-27 07:45:28.492] skyultra: cmd client=45 cmd=screenshot changed=0
+[2026-12-27 07:45:28.493] skyultra: control pipe client disconnected id=45 pid=9408
+[2026-12-27 07:45:28.493] skyultra: control pipe client connected id=46 pid=9408
+[2026-12-27 07:45:28.493] skyultra: cmd client=46 cmd=synth_click changed=0
+[2026-12-27 07:45:28.493] skyultra: control pipe client disconnected id=46 pid=9408
+[2026-12-27 07:45:28.493] skyultra: control pipe client connected id=47 pid=9408
+[2026-12-27 07:45:28.493] skyultra: cmd client=47 cmd=synth_click changed=0
+[2026-12-27 07:45:28.494] skyultra: control pipe client disconnected id=47 pid=9408
+[2026-12-27 07:45:28.494] skyultra: control pipe client connected id=48 pid=9408
+[2026-12-27 07:45:28.495] skyultra: cmd client=48 cmd=synth_click changed=0
+[2026-12-27 07:45:28.495] skyultra: control pipe client disconnected id=48 pid=9408
+[2026-12-27 07:45:28.495] skyultra: control pipe client connected id=49 pid=9408
+[2026-12-27 07:45:28.495] skyultra: cmd client=49 cmd=synth_click changed=0
+[2026-12-27 07:45:28.496] skyultra: control pipe client disconnected id=49 pid=9408
+[2026-12-27 07:45:28.496] skyultra: control pipe client connected id=50 pid=9408
+[2026-12-27 07:45:28.496] skyultra: control pipe client connected id=51 pid=9408
+[2026-12-27 07:45:28.497] skyultra: cmd client=50 cmd=status changed=0
+[2026-12-27 07:45:28.497] skyultra: control pipe client disconnected id=50 pid=9408
+[2026-12-27 07:45:28.497] skyultra: cmd client=51 cmd=status changed=0
+[2026-12-27 07:45:28.497] skyultra: control pipe client disconnected id=51 pid=9408
+[2026-12-27 07:45:28.497] skyultra: control pipe client connected id=52 pid=9408
+[2026-12-27 07:45:28.498] skyultra: control pipe client disconnected id=52 pid=9408
+[2026-12-27 07:45:28.498] skyultra: control pipe client connected id=53 pid=9408
+[2026-12-27 07:45:28.498] skyultra: control pipe client disconnected id=53 pid=9408
+[2026-12-27 07:45:28.498] skyultra: control pipe client connected id=54 pid=9408
+[2026-12-27 07:45:28.498] skyultra: control pipe client disconnected id=54 pid=9408
+[2026-12-27 07:45:28.498] skyultra: control pipe client connected id=55 pid=9408
+[2026-12-27 07:45:28.499] skyultra: control pipe client disconnected id=55 pid=9408
+[2026-12-27 07:45:28.499] skyultra: control pipe client connected id=56 pid=9408
+[2026-12-27 07:45:28.499] skyultra: control pipe client disconnected id=56 pid=9408
+[2026-12-27 07:45:28.499] skyultra: control pipe client connected id=57 pid=9408
+[2026-12-27 07:45:28.499] skyultra: cmd client=57 cmd=frobnicate changed=0
+[2026-12-27 07:45:28.500] skyultra: control pipe client disconnected id=57 pid=9408
+[2026-12-27 07:45:28.500] skyultra: control pipe client connected id=58 pid=9408
+[2026-12-27 07:45:28.500] skyultra: cmd client=58 cmd=a b changed=0
+[2026-12-27 07:45:28.500] skyultra: control pipe client disconnected id=58 pid=9408
+[2026-12-27 07:45:28.500] skyultra: control pipe client connected id=59 pid=9408
+[2026-12-27 07:45:28.501] skyultra: cmd client=59 cmd=mode changed=1
+[2026-12-27 07:45:28.501] skyultra: control pipe client disconnected id=59 pid=9408
+[2026-12-27 07:45:28.501] skyultra: control pipe client connected id=60 pid=9408
+[2026-12-27 07:45:28.518] mirror: clear requested
+[2026-12-27 07:45:28.519] mirror: clear requested
+[2026-12-27 07:45:28.519] skyultra: socket mirror=0
+[2026-12-27 07:45:28.519] skyultra: cmd client=60 cmd=mirror changed=1
+[2026-12-27 07:45:28.520] skyultra: control pipe client disconnected id=60 pid=9408
+[2026-12-27 07:45:28.520] skyultra: control pipe client connected id=61 pid=9408
+[2026-12-27 07:45:28.536] mirror: clear requested
+[2026-12-27 07:45:28.537] skyultra: cmd client=61 cmd=status changed=0
+[2026-12-27 07:45:28.537] skyultra: control pipe client disconnected id=61 pid=9408
+[2026-12-27 07:45:37.839] tray: right click
+[2026-12-27 07:45:37.840] tray: menu flags=0x61 (probe)
+[2026-12-27 07:45:37.840] tray: menu probe (not shown) items=14 [2=toggle,5=check_update,1=open,6=refresh,7=copy_logs,8=open_log_file,9=disclaimer,10=uninstall,11=restart,12=auto_update,101=lang_auto,102=lang_zh,103=lang_en,3=quit] cmd=3
+[2026-12-27 07:45:37.840] skyultra: quit requested
+[2026-12-27 07:45:37.840] wb_pipe_stop: stopped
+[2026-12-27 07:45:37.841] wb_tester_stop: no tester running
+[2026-12-27 07:45:37.879] vhid-bridge reset before exit
+[2026-12-27 07:45:37.879] vhid-bridge reset before exit
+[2026-12-27 07:45:37.879] tray: icon removed
+[2026-12-27 07:45:37.880] ui: shutdown requested
+[2026-12-27 07:45:37.880] ui: message loop ended
+[2026-12-27 07:45:37.880] wb_shutdown: done
+[2026-12-27 07:45:37.880] skyultra: shutdown tester_stop=-1 relay_stop=0 vhid_reset=0 bridge=0
+[2026-12-27 07:45:37.880] skyultra: exit
+[2026-12-27 07:45:51.622] tray: icon added active=0 dark_taskbar=false tip=Skypro
+[2026-12-27 07:45:51.622] ui: thread started
+[2026-12-27 07:45:51.623] wb_init: ready=1 pid=44212
+[2026-12-27 07:45:51.623] mirror: excludes set entries=13 bytes=272 worker_started=1
+[2026-12-27 07:45:51.623] mirror: worker started capture_source=PrintWindow mode=degraded (discover+count, KernelBlockedBlank recorded)
+[2026-12-27 07:45:51.623] skyultra: mirror excludes entries=13 rc=0
+[2026-12-27 07:45:51.623] mirror: stats protected=0 mirrored=0 frames=0 blocked=0
+[2026-12-27 07:45:51.624] skyultra: prefs key=Software\SkyUltraWpR6Mock accepted=1 mirror=0 auto_update=1 mode=0 lang_setting=0
+[2026-12-27 07:45:51.624] input-relay: WH_MOUSE_LL + WH_KEYBOARD_LL installed (async queue cap=256)
+[2026-12-27 07:45:51.644] vhid: selected mock backend (--mock-ready)
+[2026-12-27 07:45:51.644] vhid: probe backend=mock version=v1.0.1 installed=1 active=1 connected=1 kbdReady=1 pointingReady=1 versionMismatch=0 detail=mock backend (--mock-ready); no real input is emitted
+[2026-12-27 07:45:51.645] skyultra: input relay hooks_install rc=0 hooks_ready=1 relay_start rc=0
+[2026-12-27 07:45:51.645] relay: worker thread dpi per-monitor-v2 ok (GetDpiForSystem 96->144, cursor=(652,379)->(978,569) = physical)
+[2026-12-27 07:45:51.663] mirror: clear requested
+[2026-12-27 07:45:51.664] skyultra: started lang=0 setting=0 system=0 ready=1 capture=1 hooks=1 vhid=1 mock_ready=1 mock_lang=-1 reg_key=Software\SkyUltraWpR6Mock
+[2026-12-27 07:45:51.665] wb_pipe_start: listening path=\\.\pipe\skypro-aa12f34e-c0d8-44ff-b71c-343ddb8f2836 user_sid=S-1-5-21-1611491660-4025479281-3500272651-1001 bridge=\\.\pipe\skypro-vhid-6d6f1e21-d992-4ba7-8770-ce33b512beea
+[2026-12-27 07:45:51.665] skyultra: control pipe rc=0 path=\\.\pipe\skypro-aa12f34e-c0d8-44ff-b71c-343ddb8f2836 reg_rc=0
+[2026-12-27 07:45:51.682] mirror: clear requested
+[2026-12-27 07:45:51.702] mirror: clear requested
+[2026-12-27 07:45:51.703] skyultra: mirror stats protected=0 mirrored=0 frames=0 blocked=0
+[2026-12-27 07:45:52.831] mirror: clear requested
+[2026-12-27 07:46:00.508] skyultra: control pipe client connected id=1 pid=22032
+[2026-12-27 07:46:00.509] skyultra: cmd client=1 cmd=status changed=0
+[2026-12-27 07:46:00.509] skyultra: control pipe client disconnected id=1 pid=22032
+[2026-12-27 07:46:00.564] skyultra: control pipe client connected id=2 pid=12900
+[2026-12-27 07:46:00.564] skyultra: cmd client=2 cmd=mode changed=1
+[2026-12-27 07:46:00.565] skyultra: control pipe client disconnected id=2 pid=12900
+[2026-12-27 07:46:00.585] tray: icon state active=1 tip=Skypro 部分保护中（左键展开 · 右键菜单）
+[2026-12-27 07:46:00.585] mirror: clear requested
+[2026-12-27 07:46:00.610] skyultra: control pipe client connected id=3 pid=28856
+[2026-12-27 07:46:00.611] skyultra: cmd client=3 cmd=mode changed=1
+[2026-12-27 07:46:00.611] skyultra: control pipe client disconnected id=3 pid=28856
+[2026-12-27 07:46:00.634] tray: icon state active=0 tip=Skypro（左键打开面板 · 右键菜单）
+[2026-12-27 07:46:00.635] mirror: clear requested
+[2026-12-27 07:46:00.936] tray: right click
+[2026-12-27 07:46:00.937] tray: menu flags=0x61 (probe)
+[2026-12-27 07:46:00.937] tray: menu probe (not shown) items=14 [2=toggle,5=check_update,1=open,6=refresh,7=copy_logs,8=open_log_file,9=disclaimer,10=uninstall,11=restart,12=auto_update,101=lang_auto,102=lang_zh,103=lang_en,3=quit] cmd=3
+[2026-12-27 07:46:00.937] skyultra: quit requested
+[2026-12-27 07:46:00.937] wb_pipe_stop: stopped
+[2026-12-27 07:46:00.937] wb_tester_stop: no tester running
+[2026-12-27 07:46:00.940] vhid-bridge reset before exit
+[2026-12-27 07:46:00.940] vhid-bridge reset before exit
+[2026-12-27 07:46:00.940] tray: icon removed
+[2026-12-27 07:46:00.941] ui: shutdown requested
+[2026-12-27 07:46:00.941] ui: message loop ended
+[2026-12-27 07:46:00.942] wb_shutdown: done
+[2026-12-27 07:46:00.942] skyultra: shutdown tester_stop=-1 relay_stop=0 vhid_reset=0 bridge=0
+[2026-12-27 07:46:00.942] skyultra: exit
+[2026-12-27 07:46:18.933] tray: icon added active=0 dark_taskbar=false tip=Skypro
+[2026-12-27 07:46:18.933] ui: thread started
+[2026-12-27 07:46:18.933] wb_init: ready=1 pid=24720
+[2026-12-27 07:46:18.933] mirror: excludes set entries=13 bytes=272 worker_started=1
+[2026-12-27 07:46:18.933] mirror: worker started capture_source=PrintWindow mode=degraded (discover+count, KernelBlockedBlank recorded)
+[2026-12-27 07:46:18.934] skyultra: mirror excludes entries=13 rc=0
+[2026-12-27 07:46:18.934] mirror: stats protected=0 mirrored=0 frames=0 blocked=0
+[2026-12-27 07:46:18.935] skyultra: prefs key=Software\SkyUltraWpR6Mock accepted=1 mirror=0 auto_update=1 mode=0 lang_setting=0
+[2026-12-27 07:46:18.935] input-relay: WH_MOUSE_LL + WH_KEYBOARD_LL installed (async queue cap=256)
+[2026-12-27 07:46:18.956] vhid: selected mock backend (--mock-ready)
+[2026-12-27 07:46:18.956] vhid: probe backend=mock version=v1.0.1 installed=1 active=1 connected=1 kbdReady=1 pointingReady=1 versionMismatch=0 detail=mock backend (--mock-ready); no real input is emitted
+[2026-12-27 07:46:18.957] skyultra: input relay hooks_install rc=0 hooks_ready=1 relay_start rc=0
+[2026-12-27 07:46:18.957] relay: worker thread dpi per-monitor-v2 ok (GetDpiForSystem 96->144, cursor=(652,379)->(978,569) = physical)
+[2026-12-27 07:46:18.973] mirror: clear requested
+[2026-12-27 07:46:18.974] skyultra: started lang=0 setting=0 system=0 ready=1 capture=1 hooks=1 vhid=1 mock_ready=1 mock_lang=-1 reg_key=Software\SkyUltraWpR6Mock
+[2026-12-27 07:46:18.975] wb_pipe_start: listening path=\\.\pipe\skypro-aa12f34e-c0d8-44ff-b71c-343ddb8f2836 user_sid=S-1-5-21-1611491660-4025479281-3500272651-1001 bridge=\\.\pipe\skypro-vhid-6d6f1e21-d992-4ba7-8770-ce33b512beea
+[2026-12-27 07:46:18.975] skyultra: control pipe rc=0 path=\\.\pipe\skypro-aa12f34e-c0d8-44ff-b71c-343ddb8f2836 reg_rc=0
+[2026-12-27 07:46:18.991] mirror: clear requested
+[2026-12-27 07:46:19.007] mirror: clear requested
+[2026-12-27 07:46:19.008] skyultra: mirror stats protected=0 mirrored=0 frames=0 blocked=0
+[2026-12-27 07:46:20.140] mirror: clear requested
+[2026-12-27 07:46:21.281] tray: left click
+[2026-12-27 07:46:21.292] panel: shown frame=(1986,1153,372,277) ready=true bring=true noactivate=true
+[2026-12-27 07:46:21.292] skyultra: panel shown ready=1
+[2026-12-27 07:46:23.141] tray: right click
+[2026-12-27 07:46:23.141] panel: hidden reason=tray_menu
+[2026-12-27 07:46:23.142] skyultra: panel hidden
+[2026-12-27 07:46:23.142] tray: menu flags=0x61 (probe)
+[2026-12-27 07:46:23.142] tray: menu probe (not shown) items=14 [2=toggle,5=check_update,1=open,6=refresh,7=copy_logs,8=open_log_file,9=disclaimer,10=uninstall,11=restart,12=auto_update,101=lang_auto,102=lang_zh,103=lang_en,3=quit] cmd=3
+[2026-12-27 07:46:23.142] skyultra: quit requested
+[2026-12-27 07:46:23.143] wb_pipe_stop: stopped
+[2026-12-27 07:46:23.143] wb_tester_stop: no tester running
+[2026-12-27 07:46:23.180] vhid-bridge reset before exit
+[2026-12-27 07:46:23.180] vhid-bridge reset before exit
+[2026-12-27 07:46:23.181] tray: icon removed
+[2026-12-27 07:46:23.182] ui: shutdown requested
+[2026-12-27 07:46:23.182] ui: message loop ended
+[2026-12-27 07:46:23.182] wb_shutdown: done
+[2026-12-27 07:46:23.182] skyultra: shutdown tester_stop=-1 relay_stop=0 vhid_reset=0 bridge=0
+[2026-12-27 07:46:23.183] skyultra: exit
+[2026-12-27 07:47:34.251] tray: icon added active=0 dark_taskbar=false tip=Skypro
+[2026-12-27 07:47:34.251] ui: thread started
+[2026-12-27 07:47:34.251] wb_init: ready=1 pid=42948
+[2026-12-27 07:47:34.251] mirror: excludes set entries=13 bytes=272 worker_started=1
+[2026-12-27 07:47:34.252] mirror: worker started capture_source=PrintWindow mode=degraded (discover+count, KernelBlockedBlank recorded)
+[2026-12-27 07:47:34.252] skyultra: mirror excludes entries=13 rc=0
+[2026-12-27 07:47:34.252] mirror: stats protected=0 mirrored=0 frames=0 blocked=0
+[2026-12-27 07:47:34.252] skyultra: prefs key=Software\SkyUltraWpR6 accepted=1 mirror=0 auto_update=1 mode=0 lang_setting=0
+[2026-12-27 07:47:34.252] input-relay: WH_MOUSE_LL + WH_KEYBOARD_LL installed (async queue cap=256)
+[2026-12-27 07:47:34.274] vhid: selected signed Interception backend
+[2026-12-27 07:47:34.274] vhid: probe backend=interception version=v1.0.1 installed=1 active=1 connected=1 kbdReady=1 pointingReady=1 versionMismatch=0 detail=Interception loaded (D:\Programming\Code\SkyUltra\skyultra\dist\driver\interception.dll), kbd=1, mouse=11
+[2026-12-27 07:47:34.275] skyultra: input relay hooks_install rc=0 hooks_ready=1 relay_start rc=0
+[2026-12-27 07:47:34.275] relay: worker thread dpi per-monitor-v2 ok (GetDpiForSystem 96->144, cursor=(652,379)->(978,569) = physical)
+[2026-12-27 07:47:34.291] mirror: clear requested
+[2026-12-27 07:47:34.291] skyultra: started lang=0 setting=0 system=0 ready=1 capture=1 hooks=1 vhid=1 mock_ready=0 mock_lang=-1 reg_key=Software\SkyUltraWpR6
+[2026-12-27 07:47:34.293] wb_pipe_start: listening path=\\.\pipe\skypro-aa12f34e-c0d8-44ff-b71c-343ddb8f2836 user_sid=S-1-5-21-1611491660-4025479281-3500272651-1001 bridge=\\.\pipe\skypro-vhid-6d6f1e21-d992-4ba7-8770-ce33b512beea
+[2026-12-27 07:47:34.293] skyultra: control pipe rc=0 path=\\.\pipe\skypro-aa12f34e-c0d8-44ff-b71c-343ddb8f2836 reg_rc=0
+[2026-12-27 07:47:36.326] skyultra: control pipe client connected id=1 pid=44268
+[2026-12-27 07:47:36.327] skyultra: cmd client=1 cmd=mode changed=1
+[2026-12-27 07:47:36.327] skyultra: control pipe client disconnected id=1 pid=44268
+[2026-12-27 07:47:36.347] tray: icon state active=1 tip=Skypro 部分保护中（左键展开 · 右键菜单）
+[2026-12-27 07:47:36.347] mirror: clear requested
+[2026-12-27 07:47:37.869] mirror: clear requested
+[2026-12-27 07:47:39.071] mirror: clear requested
+[2026-12-27 07:47:41.475] mirror: clear requested
+[2026-12-27 07:47:43.887] mirror: clear requested
+[2026-12-27 07:47:45.079] mirror: clear requested
+[2026-12-27 07:47:47.485] mirror: clear requested
+[2026-12-27 07:47:51.100] mirror: clear requested
+[2026-12-27 07:47:53.510] mirror: clear requested
+[2026-12-27 07:47:57.115] mirror: clear requested
+[2026-12-27 07:47:59.517] mirror: clear requested
+[2026-12-27 07:48:00.684] skyultra: control pipe client connected id=2 pid=39632
+[2026-12-27 07:48:00.684] skyultra: cmd client=2 cmd=mode changed=1
+[2026-12-27 07:48:00.684] skyultra: control pipe client disconnected id=2 pid=39632
+[2026-12-27 07:48:00.706] tray: icon state active=0 tip=Skypro（左键打开面板 · 右键菜单）
+[2026-12-27 07:48:00.707] mirror: clear requested
+[2026-12-27 07:48:09.016] tray: right click
+[2026-12-27 07:48:09.016] tray: menu flags=0x61 (probe)
+[2026-12-27 07:48:09.016] tray: menu probe (not shown) items=14 [2=toggle,5=check_update,1=open,6=refresh,7=copy_logs,8=open_log_file,9=disclaimer,10=uninstall,11=restart,12=auto_update,101=lang_auto,102=lang_zh,103=lang_en,3=quit] cmd=3
+[2026-12-27 07:48:09.016] skyultra: quit requested
+[2026-12-27 07:48:09.017] wb_pipe_stop: stopped
+[2026-12-27 07:48:09.017] wb_tester_stop: no tester running
+[2026-12-27 07:48:09.023] vhid-bridge reset before exit
+[2026-12-27 07:48:09.023] vhid-bridge reset before exit
+[2026-12-27 07:48:09.023] tray: icon removed
+[2026-12-27 07:48:09.024] ui: shutdown requested
+[2026-12-27 07:48:09.024] ui: message loop ended
+[2026-12-27 07:48:09.024] wb_shutdown: done
+[2026-12-27 07:48:09.024] skyultra: shutdown tester_stop=-1 relay_stop=0 vhid_reset=0 bridge=0
+[2026-12-27 07:48:09.024] skyultra: exit

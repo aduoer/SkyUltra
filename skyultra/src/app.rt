@@ -1,0 +1,848 @@
+#![dialect(Rust)]
+
+use crate::bridge;
+use crate::classifier;
+use crate::cmd;
+use crate::core;
+use crate::cursor_step;
+use crate::driver_pkg;
+use crate::events::*;
+use crate::input_filter;
+use crate::json;
+use crate::keymap;
+use crate::localization;
+use crate::mirror_policy;
+use crate::proto;
+use crate::state;
+use crate::state::Snapshot;
+use crate::texts;
+use crate::uuid;
+
+struct Options {
+    mock_ready: bool,
+    mock_lang: i32, // -1 = none
+    self_test: bool,
+    smoke_check: bool,
+    reg_key: String,
+}
+
+fn starts_with_str(s: &str, p: &str) -> bool {
+    s.len() >= p.len() && &s[..p.len()] == p
+}
+
+fn parse_args() -> Options {
+    let mut o = Options {
+        mock_ready: false,
+        mock_lang: -1,
+        self_test: false,
+        smoke_check: false,
+        reg_key: String::from(core::REG_KEY_DEFAULT),
+    };
+    match std::env::var("SKYULTRA_REG_KEY") {
+        Ok(v) => {
+            if v.len() > 0 {
+                o.reg_key = v;
+            }
+        }
+        Err(_) => {}
+    }
+    let args = std::env::args().collect::<Vec<String>>();
+    for a in args.iter() {
+        let t = a.as_str();
+        if t == "--mock-ready" {
+            o.mock_ready = true;
+        } else if t == "--mock-lang=zh" {
+            o.mock_lang = localization::LANG_ZH;
+        } else if t == "--mock-lang=en" {
+            o.mock_lang = localization::LANG_EN;
+        } else if t == "--self-test" {
+            o.self_test = true;
+        } else if t == "--smoke-check" {
+            o.smoke_check = true;
+        } else if starts_with_str(t, "--reg-key=") {
+            let v = &t[10..];
+            if v.len() > 0 {
+                o.reg_key = String::from(v);
+            }
+        }
+    }
+    o
+}
+
+// ---------- --self-test ----------
+
+fn report_group(name: &str, pass: i32, total: i32, acc_pass: &mut i32, acc_total: &mut i32) {
+    println!("  {}: {}/{}", name, pass, total);
+    *acc_pass = *acc_pass + pass;
+    *acc_total = *acc_total + total;
+}
+
+fn self_test_all() -> u8 {
+    println!("skyultra self-test");
+    let mut pass: i32 = 0;
+    let mut total: i32 = 0;
+    let (p, t) = localization::self_test();
+    report_group("localization", p, t, &mut pass, &mut total);
+    let (p, t) = core::self_test();
+    report_group("core", p, t, &mut pass, &mut total);
+    let (p, t) = json::self_test();
+    report_group("json", p, t, &mut pass, &mut total);
+    let (p, t) = proto::self_test();
+    report_group("proto", p, t, &mut pass, &mut total);
+    let (p, t) = keymap::self_test();
+    report_group("keymap", p, t, &mut pass, &mut total);
+    let (p, t) = input_filter::self_test();
+    report_group("input_filter", p, t, &mut pass, &mut total);
+    let (p, t) = cursor_step::self_test();
+    report_group("cursor_step", p, t, &mut pass, &mut total);
+    let (p, t) = uuid::self_test();
+    report_group("uuid", p, t, &mut pass, &mut total);
+    let (p, t) = classifier::self_test();
+    report_group("classifier", p, t, &mut pass, &mut total);
+    let (p, t) = driver_pkg::self_test();
+    report_group("driver_pkg", p, t, &mut pass, &mut total);
+    if total > 0 && pass == total {
+        println!("PASS {}/{}", pass, total);
+        0
+    } else {
+        println!("FAIL {}/{}", pass, total);
+        1
+    }
+}
+
+// ---------- preferences ----------
+
+fn load_prefs(snap: &mut Snapshot, key: &str) {
+    let acc = bridge::reg_get_dword(key, "DisclaimerAcceptedVersion", 0);
+    snap.disclaimer_accepted = acc >= 1;
+    let mir = bridge::reg_get_dword(key, "MirrorEnabled", 1);
+    snap.mirror_on = mir != 0;
+    let auto_upd = bridge::reg_get_dword(key, "AutoCheckUpdates", 1);
+    snap.auto_check_updates = auto_upd != 0;
+    match bridge::reg_get_str(key, "InputMode") {
+        Some(v) => {
+            if v.as_str() == "off" {
+                snap.input_mode = core::INPUT_MODE_OFF;
+            } else {
+                snap.input_mode = core::INPUT_MODE_VHID;
+            }
+            // WP-I: the VHID switch and the persisted InputMode are the same state.
+            snap.vhid_on = snap.input_mode == core::INPUT_MODE_VHID;
+        }
+        None => {}
+    }
+    match bridge::reg_get_str(key, "LanguageSetting") {
+        Some(v) => {
+            snap.lang_setting = localization::parse_setting(v.as_str());
+        }
+        None => {}
+    }
+    bridge::log_msg(&format!(
+        "skyultra: prefs key={} accepted={} mirror={} auto_update={} mode={} lang_setting={}",
+        key,
+        state::b2i(snap.disclaimer_accepted),
+        state::b2i(snap.mirror_on),
+        state::b2i(snap.auto_check_updates),
+        snap.input_mode,
+        snap.lang_setting
+    ));
+}
+
+// ---------- publish ----------
+
+fn publish(snap: &Snapshot, sys_lang: i32) {
+    let ready = snap.ready();
+    let tray_state = core::compute_tray_state(ready, snap.mirror_on, snap.vhid_on);
+    let view = core::compute_view(snap.disclaimer_accepted, snap.showing_disclaimer, ready);
+    let swallow = core::swallow_enabled(ready, snap.vhid_on, snap.vhid_cache_ready());
+    let dismiss = core::can_dismiss_click(
+        ready,
+        snap.driver_busy,
+        snap.disclaimer_accepted,
+        snap.showing_disclaimer,
+    );
+    let first_run = core::disclaimer_first_run_flag(snap.disclaimer_accepted);
+    let flags = core::compute_flags(
+        swallow,
+        snap.mirror_on,
+        first_run,
+        dismiss,
+        snap.driver_busy,
+        snap.running_test,
+        tray_state,
+        view,
+    );
+    // G-38: the updater itself is cut, so "check for updates" stays disabled and no
+    // update is ever advertised; the auto-check preference is still a real setting.
+    // WP-I: the "Disclaimer…" entry is disabled while the disclaimer view is showing
+    // (first-run card or the re-opened review card) — F1/F7.
+    let disclaimer_disabled = view == core::VIEW_DISCLAIMER;
+    let menu = core::compute_menu_flags(
+        ready,
+        ready && snap.mirror_on && snap.vhid_on,
+        false,
+        false,
+        disclaimer_disabled,
+        ready && !snap.driver_busy,
+        snap.auto_check_updates,
+        snap.driver_busy || snap.running_test,
+    );
+    // WP-I: push the text slots first so the tray refresh triggered by `set_flags`
+    // already sees the new tooltip for the new tray state (A6 tooltip = state tip).
+    texts::push_all(snap, sys_lang);
+    bridge::set_flags(flags);
+    bridge::set_menu_flags(menu);
+    bridge::set_update_ver(snap.update_ver.as_str());
+    if !ready || !snap.mirror_on {
+        bridge::mirror_clear();
+    }
+    bridge::set_input_active(swallow);
+    bridge::set_state(&snap.to_wb());
+}
+
+fn show_toast(snap: &mut Snapshot, text: &str) {
+    snap.toast_text = String::from(text);
+    bridge::set_text(texts::SLOT_TOAST_TEXT, text);
+    bridge::log_msg(&format!("skyultra: toast {}", text));
+    bridge::toast(3);
+}
+
+fn refresh_vhid(snap: &mut Snapshot, fresh: bool) {
+    let probe = bridge::driver_probe();
+    let info = match probe {
+        Some(ref s) => core::vhid_info_from_probe(Some(s.as_str())),
+        None => core::vhid_info_from_probe(None),
+    };
+    snap.vhid_info = info;
+    snap.sync_vhid(fresh);
+}
+
+// ---------- handlers ----------
+
+fn dword_flag(on: bool) -> u32 {
+    if on { 1 } else { 0 }
+}
+
+/// WP-I: the dashboard VHID switch, the tray/menu "toggle all" and the control-pipe
+/// `mode` command all drive this one state: `snap.vhid_on` + `snap.input_mode` + the
+/// persisted `InputMode` preference (F6). Returns the registry write rc.
+fn persist_vhid_mode(snap: &mut Snapshot, reg_key: &str, on: bool) -> i32 {
+    snap.vhid_on = on;
+    if on {
+        snap.input_mode = core::INPUT_MODE_VHID;
+        bridge::reg_set_str(reg_key, "InputMode", "vhid")
+    } else {
+        snap.input_mode = core::INPUT_MODE_OFF;
+        bridge::reg_set_str(reg_key, "InputMode", "off")
+    }
+}
+
+fn handle_toggle_all(snap: &mut Snapshot, sys_lang: i32, reg_key: &str) {
+    if !snap.ready() {
+        bridge::log_msg("skyultra: toggle-all while setup gate is not ready; opening panel");
+        bridge::panel_show(true);
+    } else {
+        let target = !(snap.mirror_on && snap.vhid_on);
+        snap.mirror_on = target;
+        if !target {
+            snap.mirror_windows = 0;
+        }
+        let rc_m = bridge::reg_set_dword(reg_key, "MirrorEnabled", dword_flag(target));
+        let rc_v = persist_vhid_mode(snap, reg_key, target);
+        publish(snap, sys_lang);
+        bridge::log_msg(&format!(
+            "skyultra: toggle-all mirror={} vhid={} rc={}/{}",
+            state::b2i(snap.mirror_on),
+            state::b2i(snap.vhid_on),
+            rc_m,
+            rc_v
+        ));
+    }
+}
+
+/// Dashboard row 1 switch (F6): mirror on/off, persisted as `MirrorEnabled`.
+fn handle_toggle_mirror(snap: &mut Snapshot, sys_lang: i32, reg_key: &str) {
+    if !snap.ready() {
+        bridge::log_msg("skyultra: mirror toggle ignored (setup gate not ready)");
+        return;
+    }
+    let on = !snap.mirror_on;
+    snap.mirror_on = on;
+    if !on {
+        snap.mirror_windows = 0;
+    }
+    let rc = bridge::reg_set_dword(reg_key, "MirrorEnabled", dword_flag(on));
+    publish(snap, sys_lang); // publish clears the mirrors when mirror_on is false
+    bridge::log_msg(&format!("skyultra: toggle mirror on={} rc={}", state::b2i(on), rc));
+}
+
+/// Dashboard row 2 switch (F6): VHID input on/off, persisted as `InputMode`.
+fn handle_toggle_vhid(snap: &mut Snapshot, sys_lang: i32, reg_key: &str) {
+    if !snap.ready() {
+        bridge::log_msg("skyultra: vhid toggle ignored (setup gate not ready)");
+        return;
+    }
+    let on = !snap.vhid_on;
+    let rc = persist_vhid_mode(snap, reg_key, on);
+    publish(snap, sys_lang);
+    bridge::log_msg(&format!("skyultra: toggle vhid on={} rc={}", state::b2i(on), rc));
+}
+
+/// Menu "Auto Check Updates" (F13): toggle + persist `AutoCheckUpdates` + toast. The
+/// actual network updater is cut in P2 (deviation D-04); only the preference is kept.
+fn handle_auto_update(snap: &mut Snapshot, sys_lang: i32, reg_key: &str) {
+    let on = !snap.auto_check_updates;
+    snap.auto_check_updates = on;
+    let rc = bridge::reg_set_dword(reg_key, "AutoCheckUpdates", dword_flag(on));
+    let text = if on {
+        localization::s(snap.lang, "已开启自动检查更新", "Auto-check updates enabled")
+    } else {
+        localization::s(snap.lang, "已关闭自动检查更新", "Auto-check updates disabled")
+    };
+    show_toast(snap, text.as_str());
+    publish(snap, sys_lang);
+    bridge::log_msg(&format!(
+        "skyultra: auto check updates on={} rc={}",
+        state::b2i(on),
+        rc
+    ));
+}
+
+/// Footer "Test" / "Close Test" (F9.1): start or stop SkyUltraTester.exe. The tester's
+/// lifecycle is bound to this process via `--parent-pid` + the 1 s guard thread; the DLL
+/// reports EV_TESTER_STARTED / EV_TESTER_EXITED. Returns the tester_start/stop rc.
+fn toggle_tester(snap: &mut Snapshot, sys_lang: i32) -> i32 {
+    if snap.running_test {
+        let rc = bridge::tester_stop();
+        bridge::log_msg(&format!("skyultra: tester stop rc={}", rc));
+        if rc == 0 && snap.running_test {
+            snap.running_test = false;
+            publish(snap, sys_lang);
+        }
+        rc
+    } else {
+        let pid = bridge::current_pid();
+        let pipe = uuid::control_pipe_name();
+        let rc = bridge::tester_start(pid, pipe.as_str());
+        bridge::log_msg(&format!(
+            "skyultra: tester start parent_pid={} rc={} pipe={}",
+            pid,
+            rc,
+            pipe.as_str()
+        ));
+        if rc == 0 {
+            // EV_TESTER_STARTED follows from the DLL; flip now so the button responds.
+            snap.running_test = true;
+            publish(snap, sys_lang);
+        } else {
+            let text = localization::s(snap.lang, "启动测试窗口失败", "Failed to open Test Lab");
+            show_toast(snap, text.as_str());
+        }
+        rc
+    }
+}
+
+/// EV_TIMER_TICK (1.2 s): re-read the readiness inputs (hooks, VHID cached probe,
+/// relay counters) so the gate unlocks / locks without waiting for a click (A19).
+/// Only the cached probe is used — never `wb_driver_probe` (that disposes the backend).
+fn handle_timer_tick(snap: &mut Snapshot, sys_lang: i32) {
+    let mut changed = false;
+    let hooks = bridge::hooks_ready() > 0;
+    if snap.hooks_ok != hooks {
+        snap.hooks_ok = hooks;
+        changed = true;
+        bridge::log_msg(&format!("skyultra: tick hooks_ready={}", state::b2i(hooks)));
+    }
+    match bridge::get_counters() {
+        Some(c) => {
+            if snap.vhid_relay_count != c.vhid_relay {
+                snap.vhid_relay_count = c.vhid_relay;
+                changed = true;
+            }
+            if snap.unicode_passthrough != c.unicode_passthrough {
+                snap.unicode_passthrough = c.unicode_passthrough;
+                changed = true;
+            }
+        }
+        None => {}
+    }
+    let before_ok = snap.vhid_ok;
+    let before_sub = core::vhid_sub(&snap.vhid_info, snap.force_lock.is_active());
+    let probe = bridge::driver_probe_cached();
+    let info = match probe {
+        Some(ref s) => core::vhid_info_from_probe(Some(s.as_str())),
+        None => core::vhid_info_from_probe(None),
+    };
+    snap.vhid_info = info;
+    snap.sync_vhid(false);
+    let after_sub = core::vhid_sub(&snap.vhid_info, snap.force_lock.is_active());
+    if snap.vhid_ok != before_ok || after_sub != before_sub {
+        changed = true;
+        bridge::log_msg(&format!(
+            "skyultra: tick vhid_ok={} sub={} ready={}",
+            state::b2i(snap.vhid_ok),
+            after_sub,
+            state::b2i(snap.ready())
+        ));
+    }
+    if changed {
+        publish(snap, sys_lang);
+    }
+}
+
+fn handle_language(snap: &mut Snapshot, sys_lang: i32, mock_lang: i32, reg_key: &str, setting: i32) {
+    snap.lang_setting = setting;
+    let rc = if reg_key == core::REG_KEY_DEFAULT {
+        bridge::set_lang_setting(setting)
+    } else {
+        let text = localization::setting_to_string(setting);
+        bridge::reg_set_str(reg_key, "LanguageSetting", text.as_str())
+    };
+    if mock_lang < 0 {
+        snap.lang = localization::resolve(setting, sys_lang);
+    }
+    publish(snap, sys_lang);
+    bridge::log_msg(&format!(
+        "skyultra: language setting={} lang={} registry_rc={}",
+        snap.lang_setting, snap.lang, rc
+    ));
+}
+
+fn request_driver(snap: &mut Snapshot, sys_lang: i32, kind: i32) {
+    snap.driver_busy = true;
+    snap.pending_driver_kind = kind;
+    publish(snap, sys_lang);
+    let args = if kind == core::DRIVER_KIND_UNINSTALL {
+        driver_pkg::default_uninstall_args()
+    } else {
+        driver_pkg::default_install_args()
+    };
+    let rc = bridge::driver_run(kind, args.as_str());
+    bridge::log_msg(&format!("skyultra: driver-run kind={} rc={}", kind, rc));
+    if rc < 0 {
+        snap.driver_busy = false;
+        snap.pending_driver_kind = 0;
+        let text = if kind == core::DRIVER_KIND_UNINSTALL {
+            localization::s(snap.lang, "卸载失败，可复制日志排查", "Uninstall failed — copy logs for details")
+        } else {
+            localization::s(snap.lang, "驱动安装失败，可复制日志排查", "Driver install failed — copy logs for details")
+        };
+        show_toast(snap, text.as_str());
+        publish(snap, sys_lang);
+    }
+}
+
+fn handle_driver_result(snap: &mut Snapshot, sys_lang: i32, ev_a: i32, ev_b: i32) {
+    let stage = core::driver_result_stage(ev_a);
+    let ok_flag = core::driver_result_ok(ev_a);
+    let kind = if snap.pending_driver_kind != 0 {
+        snap.pending_driver_kind
+    } else {
+        stage
+    };
+    snap.driver_busy = false;
+    snap.pending_driver_kind = 0;
+    refresh_vhid(snap, true);
+    let sub = core::vhid_sub(&snap.vhid_info, snap.force_lock.is_active());
+    bridge::log_msg(&format!(
+        "skyultra: driver-result kind={} stage={} ok_flag={} code={} sub={}",
+        kind, stage, state::b2i(ok_flag), ev_b, sub
+    ));
+    if kind == core::DRIVER_KIND_UNINSTALL {
+        if ev_b == 0 && ok_flag {
+            let text = localization::s(snap.lang, "Skypro 驱动组件与残留已卸载", "Skypro driver components and leftovers removed");
+            show_toast(snap, text.as_str());
+        } else {
+            snap.force_lock.release();
+            refresh_vhid(snap, true);
+            if ev_b == core::DRIVER_CODE_CANCELLED {
+                let text = localization::s(snap.lang, "已取消卸载", "Uninstall canceled");
+                show_toast(snap, text.as_str());
+            } else {
+                let text = localization::s(snap.lang, "卸载失败，可复制日志排查", "Uninstall failed — copy logs for details");
+                show_toast(snap, text.as_str());
+            }
+        }
+    } else if ev_b == core::DRIVER_CODE_CANCELLED {
+        let text = localization::s(snap.lang, "已取消驱动安装", "Driver installation canceled");
+        show_toast(snap, text.as_str());
+    } else if ev_b == 0 && ok_flag {
+        if sub == core::VHID_READY {
+            let text = localization::s(snap.lang, "内核虚拟 HID 驱动安装并激活成功", "Kernel Virtual HID installed & activated");
+            show_toast(snap, text.as_str());
+        } else if sub == core::VHID_NOT_ACTIVE {
+            let text = localization::s(snap.lang, "安装完成，请重启 Windows 以激活驱动", "Installed. Restart Windows to activate the driver");
+            show_toast(snap, text.as_str());
+        } else {
+            let text = localization::s(snap.lang, "驱动安装失败，可复制日志排查", "Driver install failed — copy logs for details");
+            show_toast(snap, text.as_str());
+        }
+    } else {
+        let text = localization::s(snap.lang, "驱动安装失败，可复制日志排查", "Driver install failed — copy logs for details");
+        show_toast(snap, text.as_str());
+    }
+    publish(snap, sys_lang);
+}
+
+fn handle_dlg_confirm(snap: &mut Snapshot, sys_lang: i32, reg_key: &str, a: i32) {
+    if core::dialog_confirm_is_disclaimer(a) {
+        snap.disclaimer_accepted = true;
+        snap.showing_disclaimer = false;
+        let rc = bridge::reg_set_dword(reg_key, "DisclaimerAcceptedVersion", 1);
+        bridge::log_msg(&format!("skyultra: disclaimer v1 accepted rc={}", rc));
+        publish(snap, sys_lang);
+    } else {
+        snap.force_lock.engage();
+        bridge::mirror_clear();
+        request_driver(snap, sys_lang, core::DRIVER_KIND_UNINSTALL);
+    }
+}
+
+fn handle_cmd_request(
+    snap: &mut Snapshot,
+    sys_lang: i32,
+    mock_ready: bool,
+    reg_key: &str,
+    client_id: i32,
+) {
+    if cmd::dispatch(snap, mock_ready, reg_key, client_id) {
+        publish(snap, sys_lang);
+    }
+}
+
+fn handle_gate_row2(snap: &mut Snapshot, sys_lang: i32) {
+    let rc = bridge::hooks_reinstall();
+    bridge::log_msg(&format!("skyultra: hooks reinstall rc={}", rc));
+    if rc == 0 {
+        snap.hooks_ok = true;
+    }
+    publish(snap, sys_lang);
+}
+
+fn handle_refresh(snap: &mut Snapshot, sys_lang: i32) {
+    let hooks = bridge::hooks_ready();
+    snap.hooks_ok = hooks > 0;
+    refresh_vhid(snap, false);
+    bridge::log_msg(&format!("skyultra: refresh hooks_ready={}", hooks));
+    publish(snap, sys_lang);
+}
+
+fn clear_pending(snap: &mut Snapshot) {
+    snap.pending_driver_kind = 0;
+    snap.driver_busy = false;
+}
+
+fn handle_event(
+    snap: &mut Snapshot,
+    sys_lang: &mut i32,
+    mock_lang: i32,
+    mock_ready: bool,
+    reg_key: &str,
+    kind: i32,
+    a: i32,
+    b: i32,
+) -> bool {
+    if kind == EV_TRAY_LEFT {
+        bridge::panel_toggle();
+    } else if kind == EV_MENU_OPEN_PANEL {
+        bridge::panel_show(true);
+    } else if kind == EV_MENU_TOGGLE_ALL {
+        handle_toggle_all(snap, *sys_lang, reg_key);
+    } else if kind == EV_TIMER_TICK {
+        handle_timer_tick(snap, *sys_lang);
+    } else if kind == EV_PANEL_SHOWN {
+        bridge::log_msg(&format!("skyultra: panel shown ready={}", a));
+    } else if kind == EV_PANEL_HIDDEN {
+        bridge::log_msg("skyultra: panel hidden");
+        // WP-I (F1): closing the re-opened disclaimer (Close button, Esc, click-outside,
+        // tray toggle) ends the review instead of latching the disclaimer view forever.
+        if snap.showing_disclaimer && snap.disclaimer_accepted {
+            snap.showing_disclaimer = false;
+            publish(snap, *sys_lang);
+            bridge::log_msg("skyultra: disclaimer review closed");
+        }
+    } else if kind == EV_PANEL_BTN_TEST {
+        let _ = toggle_tester(snap, *sys_lang);
+    } else if kind == EV_PANEL_BTN_MIRROR {
+        handle_toggle_mirror(snap, *sys_lang, reg_key);
+    } else if kind == EV_PANEL_BTN_VHID {
+        handle_toggle_vhid(snap, *sys_lang, reg_key);
+    } else if kind == EV_MENU_AUTO_UPDATE {
+        handle_auto_update(snap, *sys_lang, reg_key);
+    } else if kind == EV_PANEL_BTN_MORE {
+        bridge::log_msg(&format!("skyultra: more clicked at ({},{})", a, b));
+    } else if kind == EV_OVERFLOW_LANG_AUTO {
+        handle_language(snap, *sys_lang, mock_lang, reg_key, localization::SETTING_AUTO);
+    } else if kind == EV_OVERFLOW_LANG_ZH {
+        handle_language(snap, *sys_lang, mock_lang, reg_key, localization::SETTING_ZH);
+    } else if kind == EV_OVERFLOW_LANG_EN {
+        handle_language(snap, *sys_lang, mock_lang, reg_key, localization::SETTING_EN);
+    } else if kind == EV_OVERFLOW_LOG_FOLDER {
+        let rc = bridge::open_log_folder();
+        bridge::log_msg(&format!("skyultra: open log folder rc={}", rc));
+    } else if kind == EV_OVERFLOW_COPY_PIPE {
+        bridge::log_msg("skyultra: copy control pipe");
+    } else if kind == EV_OVERFLOW_UNINSTALL {
+        bridge::log_msg("skyultra: overflow uninstall requested");
+    } else if kind == EV_MENU_CHECK_UPDATE {
+        bridge::log_msg("skyultra: check update requested (updater cut in P2)");
+    } else if kind == EV_MENU_REFRESH {
+        handle_refresh(snap, *sys_lang);
+    } else if kind == EV_MENU_COPY_LOGS {
+        let rc = bridge::copy_logs_tail();
+        bridge::log_msg(&format!("skyultra: copy logs tail rc={}", rc));
+    } else if kind == EV_MENU_OPEN_LOG_FILE {
+        let rc = bridge::open_log_file();
+        bridge::log_msg(&format!("skyultra: open log file rc={}", rc));
+    } else if kind == EV_MENU_RESTART {
+        let rc = bridge::restart_self();
+        bridge::log_msg(&format!("skyultra: restart requested rc={}", rc));
+        return false;
+    } else if kind == EV_MENU_DISCLAIMER {
+        // F1: only after the disclaimer was accepted does the menu re-open the review card.
+        if snap.disclaimer_accepted {
+            snap.showing_disclaimer = true;
+            publish(snap, *sys_lang);
+            // The tray right-click hid the panel before showing the menu, so the review
+            // card must open the panel itself ("⋯ → 免责声明 可再次打开").
+            let show_rc = bridge::panel_show(true);
+            bridge::log_msg(&format!("skyultra: show disclaimer panel_rc={}", show_rc));
+        } else {
+            bridge::log_msg("skyultra: show disclaimer ignored (not accepted yet)");
+        }
+    } else if kind == EV_GATE_ROW2_ACTION {
+        handle_gate_row2(snap, *sys_lang);
+    } else if kind == EV_GATE_ROW3_ACTION {
+        request_driver(snap, *sys_lang, core::DRIVER_KIND_INSTALL);
+    } else if kind == EV_SYS_LANG_CHANGED {
+        *sys_lang = a;
+        if snap.lang_setting == localization::SETTING_AUTO {
+            if mock_lang < 0 {
+                snap.lang = localization::resolve(snap.lang_setting, *sys_lang);
+            }
+            publish(snap, *sys_lang);
+        }
+        bridge::log_msg(&format!("skyultra: system language changed lang={}", *sys_lang));
+    } else if kind == EV_DLG_CONFIRM {
+        handle_dlg_confirm(snap, *sys_lang, reg_key, a);
+    } else if kind == EV_DLG_CANCEL {
+        snap.showing_disclaimer = false;
+        clear_pending(snap);
+        publish(snap, *sys_lang);
+        bridge::log_msg("skyultra: dialog canceled");
+    } else if kind == EV_DRIVER_RESULT {
+        handle_driver_result(snap, *sys_lang, a, b);
+    } else if kind == EV_CMD_REQUEST {
+        handle_cmd_request(snap, *sys_lang, mock_ready, reg_key, a);
+    } else if kind == EV_TESTER_STARTED {
+        snap.running_test = true;
+        publish(snap, *sys_lang);
+        bridge::log_msg(&format!("skyultra: tester started pid={}", a));
+    } else if kind == EV_TESTER_EXITED {
+        snap.running_test = false;
+        publish(snap, *sys_lang);
+        bridge::log_msg(&format!("skyultra: tester exited code={}", a));
+    } else if kind == EV_MIRROR_STATS {
+        // WP-E (G-18/G-19): DLL mirror worker discovery counts.
+        if snap.protected_windows != a || snap.mirror_windows != b {
+            snap.protected_windows = a;
+            snap.mirror_windows = b;
+            publish(snap, *sys_lang);
+            bridge::log_msg(&format!(
+                "skyultra: mirror stats {}",
+                mirror_policy::stats_summary(snap.protected_windows, snap.mirror_windows, snap.captured_frames, snap.wda_blocked)
+            ));
+        }
+    } else if kind == EV_MIRROR_FRAMES {
+        // WP-E: capture attempts + KernelBlockedBlank count.
+        if snap.captured_frames != a || snap.wda_blocked != b {
+            snap.captured_frames = a;
+            snap.wda_blocked = b;
+            publish(snap, *sys_lang);
+        }
+    } else if kind == EV_QUIT || kind == EV_APP_QUIT {
+        bridge::log_msg("skyultra: quit requested");
+        return false;
+    }
+    true
+}
+
+// ---------- entry ----------
+
+fn run_smoke_check() -> u8 {
+    let rc = bridge::init();
+    if rc != 0 {
+        bridge::log_msg(&format!("skyultra: smoke-check bridge init rc={}", rc));
+        println!("pipe=0 ready=0 hooks=0");
+        return 0;
+    }
+    let pipe_rc = bridge::pipe_start(&uuid::control_pipe_name(), &uuid::bridge_pipe_name());
+    let mut hooks_rc = bridge::hooks_ready();
+    if hooks_rc <= 0 {
+        let _ = bridge::hooks_install();
+        hooks_rc = bridge::hooks_ready();
+    }
+    let off = bridge::set_input_active(false);
+    let ready = pipe_rc == 0;
+    bridge::log_msg(&format!(
+        "skyultra: smoke-check pipe={} hooks={} input_off={}",
+        pipe_rc, hooks_rc, off
+    ));
+    println!(
+        "pipe={} ready={} hooks={}",
+        pipe_rc,
+        state::b2i(ready),
+        state::b2i(hooks_rc > 0)
+    );
+    core::shutdown();
+    bridge::log_msg("skyultra: exit");
+    0
+}
+
+pub fn run() -> u8 {
+    let opts = parse_args();
+    if opts.self_test {
+        return self_test_all();
+    }
+    let abi = bridge::abi_version();
+    if abi != core::ABI_VERSION {
+        let msg = format!(
+            "skyultra: abi mismatch dll={} expected={}; exiting",
+            abi,
+            core::ABI_VERSION
+        );
+        bridge::log_msg(msg.as_str());
+        println!("skyultra: abi mismatch dll={} expected={}", abi, core::ABI_VERSION);
+        return 1;
+    }
+    let sizeof = bridge::state_sizeof();
+    if sizeof != 60 {
+        let msg = format!("skyultra: state size mismatch dll={} expected=60; exiting", sizeof);
+        bridge::log_msg(msg.as_str());
+        println!("skyultra: state size mismatch dll={} expected=60", sizeof);
+        return 1;
+    }
+    if opts.smoke_check {
+        return run_smoke_check();
+    }
+
+    let rc = bridge::init();
+    if rc != 0 {
+        if rc == 1 {
+            bridge::log_msg("skyultra: another instance holds Local\\SkyproInstance; exiting");
+        } else {
+            bridge::log_msg(&format!("skyultra: bridge init failed rc={}", rc));
+        }
+        return 0;
+    }
+    // WP-E (G-19): push the Windows exclusion list once; the DLL stores it and
+    // starts the mirror worker (it stays idle until ready && mirror_on).
+    let excludes = mirror_policy::excludes_payload();
+    let excludes_rc = bridge::mirror_set_excludes(excludes.as_str());
+    bridge::log_msg(&format!(
+        "skyultra: mirror excludes entries={} rc={}",
+        mirror_policy::excludes_entry_count(),
+        excludes_rc
+    ));
+
+    let mut sys_lang = bridge::system_lang();
+    let mut snap = Snapshot::new();
+    load_prefs(&mut snap, opts.reg_key.as_str());
+    snap.lang = localization::resolve(snap.lang_setting, sys_lang);
+    if opts.mock_lang >= 0 {
+        snap.lang = opts.mock_lang;
+    }
+    let build = bridge::os_build();
+    if build <= 0 {
+        snap.capture_ok = true;
+        bridge::log_msg(&format!(
+            "skyultra: os_build probe unavailable rc={}; capture_ok kept true",
+            build
+        ));
+    } else if build < core::MIN_OS_BUILD {
+        snap.capture_ok = false;
+        bridge::log_msg(&format!(
+            "skyultra: os_build {} below minimum {}; capture not supported",
+            build, core::MIN_OS_BUILD
+        ));
+    } else {
+        snap.capture_ok = true;
+    }
+    // WP-I: install the low-level input hooks and start the relay on a normal start (the
+    // gate's row 2 "retry" re-runs hooks_reinstall only). Without this the gate row 2
+    // never goes ready on its own (O-2 ①).
+    let hooks_rc = bridge::hooks_install();
+    let hooks = bridge::hooks_ready();
+    snap.hooks_ok = hooks > 0;
+    refresh_vhid(&mut snap, false);
+    let relay_rc = bridge::relay_start();
+    bridge::log_msg(&format!(
+        "skyultra: input relay hooks_install rc={} hooks_ready={} relay_start rc={}",
+        hooks_rc, hooks, relay_rc
+    ));
+    if opts.mock_ready {
+        snap.apply_mock_ready();
+    }
+    publish(&snap, sys_lang);
+    bridge::log_msg(&format!(
+        "skyultra: started lang={} setting={} system={} ready={} capture={} hooks={} vhid={} mock_ready={} mock_lang={} reg_key={}",
+        snap.lang,
+        snap.lang_setting,
+        sys_lang,
+        state::b2i(snap.ready()),
+        state::b2i(snap.capture_ok),
+        state::b2i(snap.hooks_ok),
+        state::b2i(snap.vhid_ok),
+        state::b2i(opts.mock_ready),
+        opts.mock_lang,
+        opts.reg_key
+    ));
+
+    // WP-I (F1/A1): the one-time disclaimer gate is the first screen on a fresh install.
+    if !snap.disclaimer_accepted {
+        let show_rc = bridge::panel_show(true);
+        bridge::log_msg(&format!("skyultra: first-run disclaimer auto-show rc={}", show_rc));
+    }
+
+    // WP-C: control named pipe (\\.\pipe\skypro-<uuid>), advertised via
+    // HKCU ControlPipePath for clients (env SKYPRO_CONTROL_PIPE overrides).
+    let ctrl_name = uuid::control_pipe_name();
+    let bridge_name = uuid::bridge_pipe_name();
+    let pipe_rc = bridge::pipe_start(ctrl_name.as_str(), bridge_name.as_str());
+    let mut reg_rc: i32 = -1;
+    if pipe_rc == 0 {
+        reg_rc = bridge::reg_set_str(opts.reg_key.as_str(), "ControlPipePath", ctrl_name.as_str());
+    }
+    bridge::log_msg(&format!(
+        "skyultra: control pipe rc={} path={} reg_rc={}",
+        pipe_rc,
+        ctrl_name.as_str(),
+        reg_rc
+    ));
+
+    loop {
+        let ev = match bridge::next_event(-1) {
+            Some(e) => e,
+            None => break,
+        };
+        let keep_going = handle_event(
+            &mut snap,
+            &mut sys_lang,
+            opts.mock_lang,
+            opts.mock_ready,
+            opts.reg_key.as_str(),
+            ev.kind,
+            ev.a,
+            ev.b,
+        );
+        if !keep_going {
+            break;
+        }
+    }
+
+    bridge::pipe_stop();
+    cmd::clear_control_pipe_path(opts.reg_key.as_str());
+    core::shutdown();
+    bridge::log_msg("skyultra: exit");
+    0
+}

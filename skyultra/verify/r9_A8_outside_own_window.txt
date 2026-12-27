@@ -1,0 +1,12 @@
+[    4ms] R9CLICK start pid=49792 rel=(0,0) dry=False
+[    5ms] HARNESS sm_cxscreen=2560 sm_cyscreen=1440 (2560 => dpi-unaware virtualized logical)
+[    7ms] PANEL hwnd=0x90BC8 visible=True rect_logical=(1340,1153,1712,1430) size=372x277
+[   36ms] DECOY own topmost window hwnd=0x90CCA logical=(300,300)-(480,420) target logical=(390,360)
+[  157ms] CURSOR logical=(390,360) physical=(390,360)
+[  157ms] WFP logical_pt->0x90CCA match_panel=False; physical_pt->0x90CCA match_panel=False
+[  157ms] WFP decoy_match=True (logical=True physical=True)
+[  159ms] INTERCEPTION ctx ok mouseDev=11 (left button only, NO keyboard stroke)
+[  159ms] SEND left DOWN ret=1
+[  230ms] SEND left UP ret=1
+[  636ms] DECOY own window mouse down=1 up=1
+[  642ms] AFTER click visible=False rect_logical=(1340,1153,1712,1430) size=372x277

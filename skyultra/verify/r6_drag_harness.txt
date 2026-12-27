@@ -1,0 +1,33 @@
+[    34ms] TARGET shown hwnd=0x1C003E bounds={X=300,Y=200,Width=500,Height=320}
+[    36ms] CURSOR SetCursorPos(500,330)=True now=(500,330) under=hWnd=0x1C003E class="WindowsForms10.Window.8.app.0.34f5582_r6_ad1" title="SkyUltra R6 Mouse Target" isOurs=True
+[    43ms] SENDINPUT mouse LEFTDOWN (only) sent=1
+[    43ms] DRAG mode: 5 relative moves (+30,+10 logical) every 120 ms while held
+[    44ms] TARGET-WND hwnd=0x1C003E msg=0x0200 wParam=0x0 clientXY=(197,104)
+[    44ms] TARGET-WND hwnd=0x1C003E msg=0x0201 wParam=0x1 clientXY=(197,104)
+[    44ms] TARGET-WND hwnd=0x1C003E msg=0x0200 wParam=0x1 clientXY=(197,104)
+[   157ms] SENDINPUT mouse MOVE dx=30 dy=10 #1 sent=1
+[   157ms] TARGET-WND hwnd=0x1C003E msg=0x0200 wParam=0x1 clientXY=(226,114)
+[   158ms] TARGET-WND hwnd=0x1C003E msg=0x0200 wParam=0x1 clientXY=(227,114)
+[   160ms] TARGET-WND hwnd=0x1C003E msg=0x0200 wParam=0x1 clientXY=(227,114)
+[   282ms] SENDINPUT mouse MOVE dx=30 dy=10 #2 sent=1
+[   282ms] TARGET-WND hwnd=0x1C003E msg=0x0200 wParam=0x1 clientXY=(257,124)
+[   283ms] TARGET-WND hwnd=0x1C003E msg=0x0200 wParam=0x1 clientXY=(258,124)
+[   285ms] TARGET-WND hwnd=0x1C003E msg=0x0200 wParam=0x1 clientXY=(258,124)
+[   407ms] SENDINPUT mouse MOVE dx=30 dy=10 #3 sent=1
+[   407ms] TARGET-WND hwnd=0x1C003E msg=0x0200 wParam=0x1 clientXY=(287,134)
+[   407ms] TARGET-WND hwnd=0x1C003E msg=0x0200 wParam=0x1 clientXY=(288,134)
+[   410ms] TARGET-WND hwnd=0x1C003E msg=0x0200 wParam=0x1 clientXY=(288,134)
+[   532ms] SENDINPUT mouse MOVE dx=30 dy=10 #4 sent=1
+[   532ms] TARGET-WND hwnd=0x1C003E msg=0x0200 wParam=0x1 clientXY=(317,144)
+[   532ms] TARGET-WND hwnd=0x1C003E msg=0x0200 wParam=0x1 clientXY=(318,144)
+[   535ms] TARGET-WND hwnd=0x1C003E msg=0x0200 wParam=0x1 clientXY=(318,144)
+[   658ms] SENDINPUT mouse MOVE dx=30 dy=10 #5 sent=1
+[   658ms] TARGET-WND hwnd=0x1C003E msg=0x0200 wParam=0x1 clientXY=(348,154)
+[   658ms] TARGET-WND hwnd=0x1C003E msg=0x0200 wParam=0x1 clientXY=(349,154)
+[   660ms] TARGET-WND hwnd=0x1C003E msg=0x0200 wParam=0x1 clientXY=(349,154)
+[   782ms] SENDINPUT mouse LEFTUP sent=1
+[   782ms] TARGET-WND hwnd=0x1C003E msg=0x0200 wParam=0x1 clientXY=(349,154)
+[   783ms] TARGET-WND hwnd=0x1C003E msg=0x0202 wParam=0x0 clientXY=(349,154)
+[   785ms] TARGET-WND hwnd=0x1C003E msg=0x0200 wParam=0x0 clientXY=(349,154)
+[  1282ms] HARNESS end
+[  1289ms] HARNESS exit

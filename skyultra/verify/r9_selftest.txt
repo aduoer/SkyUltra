@@ -1,0 +1,5 @@
+== dist/SkyUltra.exe rc=0 bytes=196
+PASS 128/128
+== dist/SkyUltraTester.exe rc=0 bytes=2706
+CHECK resolve_lang=PASS explicit > setting > locale
+CHECK lines=41 PASS=41 FAIL=0
