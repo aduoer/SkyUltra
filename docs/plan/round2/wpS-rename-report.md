@@ -67,6 +67,7 @@
 | Tester 单测 | `cd skyultra/src/tester && bash build.sh test` | `89 passed; 0 failed` |
 | WinBridge 单测 | `rustc --test --edition 2021 src/winbridge/lib.rs` + 运行 | `62 passed; 0 failed` |
 | 控制管道 46 例 | `python -I tools/control_pipe_test.py --reg-key 'Software\SkyUltra'` | `RESULT: 46 passed, 0 failed`；status `socket/pipe=\\.\pipe\skyultra-b851b80e-…` |
+| 控制管道默认发现 | 实例 `--reg-key='Software\SkyUltraWpCTest'` → `python -I tools/control_pipe_test.py`（无参数，走默认 `--reg-key`） | `pipe = \\.\pipe\skyultra-b851b80e-…`；`RESULT: 46 passed, 0 failed`；退出后测试键已删除 |
 | 真实启动（默认键） | `SKYULTRA_PANEL_NOACTIVATE=1 SKYULTRA_MENU_PROBE_FILE=<tmp> dist/SkyUltra.exe --mock-ready` | 日志写入新路径 `%LOCALAPPDATA%\SkyUltra\logs\skyultra.log`；出现迁移日志；`wb_pipe_start ... path=\\.\pipe\skyultra-… bridge=\\.\pipe\skyultra-vhid-…`；`tray: icon state ... tip=SkyUltra 全部保护中（左键展开 · 右键菜单）` |
 | 单实例互斥 | 启动运行中实例后再启 `dist/SkyUltra.exe --mock-ready` | 第二实例 rc=0 立即退出；日志 `wb_init: another instance holds Local\SkyUltraWindowsInstance; exiting` 与 `skyultra: another instance holds Local\SkyUltraWindowsInstance; exiting` |
 | 面板文案 | `tools/slice_probe.ps1 tray-left` + `shot .../wpS_panel_rename.png` | 截图 372×277，面板头显示 **SkyUltra** `v0.1.0`（证据：`skyultra/verify/wpS_panel_rename.png`） |
