@@ -1,246 +1,252 @@
 # SkyUltra
 
-**Skypro \u7684 Windows \u590D\u523B\u7248\uFF08\u975E\u5B98\u65B9 \u00B7 \u72EC\u7ACB\u590D\u523B\uFF09**
+**Skypro 的 Windows 复刻版（非官方 · 独立复刻）**
 
-\u628A macOS \u7248 [Skypro](https://github.com/tu95/Skypro)\uFF08\u83DC\u5355\u680F\u6258\u76D8\u5DE5\u5177 + \u865A\u62DF HID \u8F93\u5165\u4E2D\u7EE7 + \u63A7\u5236 API + \u5185\u7F6E\u6D4B\u8BD5\u9762\u677F\uFF09\u590D\u523B\u4E3A Windows \u7248\uFF1A
-\u4E3B\u7A0B\u5E8F\u7528 **Rattle** \u8BED\u8A00\u7F16\u5199\uFF0CWin32 \u6865\u63A5\u5C42 / \u6D4B\u8BD5\u9762\u677F\u7528 **Rust** \u7F16\u5199\uFF0C\u865A\u62DF HID \u540E\u7AEF\u8D70 **Interception** \u5185\u6838\u9A71\u52A8\u3002
+把 macOS 版 [Skypro](https://github.com/tu95/Skypro)（菜单栏托盘工具 + 虚拟 HID 输入中继 + 控制 API + 内置测试面板）复刻为 Windows 版：
+主程序用 **Rattle** 语言编写，Win32 桥接层 / 测试面板用 **Rust** 编写，虚拟 HID 后端走 **Interception** 内核驱动。
 
-> \u26A0\uFE0F **\u975E\u5B98\u65B9\u9879\u76EE**\uFF1A\u8FD9\u662F\u72EC\u7ACB\u7684\u793E\u533A\u590D\u523B\uFF0C\u4E0E\u539F\u7248\u4F5C\u8005\u65E0\u5173\uFF0C\u4E5F\u672A\u83B7\u5176\u80CC\u4E66\u3002\u539F\u7248 Skypro \u4EC5\u652F\u6301 macOS\uFF08Apple Silicon\uFF09\u3002
+> ⚠️ **非官方项目**：这是独立的社区复刻，与原版作者无关，也未获其背书。原版 Skypro 仅支持 macOS（Apple Silicon）。
 >
 > *English in one line: SkyUltra is an unofficial, independent Windows re-implementation of the macOS tool Skypro (https://github.com/tu95/Skypro, MIT), written in Rattle + Rust, using the Interception kernel driver as the virtual-HID backend.*
 
 ---
 
-## \u53C2\u8003\u6765\u6E90 / Credits
+## 参考来源 / Credits
 
-| \u6765\u6E90 | \u94FE\u63A5 | \u5728\u672C\u9879\u76EE\u4E2D\u7684\u89D2\u8272 |
+| 来源 | 链接 | 在本项目中的角色 |
 |---|---|---|
-| **\u539F\u7248 Skypro**\uFF08macOS\uFF0CMIT\uFF09 | <https://github.com/tu95/Skypro> | \u884C\u4E3A\u3001\u754C\u9762\u6587\u6848\u3001\u63A7\u5236 API \u7684\u57FA\u51C6\uFF08\u300C\u53C2\u8003\u7684\u90A3\u4E2A\u4ED3\u5E93\u300D\uFF09 |
-| **Skypro PR #17**\uFF08Windows \u79FB\u690D\uFF09 | <https://github.com/tu95/Skypro/pull/17> | Windows \u4FA7\u884C\u4E3A\u53C2\u7167\uFF1AInterception \u540E\u7AEF\u3001\u547D\u540D\u7BA1\u9053 RPC\u3001Tester \u9762\u677F |
-| **Rattle**\uFF08\u5B98\u65B9\uFF09 | <https://github.com/anthropics/rattle> | \u8BED\u8A00\u4E0E\u7F16\u8BD1\u5668\uFF0C\u5B98\u65B9\u53EA\u652F\u6301 Linux |
-| **Open Rattle**\uFF08\u793E\u533A fork\uFF09 | <https://github.com/openrattleorg/rattle> | \u7528\u5176 \u00A7x86_64-windows\u00A7 \u9884\u89C8\u76EE\u6807\u6784\u5EFA\u7684 Windows \u5DE5\u5177\u94FE\uFF08\u00A7rattle.exe\u00A7 / \u00A7rattle_host.dll\u00A7\uFF09\u7F16\u8BD1\u4E3B\u7A0B\u5E8F |
-| **Interception v1.0.1** | <https://github.com/oblitum/Interception> | \u865A\u62DF HID \u540E\u7AEF\u7684\u5185\u6838\u8FC7\u6EE4\u9A71\u52A8\uFF08\u79BB\u7EBF\u5305\uFF0C\u9489\u624E SHA-256\uFF0C\u968F \u00A7skyultra/dist/driver/\u00A7 \u5206\u53D1\uFF09 |
+| **原版 Skypro**（macOS，MIT） | <https://github.com/tu95/Skypro> | 行为、界面文案、控制 API 的基准（「参考的那个仓库」） |
+| **Skypro PR #17**（Windows 移植） | <https://github.com/tu95/Skypro/pull/17> | Windows 侧行为参照：Interception 后端、命名管道 RPC、Tester 面板 |
+| **Rattle**（官方） | <https://github.com/anthropics/rattle> | 语言与编译器，官方只支持 Linux |
+| **Open Rattle**（社区 fork） | <https://github.com/openrattleorg/rattle> | 用其 `x86_64-windows` 预览目标构建的 Windows 工具链（`rattle.exe` / `rattle_host.dll`）编译主程序 |
+| **Interception v1.0.1** | <https://github.com/oblitum/Interception> | 虚拟 HID 后端的内核过滤驱动（离线包，钉扎 SHA-256，随 `skyultra/dist/driver/` 分发） |
 
-\u672C\u9879\u76EE\u662F\u300C\u7167\u89C4\u683C\u91CD\u5199\u300D\uFF0C\u4E0D\u662F\u4ECE\u539F\u7248\u4ED3\u5E93 fork \u51FA\u6765\u7684\uFF1B\u00A7docs/spec/\u00A7 \u4E0B\u7684\u89C4\u683C\u6587\u6863\u9010\u9879\u8BB0\u5F55\u4E86\u4ECE\u539F\u7248\u4E0E PR #17 \u89C2\u5BDF\u5230\u7684\u884C\u4E3A\u3002
+本项目是「照规格重写」，不是从原版仓库 fork 出来的；`docs/spec/` 下的规格文档逐项记录了从原版与 PR #17 观察到的行为。
 
 ---
 
-## \u5B9E\u6D4B\u72B6\u6001\uFF08R8 \u6536\u5C3E\uFF09
+## 下载 / Releases
 
-\u9A8C\u6536\u6E05\u5355\u5171 63 \u6761\uFF08A1\u2013A63\uFF09\uFF0C\u9010\u6761\u5224\u5B9A\uFF1A
+**v0.1.0**：[SkyUltra-v0.1.0-win64.zip](https://github.com/aduoer/SkyUltra/releases/tag/v0.1.0)（即 `skyultra/dist/` 的打包，解压即用；不含 .pdb）
 
-| \u72B6\u6001 | \u6761\u6570 |
+---
+
+## 实测状态（R8 收尾）
+
+验收清单共 63 条（A1–A63），逐条判定：
+
+| 状态 | 条数 |
 |---|---:|
-| \u2705 \u5DF2\u9A8C\u8BC1\u901A\u8FC7 | 51 |
-| \u{1f7e2} \u5DF2\u5B9E\u73B0 \u00B7 \u5F85\u9A8C | 1 |
-| \u{1f7e1} \u90E8\u5206\u5B9E\u73B0 / \u672A\u901A\u8FC7 | 5 |
-| \u2753 \u672A\u9A8C\u8BC1\uFF08\u6709\u5B9E\u73B0\uFF09 | 3 |
-| \u26D4 N/A / \u5DF2\u63A5\u53D7\u504F\u5DEE | 3 |
+| ✅ 已验证通过 | 51 |
+| \u{1f7e2} 已实现 · 待验 | 1 |
+| \u{1f7e1} 部分实现 / 未通过 | 5 |
+| ❓ 未验证（有实现） | 3 |
+| ⛔ N/A / 已接受偏差 | 3 |
 
-\u9010\u6761\u73B0\u72B6\u4E0E\u8BC1\u636E\u51FA\u5904\uFF1A[\u00A7docs/plan/acceptance-status.md\u00A7](docs/plan/acceptance-status.md) \u00B7 \u5DF2\u63A5\u53D7\u504F\u5DEE\uFF1A[\u00A7docs/plan/deviations.md\u00A7](docs/plan/deviations.md)
+逐条现状与证据出处：[`docs/plan/acceptance-status.md`](docs/plan/acceptance-status.md) · 已接受偏差：[`docs/plan/deviations.md`](docs/plan/deviations.md)
 
-**\u81EA\u68C0\u7ED3\u679C\uFF08\u672C\u673A\u5B9E\u8DD1\uFF09**
+**自检结果（本机实跑）**
 
-- \u00A7cd skyultra && ./build.sh\u00A7 \u2192 \u00A7verify_dist: OK (19 checks)\u00A7
-- \u00A7dist/SkyUltra.exe --self-test\u00A7 \u2192 \u00A7PASS 128/128\u00A7
-- \u00A7dist/SkyUltraTester.exe --self-test\u00A7 \u2192 \u00A741 PASS / 0 FAIL\u00A7
-- winbridge \u5355\u6D4B\uFF08rustc \u00A7--test\u00A7\uFF09\u2192 59 passed\uFF1BTester \u5355\u6D4B \u2192 89 passed
-- \u63A7\u5236\u7BA1\u9053\u81EA\u6D4B\u5BA2\u6237\u7AEF \u2192 \u00A7RESULT: 46 passed, 0 failed\u00A7
+- `cd skyultra && ./build.sh` → `verify_dist: OK (19 checks)`
+- `dist/SkyUltra.exe --self-test` → `PASS 128/128`
+- `dist/SkyUltraTester.exe --self-test` → `41 PASS / 0 FAIL`
+- winbridge 单测（rustc `--test`）→ 59 passed；Tester 单测 → 89 passed
+- 控制管道自测客户端 → `RESULT: 46 passed, 0 failed`
 
 ---
 
-## \u529F\u80FD\u6E05\u5355\uFF08\u5BF9\u9F50\u539F\u7248 \u00A7docs/spec/02-features.md\u00A7 F1\u2013F16\uFF09
+## 功能清单（对齐原版 `docs/spec/02-features.md` F1–F16）
 
-| \u7F16\u53F7 | \u529F\u80FD | \u8BF4\u660E / Windows \u5BF9\u5E94 |
+| 编号 | 功能 | 说明 / Windows 对应 |
 |---|---|---|
-| F1 | \u9996\u6B21\u542F\u52A8\u514D\u8D23\u58F0\u660E\u95E8 | \u4E00\u6B21\u6027\u514D\u8D23\u58F0\u660E\u5361\uFF0C\u540C\u610F\u540E\u5199\u504F\u597D \u00A7DisclaimerAcceptedVersion\u00A7 |
-| F2 | \u72B6\u6001\u680F\u4E09\u6001\u5C0F\u98DE\u673A\u56FE\u6807 | Windows \u6258\u76D8\u56FE\u6807\u4E09\u6001\uFF080 \u7A7A\u5FC3 / 1 \u534A\u9ED1 / 2 \u5168\u9ED1\uFF09 |
-| F3 | \u5DE6\u952E / \u53F3\u952E\u83DC\u5355\u4E0E\u603B\u63A7 | \u5DE6\u952E\u5F00\u9762\u677F\u3001\u53F3\u952E\u83DC\u5355\uFF08\u542B\u300C\u5168\u90E8\u5173\u95ED\u300D\uFF09 |
-| F4 | \u9762\u677F\u5934\u90E8\uFF1A\u72B6\u6001\u80F6\u56CA\u4E0E\u526F\u6807\u9898 | \u72B6\u6001\u80F6\u56CA + \u526F\u6807\u9898\uFF08\u542B 0 \u7A97\u53E3\u6001\u6587\u6848\uFF09 |
-| F5 | \u4E09\u9879\u51C6\u5165\u95E8\u69DB | \u884C 1 = OS build \u5224\u5B9A\u3001\u884C 2 = \u94A9\u5B50\u91CD\u88C5\uFF08\u00A7wb_hooks_reinstall\u00A7\uFF09\u3001\u884C 3 = \u9A71\u52A8\u56DB\u6001\uFF08\u53D6\u4EE3 macOS \u7684 TCC \u4E09\u9879\uFF0C\u89C1 D-02\uFF09 |
-| F6 | \u89E3\u9501\u540E\u7684\u53CC\u5F00\u5173\u9762\u677F | \u300C\u9632\u622A\u5C4F\u7A97\u53E3\u955C\u50CF\u300D\u4E0E\u300C\u865A\u62DF HID \u8F93\u5165\u300D\u4E24\u4E2A\u5F00\u5173 |
-| F7 | \u5E95\u680F\uFF1A\u72B6\u6001\u3001\u6D4B\u8BD5\u6309\u94AE\u3001\u590D\u5236\u65E5\u5FD7\u3001\u22EF \u83DC\u5355 | \u5E95\u680F\u56DB\u4EF6\u5957 |
-| F8 | \u4E00\u952E\u5378\u8F7D\u5185\u6838\u9A71\u52A8\uFF08\u542B\u786E\u8BA4\u6846\uFF09 | \u786E\u8BA4\u6846\uFF08\u4E2D/\u82F1\uFF0C340\u00D7226\uFF09\u2192 \u63D0\u6743\u6267\u884C \u00A7uninstall_vhid.ps1\u00A7 |
-| F9 | \u5185\u7F6E\u6D4B\u8BD5\u9762\u677F\uFF08SkyproTester\uFF09 | \u72EC\u7ACB \u00A7SkyUltraTester.exe\u00A7\uFF1A\u9632\u622A\u5C4F\u5207\u6362\u3001\u9776\u533A\u3001\u4E8B\u4EF6\u5206\u7C7B\u3001\u622A\u5C4F\u5BF9\u6BD4 |
-| F10 | \u770B\u95E8\u72D7\u4E0E\u4E09\u91CD\u9632\u5361\u952E | \u7269\u7406\u70B9\u51FB / Esc \u590D\u4F4D\u3001\u7A7A\u95F2\u81EA\u52A8\u91CA\u653E\u3001\u9000\u51FA\u590D\u4F4D\uFF08\u53D7 D-07 \u9650\u5236\uFF09 |
-| F11 | \u7A97\u53E3\u955C\u50CF\u7684\u53EF\u89C1\u884C\u4E3A | **\u964D\u7EA7**\uFF1A\u53EA\u505A\u53D1\u73B0 + \u8BA1\u6570 + \u900F\u660E/\u6E05\u9664\uFF0C\u65E0\u53EF\u89C6\u955C\u50CF\u5E27\uFF08D-01\uFF09 |
-| F12 | zh / en \u672C\u5730\u5316 | \u00A7--mock-lang=zh|en\u00A7\uFF0C\u9ED8\u8BA4\u8DDF\u968F\u7CFB\u7EDF\u8BED\u8A00 / \u504F\u597D |
-| F13 | \u81EA\u52A8\u66F4\u65B0\u4E0E\u5185\u7F6E\u4E0B\u8F7D | **\u88C1\u6389**\uFF08D-04\uFF0CRattle std \u65E0 TLS\uFF09\uFF0C\u83DC\u5355\u9879\u4FDD\u7559\u4F46\u6052\u7981\u7528 |
-| F14 | \u5E94\u7528\u5185\u5176\u5B83\u4EA4\u4E92 | \u9762\u677F\u4EA4\u4E92\u3001\u590D\u5236\u8FD0\u884C\u65E5\u5FD7\u3001Toast \u7B49 |
-| F15 | TCC \u6388\u6743\u8F85\u52A9\u5C0F\u7A97 | **N/A**\uFF08Windows \u65E0 TCC\uFF09\uFF0C\u7B49\u4EF7\u6D41\u7A0B\u5E76\u5165\u4E09\u9879\u95E8\u69DB\uFF08D-02\uFF09 |
-| F16 | \u8F93\u5165\u884C\u4E3A\u7EC6\u5219 | \u4F4E\u7EA7\u94A9\u5B50\u4E2D\u7EE7 + VHID \u91CD\u53D1\uFF1B\u00A7CallNextHookEx\u00A7 \u94FE\u7B49\u65E0\u7B49\u4EF7\u7684\u90E8\u5206\u89C1 D-07 |
+| F1 | 首次启动免责声明门 | 一次性免责声明卡，同意后写偏好 `DisclaimerAcceptedVersion` |
+| F2 | 状态栏三态小飞机图标 | Windows 托盘图标三态（0 空心 / 1 半黑 / 2 全黑） |
+| F3 | 左键 / 右键菜单与总控 | 左键开面板、右键菜单（含「全部关闭」） |
+| F4 | 面板头部：状态胶囊与副标题 | 状态胶囊 + 副标题（含 0 窗口态文案） |
+| F5 | 三项准入门槛 | 行 1 = OS build 判定、行 2 = 钩子重装（`wb_hooks_reinstall`）、行 3 = 驱动四态（取代 macOS 的 TCC 三项，见 D-02） |
+| F6 | 解锁后的双开关面板 | 「防截屏窗口镜像」与「虚拟 HID 输入」两个开关 |
+| F7 | 底栏：状态、测试按钮、复制日志、⋯ 菜单 | 底栏四件套 |
+| F8 | 一键卸载内核驱动（含确认框） | 确认框（中/英，340×226）→ 提权执行 `uninstall_vhid.ps1` |
+| F9 | 内置测试面板（SkyproTester） | 独立 `SkyUltraTester.exe`：防截屏切换、靶区、事件分类、截屏对比 |
+| F10 | 看门狗与三重防卡键 | 物理点击 / Esc 复位、空闲自动释放、退出复位（受 D-07 限制） |
+| F11 | 窗口镜像的可见行为 | **降级**：只做发现 + 计数 + 透明/清除，无可视镜像帧（D-01） |
+| F12 | zh / en 本地化 | `--mock-lang=zh|en`，默认跟随系统语言 / 偏好 |
+| F13 | 自动更新与内置下载 | **裁掉**（D-04，Rattle std 无 TLS），菜单项保留但恒禁用 |
+| F14 | 应用内其它交互 | 面板交互、复制运行日志、Toast 等 |
+| F15 | TCC 授权辅助小窗 | **N/A**（Windows 无 TCC），等价流程并入三项门槛（D-02） |
+| F16 | 输入行为细则 | 低级钩子中继 + VHID 重发；`CallNextHookEx` 链等无等价的部分见 D-07 |
 
-> \u6BCF\u6761\u9A8C\u6536\u7684\u5224\u5B9A\u4E0E\u8BC1\u636E\u89C1 [acceptance-status.md](docs/plan/acceptance-status.md)\u3002
+> 每条验收的判定与证据见 [acceptance-status.md](docs/plan/acceptance-status.md)。
 
-### \u754C\u9762\u622A\u56FE\uFF08\u00A7skyultra/verify/\u00A7\uFF09
+### 界面截图（`skyultra/verify/`）
 
-| \u9996\u6B21\u8FD0\u884C\u514D\u8D23\u58F0\u660E | \u4E09\u9879\u95E8\u69DB\uFF08\u672A\u5C31\u7EEA\uFF09 | \u9762\u677F\uFF08\u5C31\u7EEA\uFF09 |
+| 首次运行免责声明 | 三项门槛（未就绪） | 面板（就绪） |
 |---|---|---|
 | ![disclaimer](skyultra/verify/wpM_01_disclaimer_firstrun.png) | ![gate](skyultra/verify/panel_gate_zh.png) | ![panel](skyultra/verify/panel_ready_zh.png) |
 
 ---
 
-## \u76EE\u5F55\u7ED3\u6784
+## 目录结构
 
 ```
 SkyUltra/
-\u251C\u2500\u2500 README.md  \u00B7  LICENSE  \u00B7  .gitignore
-\u251C\u2500\u2500 docs/
-\u2502   \u251C\u2500\u2500 spec/                  \u89C4\u683C\uFF08\u4ECE\u539F\u7248 / PR #17 \u89C2\u5BDF\u6574\u7406\uFF09
-\u2502   \u2502   \u251C\u2500\u2500 01-overview.md     \u6574\u4F53\u67B6\u6784\u3001\u7EC4\u4EF6\u4E0E\u6570\u636E\u6D41
-\u2502   \u2502   \u251C\u2500\u2500 02-features.md     \u7528\u6237\u53EF\u89C1\u884C\u4E3A\u9010\u9879\u89C4\u683C F1\u2013F16
-\u2502   \u2502   \u251C\u2500\u2500 03-control-api.md  \u63A7\u5236 API
-\u2502   \u2502   \u251C\u2500\u2500 04-pr17-windows-port.md   PR #17 Windows \u79FB\u690D\u53C2\u8003
-\u2502   \u2502   \u251C\u2500\u2500 05-acceptance-checklist.md  \u9A8C\u6536\u6E05\u5355 A1\u2013A63
-\u2502   \u2502   \u2514\u2500\u2500 06-windows-mapping.md  macOS \u2192 Windows \u5E73\u53F0\u5BF9\u7167
-\u2502   \u2514\u2500\u2500 plan/                  \u8BA1\u5212\u3001\u62A5\u544A\u4E0E\u9A8C\u6536\u8BB0\u5F55
-\u2502       \u251C\u2500\u2500 final-delivery.md  \u6700\u7EC8\u4EA4\u4ED8\u8BF4\u660E\uFF08\u5165\u53E3\uFF09
-\u2502       \u251C\u2500\u2500 acceptance-status.md  63 \u6761\u9010\u6761\u73B0\u72B6 + \u8BC1\u636E
-\u2502       \u251C\u2500\u2500 deviations.md      \u5DF2\u77E5\u504F\u5DEE D-01\u2026D-11 / T-01\u2026T-03
-\u2502       \u251C\u2500\u2500 architecture.md \u00B7 gap-remediation.md \u00B7 rattle-notes.md \u00B7 rattle-cheatsheet.md
-\u2502       \u251C\u2500\u2500 round1/            \u7B2C 1 \u8F6E\u4FA6\u5BDF / \u5951\u7EA6
-\u2502       \u2514\u2500\u2500 round2/            WP-A\u2026WP-N \u5DE5\u4F5C\u5305\u62A5\u544A\u4E0E\u672C\u8F6E\u53D1\u5E03\u62A5\u544A
-\u2514\u2500\u2500 skyultra/
-    \u251C\u2500\u2500 README.md              \u5F00\u53D1\u5411\u8BF4\u660E\uFF08\u6784\u5EFA\u7EC6\u8282\u3001\u9A8C\u8BC1\u94A9\u5B50\uFF09
-    \u251C\u2500\u2500 build.sh               \u4E00\u952E\u6784\u5EFA + \u6253\u5305 + \u81EA\u68C0\uFF08\u552F\u4E00\u5165\u53E3\uFF09
-    \u251C\u2500\u2500 src/*.rt               \u4E3B\u7A0B\u5E8F\uFF08Rattle\uFF0C18 \u4E2A .rt\uFF09
-    \u251C\u2500\u2500 src/winbridge/*.rs     WinBridge \u6865\u63A5 DLL\uFF08Rust\uFF1A\u6258\u76D8/\u9762\u677F/\u5BF9\u8BDD\u6846/Toast/\u94A9\u5B50/\u4E2D\u7EE7/VHID/\u7BA1\u9053/\u526A\u8D34\u677F\uFF09
-    \u251C\u2500\u2500 src/tester/*.rs        SkyUltraTester \u6D4B\u8BD5\u9762\u677F\uFF08Rust\uFF09
-    \u251C\u2500\u2500 scripts/               install_vhid.ps1 / uninstall_vhid.ps1
-    \u251C\u2500\u2500 tools/                 \u6784\u5EFA\u4E0E\u9A8C\u6536\u8F85\u52A9\u811A\u672C\uFF08Python / PowerShell\uFF09
-    \u251C\u2500\u2500 dist/                  \u9884\u6784\u5EFA\u4EA7\u7269\uFF08\u89C1\u4E0B\uFF09
-    \u2514\u2500\u2500 verify/                \u9A8C\u6536\u622A\u56FE\u4E0E\u6D4B\u8BD5\u65E5\u5FD7
+├── README.md  ·  LICENSE  ·  .gitignore
+├── docs/
+│   ├── spec/                  规格（从原版 / PR #17 观察整理）
+│   │   ├── 01-overview.md     整体架构、组件与数据流
+│   │   ├── 02-features.md     用户可见行为逐项规格 F1–F16
+│   │   ├── 03-control-api.md  控制 API
+│   │   ├── 04-pr17-windows-port.md   PR #17 Windows 移植参考
+│   │   ├── 05-acceptance-checklist.md  验收清单 A1–A63
+│   │   └── 06-windows-mapping.md  macOS → Windows 平台对照
+│   └── plan/                  计划、报告与验收记录
+│       ├── final-delivery.md  最终交付说明（入口）
+│       ├── acceptance-status.md  63 条逐条现状 + 证据
+│       ├── deviations.md      已知偏差 D-01…D-11 / T-01…T-03
+│       ├── architecture.md · gap-remediation.md · rattle-notes.md · rattle-cheatsheet.md
+│       ├── round1/            第 1 轮侦察 / 契约
+│       └── round2/            WP-A…WP-N 工作包报告与本轮发布报告
+└── skyultra/
+    ├── README.md              开发向说明（构建细节、验证钩子）
+    ├── build.sh               一键构建 + 打包 + 自检（唯一入口）
+    ├── src/*.rt               主程序（Rattle，18 个 .rt）
+    ├── src/winbridge/*.rs     WinBridge 桥接 DLL（Rust：托盘/面板/对话框/Toast/钩子/中继/VHID/管道/剪贴板）
+    ├── src/tester/*.rs        SkyUltraTester 测试面板（Rust）
+    ├── scripts/               install_vhid.ps1 / uninstall_vhid.ps1
+    ├── tools/                 构建与验收辅助脚本（Python / PowerShell）
+    ├── dist/                  预构建产物（见下）
+    └── verify/                验收截图与测试日志
 ```
 
-**\u00A7skyultra/dist/\u00A7\uFF08\u9884\u6784\u5EFA\uFF0C\u53EF\u76F4\u63A5\u8FD0\u884C\uFF09**\uFF1A\u00A7SkyUltra.exe\u00A7\uFF08Rattle \u4E3B\u7A0B\u5E8F\uFF0CPE32+ GUI\uFF09\u3001\u00A7winbridge.dll\u00A7\uFF08Rust \u6865\u63A5 DLL\uFF09\u3001\u00A7SkyUltraTester.exe\u00A7\uFF08\u6D4B\u8BD5\u9762\u677F\uFF09\u3001\u00A7scripts/\u00A7\uFF08\u9A71\u52A8\u5B89\u88C5 / \u5378\u8F7D\u811A\u672C\uFF09\u3001\u00A7driver/\u00A7\uFF08\u00A7Interception.zip\u00A7 \u79BB\u7EBF\u5305 + \u00A7package.json\u00A7 \u6E05\u5355 + \u89E3\u51FA\u7684 x64 \u00A7interception.dll\u00A7\uFF09\u3002\u6574\u4E2A \u00A7dist/\u00A7 \u76EE\u5F55\u8981\u4E00\u8D77\u5206\u53D1\uFF08\u00A7SkyUltra.exe\u00A7 \u6309 exe \u6240\u5728\u76EE\u5F55\u62FC \u00A7scripts/\u2026\u00A7 \u4E0E \u00A7driver/\u2026\u00A7 \u8DEF\u5F84\uFF09\u3002
+**`skyultra/dist/`（预构建，可直接运行）**：`SkyUltra.exe`（Rattle 主程序，PE32+ GUI）、`winbridge.dll`（Rust 桥接 DLL）、`SkyUltraTester.exe`（测试面板）、`scripts/`（驱动安装 / 卸载脚本）、`driver/`（`Interception.zip` 离线包 + `package.json` 清单 + 解出的 x64 `interception.dll`）。整个 `dist/` 目录要一起分发（`SkyUltra.exe` 按 exe 所在目录拼 `scripts/…` 与 `driver/…` 路径）。
 
-**\u672C\u4ED3\u5E93\u4E0D\u5305\u542B**\uFF08\u4F53\u79EF\u8FC7\u5927 / \u7B2C\u4E09\u65B9 / \u542B\u672C\u673A\u4FE1\u606F\uFF0C\u5DF2\u5728 \u00A7.gitignore\u00A7 \u6392\u9664\uFF09\uFF1A
+**本仓库不包含**（体积过大 / 第三方 / 含本机信息，已在 `.gitignore` 排除）：
 
-| \u76EE\u5F55 | \u539F\u56E0 |
+| 目录 | 原因 |
 |---|---|
-| \u00A7reference/\u00A7 | \u4E0A\u6E38 Skypro \u514B\u9686\uFF08\u542B\u672C\u5730 .NET SDK \u4E0B\u8F7D\uFF09 |
-| \u00A7rattle-probe/\u00A7 | Open Rattle \u63A2\u9488\u5305\uFF08\u7EA6 235 MB\uFF09\u4E0E\u7B14\u8BB0 |
-| \u00A7probes/\u00A7 | \u89E3\u5305\u540E\u7684 Interception\u3001\u9A71\u52A8\u63A2\u9488\u4E0E\u5E26\u672C\u673A\u8DEF\u5F84\u7684\u65E5\u5FD7 |
-| \u00A7skyultra/toolchain/\u00A7 | Rattle Windows \u5DE5\u5177\u94FE\uFF08\u7EA6 136 MB\uFF0C\u81EA\u884C\u83B7\u53D6\uFF0C\u89C1\u4E0B\uFF09 |
-| \u00A7skyultra/experiments/\u00A7\u3001\u00A7skyultra/src/tester/tmp/\u00A7 | \u65E9\u671F\u5B9E\u9A8C\u4E0E\u5355\u6D4B\u6784\u5EFA\u4E2D\u95F4\u54C1\uFF08\u00A7.exe/.dll/.pdb\u00A7\uFF09 |
-| \u00A7.alma-snapshots/\u00A7 | \u672C\u673A\u4E2A\u4EBA\u52A9\u624B\u7684\u5FEB\u7167\u6570\u636E |
+| `reference/` | 上游 Skypro 克隆（含本地 .NET SDK 下载） |
+| `rattle-probe/` | Open Rattle 探针包（约 235 MB）与笔记 |
+| `probes/` | 解包后的 Interception、驱动探针与带本机路径的日志 |
+| `skyultra/toolchain/` | Rattle Windows 工具链（约 136 MB，自行获取，见下） |
+| `skyultra/experiments/`、`skyultra/src/tester/tmp/` | 早期实验与单测构建中间品（`.exe/.dll/.pdb`） |
+| `.alma-snapshots/` | 本机个人助手的快照数据 |
 
 ---
 
-## \u5982\u4F55\u6784\u5EFA
+## 如何构建
 
-**\u73AF\u5883**\uFF1AWindows 11 x64 + Git Bash\uFF1B\u00A7rustc\u00A7\uFF08Rust 1.x\uFF0C\u00A7RUSTC=\u00A7 \u53EF\u8986\u76D6\uFF0C\u9ED8\u8BA4 \u00A7~/.cargo/bin/rustc.exe\u00A7\uFF09\uFF1B\u00A7python\u00A7\uFF08\u00A7PYTHON=\u00A7 \u53EF\u8986\u76D6\uFF09\uFF1BRattle \u7684 Windows \u5DE5\u5177\u94FE\uFF1BInterception v1.0.1 \u79BB\u7EBF\u5305\u3002**\u4E0D\u9700\u8981** Cargo / \u7B2C\u4E09\u65B9 crate / .NET\u3002
+**环境**：Windows 11 x64 + Git Bash；`rustc`（Rust 1.x，`RUSTC=` 可覆盖，默认 `~/.cargo/bin/rustc.exe`）；`python`（`PYTHON=` 可覆盖）；Rattle 的 Windows 工具链；Interception v1.0.1 离线包。**不需要** Cargo / 第三方 crate / .NET。
 
-### 1. Rattle Windows \u5DE5\u5177\u94FE\uFF08\u9700\u81EA\u884C\u83B7\u53D6\uFF09
+### 1. Rattle Windows 工具链（需自行获取）
 
-\u5B98\u65B9 Rattle\uFF08anthropics/rattle\uFF09\u53EA\u652F\u6301 Linux\u3002\u672C\u9879\u76EE\u7528\u7684 \u00A7skyultra/toolchain/\u00A7\uFF08\u00A7rattle.exe\u00A7 \u7EA6 52 MB + \u00A7rattle_host.dll\u00A7 \u7EA6 54 MB + \u00A7lib/*.rti|*.rto|*.rtc\u00A7\uFF09\u662F\u7528\u793E\u533A fork **Open Rattle** \u7684 \u00A7x86_64-windows\u00A7 \u9884\u89C8\u76EE\u6807\u6784\u5EFA\u7684\uFF0C**\u672A\u968F\u4ED3\u5E93\u5206\u53D1**\uFF08\u7EA6 136 MB\uFF09\u3002
+官方 Rattle（anthropics/rattle）只支持 Linux。本项目用的 `skyultra/toolchain/`（`rattle.exe` 约 52 MB + `rattle_host.dll` 约 54 MB + `lib/*.rti|*.rto|*.rtc`）是用社区 fork **Open Rattle** 的 `x86_64-windows` 预览目标构建的，**未随仓库分发**（约 136 MB）。
 
-\u83B7\u53D6\u529E\u6CD5\u6CBF Open Rattle \u7684 Windows \u8BF4\u660E\uFF08\u672C\u4ED3\u5E93 \u00A7docs/plan/rattle-cheatsheet.md\u00A7 \u6709\u4E2D\u6587\u901F\u67E5\uFF09\uFF1A\u76EE\u524D**\u6CA1\u6709\u5B98\u65B9\u9884\u7F16\u8BD1\u5305**\uFF0C\u9700\u8981 Linux x86-64 \u673A\u5668 bootstrap \u7F16\u8BD1\u5668 \u2192 Windows \u673A\u5668 \u00A7bootstrap/image/windows/build.ps1\u00A7 \u751F\u6210 \u00A7rattle_host.dll\u00A7 \u2192 \u56DE\u5230 Linux \u4EA7\u51FA \u00A7rattle.exe\u00A7 \u4E0E \u00A7lib/\u00A7\u3002\u628A\u5B83\u653E\u5230 \u00A7skyultra/toolchain/\u00A7\uFF0C\u4F7F \u00A7build.sh\u00A7 \u80FD\u627E\u5230 \u00A7toolchain/rattle.exe\u00A7 \u4E0E \u00A7toolchain/lib/{core,os,access,heap,global,alloc,std}.rti\u00A7\u3002
+获取办法沿 Open Rattle 的 Windows 说明（本仓库 `docs/plan/rattle-cheatsheet.md` 有中文速查）：目前**没有官方预编译包**，需要 Linux x86-64 机器 bootstrap 编译器 → Windows 机器 `bootstrap/image/windows/build.ps1` 生成 `rattle_host.dll` → 回到 Linux 产出 `rattle.exe` 与 `lib/`。把它放到 `skyultra/toolchain/`，使 `build.sh` 能找到 `toolchain/rattle.exe` 与 `toolchain/lib/{core,os,access,heap,global,alloc,std}.rti`。
 
-\u672C\u673A\u9A8C\u8BC1\u8FC7\u7684\u90A3\u4E00\u7EC4 SHA-256\uFF08\u00A7skyultra/toolchain/SHA256SUMS\u00A7\uFF0C\u5DE5\u5177\u94FE\u76EE\u5F55\u672A\u5165\u4ED3\uFF0C\u6B64\u5904\u4EC5\u7559\u54C8\u5E0C\u5907\u67E5\uFF09\uFF1A
+本机验证过的那一组 SHA-256（`skyultra/toolchain/SHA256SUMS`，工具链目录未入仓，此处仅留哈希备查）：
 
 ```
 30c86b4886252ded179b918cd01f2f0805b60b97582e3400eb8ada8a11d47bd6  rattle.exe
 a1dfa3781789fadc99e714907afde1b717eac516e343cd3eb87841d92c2288c6  rattle_host.dll
 ```
 
-### 2. Interception \u79BB\u7EBF\u5305
+### 2. Interception 离线包
 
-\u00A7skyultra/dist/driver/Interception.zip\u00A7\uFF08SHA-256 \u00A7AD038963D6413055765128B0B931F6E765147C9916DBA79E65D872B261F9AF10\u00A7\uFF0CInterception v1.0.1 \u5B98\u65B9 release \u5305\uFF09\u5DF2\u968F\u4ED3\u5E93\u63D0\u4F9B\u3002\u00A7build.sh\u00A7 \u9ED8\u8BA4\u4ECE \u00A7../probes/vhid/dl/Interception.zip\u00A7 \u53D6\uFF08\u8BE5\u76EE\u5F55\u672A\u5165\u4ED3\uFF09\uFF0C\u5E72\u51C0\u514B\u9686\u91CC\u7528\u73AF\u5883\u53D8\u91CF\u6307\u8FC7\u53BB\u5373\u53EF\uFF1A
+`skyultra/dist/driver/Interception.zip`（SHA-256 `AD038963D6413055765128B0B931F6E765147C9916DBA79E65D872B261F9AF10`，Interception v1.0.1 官方 release 包）已随仓库提供。`build.sh` 默认从 `../probes/vhid/dl/Interception.zip` 取（该目录未入仓），干净克隆里用环境变量指过去即可：
 
-\u00A7\u00A7\u00A7bash
+```bash
 cd skyultra
 DRIVER_ZIP_SRC="$PWD/dist/driver/Interception.zip" ./build.sh
-\u00A7\u00A7\u00A7
+```
 
-### 3. \u6784\u5EFA + \u6253\u5305 + \u6821\u9A8C
+### 3. 构建 + 打包 + 校验
 
-\u00A7\u00A7\u00A7bash
+```bash
 cd skyultra
-./build.sh            # \u589E\u91CF\u6784\u5EFA \u2192 \u6253\u5305 dist/ \u2192 tools/verify_dist.py\uFF0819 \u9879\uFF0C\u542B\u4E24\u4E2A exe \u7684 --self-test\uFF09
-./build.sh clean      # \u5148\u5220 dist/ \u518D\u5168\u91CF\u6784\u5EFA
-\u00A7\u00A7\u00A7
+./build.sh            # 增量构建 → 打包 dist/ → tools/verify_dist.py（19 项，含两个 exe 的 --self-test）
+./build.sh clean      # 先删 dist/ 再全量构建
+```
 
-\u00A7build.sh\u00A7 \u987A\u5E8F\uFF1A\u9A71\u52A8\u5305\u536B\u5175\uFF08\u00A7tools/check_driver_pkg.py\u00A7\uFF0C\u6821\u9A8C\u9489\u624E\u54C8\u5E0C\uFF09\u2192 \u00A7rustc\u00A7 \u6784\u5EFA \u00A7winbridge.dll\u00A7 \u2192 \u00A7rattle.exe build --unproved --baseline --target x86_64-windows\u00A7 \u7F16\u8BD1 \u00A7SkyUltra.exe\u00A7\uFF08\u518D \u00A7tools/patch_gui.py\u00A7 \u628A\u5B50\u7CFB\u7EDF 3\u21922\uFF09\u2192 \u00A7src/tester/build.sh build\u00A7 \u6784\u5EFA \u00A7SkyUltraTester.exe\u00A7 \u2192 \u62F7 \u00A7scripts/\u00A7 \u4E0E \u00A7driver/\u00A7 \u2192 \u00A7verify_dist.py\u00A7\u3002
+`build.sh` 顺序：驱动包卫兵（`tools/check_driver_pkg.py`，校验钉扎哈希）→ `rustc` 构建 `winbridge.dll` → `rattle.exe build --unproved --baseline --target x86_64-windows` 编译 `SkyUltra.exe`（再 `tools/patch_gui.py` 把子系统 3→2）→ `src/tester/build.sh build` 构建 `SkyUltraTester.exe` → 拷 `scripts/` 与 `driver/` → `verify_dist.py`。
 
 ---
 
-## \u5982\u4F55\u8FD0\u884C
+## 如何运行
 
-\u00A7\u00A7\u00A7bash
+```bash
 cd skyultra/dist
-./SkyUltra.exe                    # \u6B63\u5E38\u542F\u52A8\uFF08\u6258\u76D8\u56FE\u6807\uFF1B\u9700\u540C\u76EE\u5F55 winbridge.dll\uFF09
-./SkyUltra.exe --self-test        # \u7EAF\u903B\u8F91\u81EA\u68C0\uFF08PASS n/n\uFF0C\u9000\u51FA\u7801 0\uFF09
-./SkyUltra.exe --mock-ready       # Mock VHID \u540E\u7AEF + \u76F4\u63A5\u7F6E\u5C31\u7EEA\u4F4D\uFF08\u4E0D\u9700\u8981\u9A71\u52A8\uFF0C\u9A8C\u8BC1\u7528\uFF09
+./SkyUltra.exe                    # 正常启动（托盘图标；需同目录 winbridge.dll）
+./SkyUltra.exe --self-test        # 纯逻辑自检（PASS n/n，退出码 0）
+./SkyUltra.exe --mock-ready       # Mock VHID 后端 + 直接置就绪位（不需要驱动，验证用）
 ./SkyUltraTester.exe --self-test
 ./SkyUltraTester.exe --smoke-test --lang zh
-\u00A7\u00A7\u00A7
+```
 
-- **\u771F\u5B9E\u9A71\u52A8**\uFF1AInterception v1.0.1\u3002\u00A7\u22EF / \u6258\u76D8 \u2192 \u4E00\u952E\u5B89\u88C5\u5185\u6838\u9A71\u52A8\u2026\u00A7\uFF0C\u6216\u63D0\u6743\u8DD1 \u00A7scripts/install_vhid.ps1 -ExpectedSha256 <\u9489\u624Ehex>\u00A7\uFF1B\u9996\u6B21\u5B89\u88C5\u540E\u9700**\u91CD\u542F Windows** \u624D\u6FC0\u6D3B\uFF08\u504F\u5DEE D-06\uFF09\u3002
-- **\u63A7\u5236\u7BA1\u9053\uFF08Control API\uFF09**\uFF1A\u00A7\\.\pipe\skypro-<UUID>\u00A7\uFF08UUID \u843D \u00A7HKCU\Software\Skypro\u00A7\uFF09\uFF0C\u547D\u4EE4 \u00A7status\u00A7 / \u00A7inspect_windows\u00A7 / \u00A7vhid_status\u00A7 / \u00A7mirror\u00A7 / \u00A7mode\u00A7 / \u00A7screenshot\u00A7 / \u00A7synth_click\u00A7\u3002\u81EA\u6D4B\u5BA2\u6237\u7AEF\uFF1A\u00A7python -I tools/control_pipe_test.py --reg-key Software\Skypro\u00A7\uFF08\u9700\u5148\u8D77\u4E00\u4E2A\u4E3B\u7A0B\u5E8F\u5B9E\u4F8B\uFF09\u3002
-- **\u9A8C\u8BC1\u7528\u6C34\u94A9\u5B50**\uFF08\u4E0D\u5F71\u54CD\u6B63\u5E38\u542F\u52A8\uFF09\uFF1A\u00A7--mock-lang=zh|en\u00A7\u3001\u00A7--reg-key=<\u5B50\u952E>\u00A7 / \u00A7SKYULTRA_REG_KEY\u00A7\u3001\u00A7SKYULTRA_PANEL_NOACTIVATE=1\u00A7\u3001\u00A7SKYULTRA_MENU_PROBE_FILE=<\u6587\u4EF6>\u00A7\u3001\u00A7tools/slice_probe.ps1\u00A7\u3002\u8BE6\u89C1 [skyultra/README.md](skyultra/README.md) \u4E0E [docs/plan/final-delivery.md](docs/plan/final-delivery.md) \u00A73\u3002
+- **真实驱动**：Interception v1.0.1。`⋯ / 托盘 → 一键安装内核驱动…`，或提权跑 `scripts/install_vhid.ps1 -ExpectedSha256 <钉扎hex>`；首次安装后需**重启 Windows** 才激活（偏差 D-06）。
+- **控制管道（Control API）**：`\\.\pipe\skypro-<UUID>`（UUID 落 `HKCU\Software\Skypro`），命令 `status` / `inspect_windows` / `vhid_status` / `mirror` / `mode` / `screenshot` / `synth_click`。自测客户端：`python -I tools/control_pipe_test.py --reg-key Software\Skypro`（需先起一个主程序实例）。
+- **验证用水钩子**（不影响正常启动）：`--mock-lang=zh|en`、`--reg-key=<子键>` / `SKYULTRA_REG_KEY`、`SKYULTRA_PANEL_NOACTIVATE=1`、`SKYULTRA_MENU_PROBE_FILE=<文件>`、`tools/slice_probe.ps1`。详见 [skyultra/README.md](skyultra/README.md) 与 [docs/plan/final-delivery.md](docs/plan/final-delivery.md) `3。
 
-> \u504F\u597D\u4E0E\u65E5\u5FD7\u4F4D\u7F6E\uFF1A\u00A7HKCU\Software\Skypro\u00A7\uFF1B\u65E5\u5FD7 \u00A7%LOCALAPPDATA%\Skypro\logs\skyultra.log\u00A7\uFF08\u56FA\u5B9A\u8DEF\u5F84\uFF0C\u504F\u5DEE D-09\uFF09\u3002
-> \u672C\u4ED3\u5E93 \u00A7skyultra/README.md\u00A7\u3001\u00A7docs/plan/\u00A7 \u4E2D\u63D0\u5230\u7684 \u00A7../probes/\u00A7\u3001\u00A7rattle-probe/\u00A7\u3001\u00A7skyultra/toolchain/\u00A7 \u7B49\u76EE\u5F55\u662F\u5F00\u53D1\u673A\u4E0A\u7684\u672C\u5730\u76EE\u5F55\uFF0C**\u4E0D\u5728**\u672C\u4ED3\u5E93\u91CC\u3002
+> 偏好与日志位置：`HKCU\Software\Skypro`；日志 `%LOCALAPPDATA%\Skypro\logs\skyultra.log`（固定路径，偏差 D-09）。
+> 本仓库 `skyultra/README.md`、`docs/plan/` 中提到的 `../probes/`、`rattle-probe/`、`skyultra/toolchain/` 等目录是开发机上的本地目录，**不在**本仓库里。
 
 ---
 
-## \u9A8C\u8BC1\u4E0E\u9A8C\u6536\u6587\u6863
+## 验证与验收文档
 
-| \u6587\u6863 | \u5185\u5BB9 |
+| 文档 | 内容 |
 |---|---|
-| [docs/plan/final-delivery.md](docs/plan/final-delivery.md) | \u6700\u7EC8\u4EA4\u4ED8\u8BF4\u660E\uFF08\u5165\u53E3\uFF09\uFF1A\u4EA7\u7269\u6E05\u5355\u3001\u6784\u5EFA\u3001\u8FD0\u884C\u3001\u9A8C\u6536\u7EDF\u8BA1\u3001\u504F\u5DEE\u3001\u672A\u9A8C\u9879 |
-| [docs/plan/acceptance-status.md](docs/plan/acceptance-status.md) | 63 \u6761\u9A8C\u6536\u9010\u6761\u5224\u5B9A\u4E0E\u8BC1\u636E |
-| [docs/plan/deviations.md](docs/plan/deviations.md) | \u5DF2\u77E5\u504F\u5DEE D-01\u2026D-11 / T-01\u2026T-03 |
-| [docs/spec/05-acceptance-checklist.md](docs/spec/05-acceptance-checklist.md) | \u9A8C\u6536\u6E05\u5355\u539F\u6587 A1\u2013A63 |
-| [docs/spec/01-overview.md](docs/spec/01-overview.md) \u2026 [06-windows-mapping.md](docs/spec/06-windows-mapping.md) | \u89C4\u683C / PR #17 \u53C2\u7167 / \u5E73\u53F0\u5BF9\u7167 |
-| \u00A7skyultra/verify/\u00A7 | \u622A\u56FE\u4E0E\u6D4B\u8BD5\u8F93\u51FA\u8BC1\u636E\uFF08\u00A7wpM_*\u00A7 = \u5B9E\u673A\u8D70\u67E5\uFF1B\u00A7r8_*\u00A7 = \u6536\u5C3E\uFF09 |
+| [docs/plan/final-delivery.md](docs/plan/final-delivery.md) | 最终交付说明（入口）：产物清单、构建、运行、验收统计、偏差、未验项 |
+| [docs/plan/acceptance-status.md](docs/plan/acceptance-status.md) | 63 条验收逐条判定与证据 |
+| [docs/plan/deviations.md](docs/plan/deviations.md) | 已知偏差 D-01…D-11 / T-01…T-03 |
+| [docs/spec/05-acceptance-checklist.md](docs/spec/05-acceptance-checklist.md) | 验收清单原文 A1–A63 |
+| [docs/spec/01-overview.md](docs/spec/01-overview.md) … [06-windows-mapping.md](docs/spec/06-windows-mapping.md) | 规格 / PR #17 参照 / 平台对照 |
+| `skyultra/verify/` | 截图与测试输出证据（`wpM_*` = 实机走查；`r8_*` = 收尾） |
 
-> \u9A8C\u8BC1\u65E5\u5FD7\u91CC\u7684\u672C\u673A\u7528\u6237\u540D\u3001\u4E3B\u673A\u540D\u4E0E\u65E0\u5173\u7A97\u53E3\u6807\u9898\u5DF2\u8131\u654F\uFF08\u00A7<user>\u00A7 / \u00A7<HOSTNAME>\u00A7 / \u00A7<redacted>\u00A7\uFF09\uFF0C\u5176\u4F59\u5185\u5BB9\u4FDD\u6301\u539F\u59CB\u8F93\u51FA\u3002
+> 验证日志里的本机用户名、主机名与无关窗口标题已脱敏（`<user>` / `<HOSTNAME>` / `<redacted>`），其余内容保持原始输出。
 
 ---
 
-## \u5DF2\u77E5\u504F\u5DEE\u4E0E\u672A\u9A8C\u9879\uFF08\u6458\u8981\uFF09
+## 已知偏差与未验项（摘要）
 
-**\u5DF2\u63A5\u53D7\u7684\u504F\u5DEE**\uFF08\u5B8C\u6574\u89C1 [deviations.md](docs/plan/deviations.md)\uFF09
+**已接受的偏差**（完整见 [deviations.md](docs/plan/deviations.md)）
 
-- **D-01 \u9632\u622A\u5C4F\u7A97\u53E3\u300C\u53EF\u89C1\u955C\u50CF\u300D\u964D\u7EA7**\uFF1A\u00A7WDA_EXCLUDEFROMCAPTURE\u00A7 \u7A97\u53E3\u7684\u50CF\u7D20\u5728\u6240\u6709\u8DE8\u8FDB\u7A0B\u6293\u5E27\u8DEF\u5F84\u90FD\u88AB\u7CFB\u7EDF\u6E05\u96F6 \u2192 \u53EA\u505A\u300C\u53D1\u73B0 + \u8BA1\u6570 + \u900F\u660E/\u6E05\u9664\u300D\uFF0C\u4E0D\u505A\u6CE8\u5165\u3001\u4E0D\u505A\u5185\u6838\u6293\u5E27\u3002
-- **D-02 / D-03 macOS TCC \u6388\u6743\u6D41\u7A0B\u3001\u00A7\u91CD\u542F\u751F\u6548\u00A7 \u6309\u94AE N/A** \u2192 \u6362\u6210 Windows \u7B49\u4EF7\u6D41\u7A0B\uFF08OS build \u5224\u5B9A + \u94A9\u5B50\u91CD\u88C5 + \u9A71\u52A8\u56DB\u6001\uFF09\u3002
-- **D-04 \u5185\u7F6E\u66F4\u65B0\u5668\u88C1\u6389**\uFF08Rattle std \u65E0 TLS\uFF09\uFF0C\u83DC\u5355\u9879\u4FDD\u7559\u4F46\u6052\u7981\u7528\u3002
-- **D-05 \u9A71\u52A8\u540E\u7AEF\u53EA\u7528 Interception**\uFF08VHF \u540E\u5907\u4E0D\u505A\uFF09\u3002
-- **D-06 \u9996\u6B21\u5B89\u88C5\u9A71\u52A8\u9700\u91CD\u542F Windows \u624D\u6FC0\u6D3B**\u3002
-- **D-07 LL \u94A9\u5B50\u94FE\u56DB\u7C7B\u7EC6\u8282\u65E0\u7B49\u4EF7**\uFF08tap \u987A\u5E8F / f42 \u96A7\u9053 / f87 \u8BBE\u5907\u5B66\u4E60 / \u540E\u53F0\u76EE\u6807 PID \u76F4\u901A\uFF09\u3002
-- **D-08 \u00A7screenshot\u00A7 \u7684 \u00A7wid\u00A7 \u53EA\u80FD\u622A\u5C4F\u5E55\u533A\u57DF**\uFF08\u88AB\u906E\u6321 / WDA \u7A97\u53E3\u5982\u5B9E\u5931\u8D25\u6216\u9ED1\uFF09\u3002
-- **D-09 \u65E5\u5FD7\u56FA\u5B9A\u8DEF\u5F84 + \u65E0 UUID \u76EE\u5F55 / \u65E0\u9996\u884C\u6458\u8981**\uFF08\u6743\u9650\u7EE7\u627F \u00A7%LOCALAPPDATA%\u00A7 \u6BCF\u7528\u6237 ACL\uFF0C\u5DF2\u63A5\u53D7\uFF09\u3002
-- **D-10 \u5B89\u88C5\u671F LaunchDaemon UUID \u968F\u673A\u5316 N/A**\uFF08Windows \u65E0\u5BF9\u5E94\u7269\uFF09\u3002
-- **D-11 \u9762\u677F\u5934\u7248\u672C\u53F7 \u00A7v0.1.0\u00A7\uFF08\u539F\u7248 \u00A7v0.0.7\u00A7\uFF09\u3001\u9762\u677F\u5934\u5360\u4F4D logo\u3001\u00A7BACKEND_NAME\u00A7 \u786C\u7F16\u7801\u3002**
+- **D-01 防截屏窗口「可见镜像」降级**：`WDA_EXCLUDEFROMCAPTURE` 窗口的像素在所有跨进程抓帧路径都被系统清零 → 只做「发现 + 计数 + 透明/清除」，不做注入、不做内核抓帧。
+- **D-02 / D-03 macOS TCC 授权流程、`重启生效` 按钮 N/A** → 换成 Windows 等价流程（OS build 判定 + 钩子重装 + 驱动四态）。
+- **D-04 内置更新器裁掉**（Rattle std 无 TLS），菜单项保留但恒禁用。
+- **D-05 驱动后端只用 Interception**（VHF 后备不做）。
+- **D-06 首次安装驱动需重启 Windows 才激活**。
+- **D-07 LL 钩子链四类细节无等价**（tap 顺序 / f42 隧道 / f87 设备学习 / 后台目标 PID 直通）。
+- **D-08 `screenshot` 的 `wid` 只能截屏幕区域**（被遮挡 / WDA 窗口如实失败或黑）。
+- **D-09 日志固定路径 + 无 UUID 目录 / 无首行摘要**（权限继承 `%LOCALAPPDATA%` 每用户 ACL，已接受）。
+- **D-10 安装期 LaunchDaemon UUID 随机化 N/A**（Windows 无对应物）。
+- **D-11 面板头版本号 `v0.1.0`（原版 `v0.0.7`）、面板头占位 logo、`BACKEND_NAME` 硬编码。**
 
-**\u672A\u9A8C\u8BC1 / \u672A\u505A**\uFF08\u4EA4\u4ED8\u65F6\u5982\u5B9E\u6807\u6CE8\uFF09
+**未验证 / 未做**（交付时如实标注）
 
-| \u9A8C\u6536 | \u72B6\u6001 | \u672A\u9A8C\u5185\u5BB9\u4E0E\u539F\u56E0 |
+| 验收 | 状态 | 未验内容与原因 |
 |---|---|---|
-| A17 \u4E00\u952E\u5B89\u88C5\uFF08\u771F UAC \u7AEF\u5230\u7AEF\uFF09 | \u{1f7e1} | \u9700\u5E72\u51C0\u73AF\u5883 / VM\uFF1B\u672C\u673A\u5DF2\u88C5 Interception |
-| A18 \u786E\u8BA4\u540E \u2192 force-lock \u2192 \u63D0\u6743\u5378\u8F7D | \u{1f7e2} | \u786E\u8BA4\u6846\u5DF2\u5B9E\u673A\u9A8C\u8BC1\uFF1B\u771F\u5B9E UAC \u5378\u8F7D\u672A\u8DD1 |
-| A39 \u300C\u7269\u7406\u9F20\u6807\u300D\u70B9\u51FB\u590D\u4F4D | \u{1f7e1} | \u4EE5\u975E\u6CE8\u5165\u7684 Interception stroke \u4F5C\u7B49\u4EF7\u66FF\u8EAB |
-| A43 \u591A\u663E\u793A\u5668 / \u8D1F\u5750\u6807 / 100% \u7F29\u653E | \u{1f7e1} | \u53EA\u5728\u5355\u5C4F 150% \u4E0B\u9A8C\u8FC7 |
-| A48 \u955C\u50CF\u5F00\u5206\u652F | \u{1f7e1} | \u53D7 D-01 \u9650\u5236\uFF0C\u65E0\u53EF\u89C6\u955C\u50CF\u5E27 |
-| A61 \u65E5\u5FD7 ACL / \u6743\u9650 / \u5185\u5BB9 | \u{1f7e1} | \u672A\u9010\u9879\u9A8C |
-| A30 / A31 \u955C\u50CF\u7A97\u4E0D\u62A2\u7126\u70B9 \u00B7 \u62D6\u52A8\u9690\u85CF\u6062\u590D | \u2753 | \u65E0\u53EF\u89C6\u955C\u50CF\u7A97 |
-| A40 \u7269\u7406 Esc \u590D\u4F4D | \u2753 | \u672A\u627E\u5230\u5B89\u5168\u7684\u975E\u6CE8\u5165\u9020\u6CD5 |
+| A17 一键安装（真 UAC 端到端） | \u{1f7e1} | 需干净环境 / VM；本机已装 Interception |
+| A18 确认后 → force-lock → 提权卸载 | \u{1f7e2} | 确认框已实机验证；真实 UAC 卸载未跑 |
+| A39 「物理鼠标」点击复位 | \u{1f7e1} | 以非注入的 Interception stroke 作等价替身 |
+| A43 多显示器 / 负坐标 / 100% 缩放 | \u{1f7e1} | 只在单屏 150% 下验过 |
+| A48 镜像开分支 | \u{1f7e1} | 受 D-01 限制，无可视镜像帧 |
+| A61 日志 ACL / 权限 / 内容 | \u{1f7e1} | 未逐项验 |
+| A30 / A31 镜像窗不抢焦点 · 拖动隐藏恢复 | ❓ | 无可视镜像窗 |
+| A40 物理 Esc 复位 | ❓ | 未找到安全的非注入造法 |
 
 ---
 
-## \u514D\u8D23\u58F0\u660E
+## 免责声明
 
-> **\u672C\u9879\u76EE\u4E0D\u9488\u5BF9\u4EFB\u4F55\u7279\u5B9A\u8F6F\u4EF6\u6216\u5E73\u53F0\uFF0C\u4EC5\u63D0\u4F9B\u66F4\u5E95\u5C42\u7684\u901A\u7528\u753B\u9762\u83B7\u53D6\u4E0E\u70B9\u51FB\u8F93\u5165\u80FD\u529B\u3002**\uFF08\u6CBF\u7528\u539F\u7248 Skypro README \u7684\u5B9A\u4F4D\uFF09
+> **本项目不针对任何特定软件或平台，仅提供更底层的通用画面获取与点击输入能力。**（沿用原版 Skypro README 的定位）
 
-1. **\u4E2D\u7ACB\u901A\u7528\u5B9A\u4F4D**\uFF1ASkyUltra \u662F\u4E00\u4E2A\u901A\u7528\u7684 Windows \u7CFB\u7EDF\u7EA7\u5E95\u5C42\u5DE5\u5177\uFF0C**\u4E0D\u9488\u5BF9\u3001\u4E0D\u4E13\u95E8\u9002\u914D\u3001\u4E0D\u9006\u5411\u3001\u4E0D Hook\u3001\u4E0D\u6CE8\u5165\u4E5F\u4E0D\u4FEE\u6539\u4EFB\u4F55\u7279\u5B9A\u7684\u7B2C\u4E09\u65B9\u8F6F\u4EF6\u6216\u670D\u52A1**\u3002
-2. **\u5408\u6CD5\u5408\u89C4\u4E0E\u8D23\u4EFB\u81EA\u8D1F**\uFF1A\u672C\u9879\u76EE\u4EC5\u4F9B\u4E2A\u4EBA\u5728\u81EA\u6709\u8BBE\u5907\u4E0A\u8FDB\u884C\u6280\u672F\u7814\u7A76\u3001\u65E0\u969C\u788D\u8F85\u52A9\u4E0E\u5408\u6CD5\u5408\u89C4\u7684\u684C\u9762\u81EA\u52A8\u5316\u6D4B\u8BD5\u4F7F\u7528\u3002\u4F7F\u7528\u8005\u5E94\u81EA\u884C\u9075\u5B88\u6240\u5728\u5730\u6CD5\u5F8B\u6CD5\u89C4\u53CA\u6240\u4F7F\u7528\u8F6F\u4EF6 / \u670D\u52A1\u7684\u6761\u6B3E\uFF1B\u4F7F\u7528\u672C\u8F6F\u4EF6\u4EA7\u751F\u7684\u4EFB\u4F55\u540E\u679C\u7531\u4F7F\u7528\u8005\u81EA\u884C\u627F\u62C5\u3002
-3. **\u6309\u300C\u73B0\u72B6\u300D\u5F00\u6E90**\uFF1A\u672C\u8F6F\u4EF6\u57FA\u4E8E MIT \u534F\u8BAE\u6309\u300C\u73B0\u72B6\uFF08AS IS\uFF09\u300D\u514D\u8D39\u5F00\u6E90\u63D0\u4F9B\uFF0C\u4E0D\u5BF9\u4EFB\u4F55\u7279\u5B9A\u7B2C\u4E09\u65B9\u8F6F\u4EF6\u7684\u517C\u5BB9\u6027\u6216\u4EFB\u4F55\u7279\u5B9A\u7528\u9014\u7684\u9002\u7528\u6027\u4F5C\u660E\u793A\u6216\u6697\u793A\u7684\u62C5\u4FDD\u3002
-4. **\u5185\u6838\u9A71\u52A8**\uFF1A\u865A\u62DF HID \u540E\u7AEF\u4F9D\u8D56\u7B2C\u4E09\u65B9 **Interception** \u9A71\u52A8\uFF08\u5176\u7248\u6743\u3001\u7B7E\u540D\u4E0E\u8BB8\u53EF\u5F52\u4E0A\u6E38\u6240\u6709\uFF09\uFF0C\u5B89\u88C5 / \u5378\u8F7D\u811A\u672C\u9700\u8981\u7BA1\u7406\u5458\u6743\u9650\u5E76\u53EF\u80FD\u8981\u6C42\u91CD\u542F\u3002
+1. **中立通用定位**：SkyUltra 是一个通用的 Windows 系统级底层工具，**不针对、不专门适配、不逆向、不 Hook、不注入也不修改任何特定的第三方软件或服务**。
+2. **合法合规与责任自负**：本项目仅供个人在自有设备上进行技术研究、无障碍辅助与合法合规的桌面自动化测试使用。使用者应自行遵守所在地法律法规及所使用软件 / 服务的条款；使用本软件产生的任何后果由使用者自行承担。
+3. **按「现状」开源**：本软件基于 MIT 协议按「现状（AS IS）」免费开源提供，不对任何特定第三方软件的兼容性或任何特定用途的适用性作明示或暗示的担保。
+4. **内核驱动**：虚拟 HID 后端依赖第三方 **Interception** 驱动（其版权、签名与许可归上游所有），安装 / 卸载脚本需要管理员权限并可能要求重启。
 
 ---
 
-## \u8BB8\u53EF\u8BC1
+## 许可证
 
-[MIT](LICENSE)\u3002\u672C\u590D\u523B\u53C2\u8003\u81EA [tu95/Skypro](https://github.com/tu95/Skypro)\uFF08MIT\uFF0CCopyright (c) 2026 tu95\uFF09\uFF0CLICENSE \u6CBF\u7528\u5176 MIT \u6587\u672C\u5E76**\u4FDD\u7559\u539F\u7248\u6743\u58F0\u660E**\uFF0C\u53E6\u9644\u672C Windows \u590D\u523B\u7684\u7248\u6743\u884C\uFF08Copyright (c) 2026 aduoer\uFF09\u3002
+[MIT](LICENSE)。本复刻参考自 [tu95/Skypro](https://github.com/tu95/Skypro)（MIT，Copyright (c) 2026 tu95），LICENSE 沿用其 MIT 文本并**保留原版权声明**，另附本 Windows 复刻的版权行（Copyright (c) 2026 aduoer）。
