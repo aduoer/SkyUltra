@@ -112,7 +112,51 @@ fn self_test_all() -> u8 {
 
 // ---------- preferences ----------
 
+/// One-time migration from the pre-rename preference key (`Software\Skypro`):
+/// when the new default key has not accepted the disclaimer yet but the legacy
+/// key has, copy the old preference values over so the user neither sees the
+/// disclaimer twice nor loses their saved toggles. Runs only on the default
+/// key (custom `--reg-key` test keys stay isolated).
+fn migrate_legacy_prefs(key: &str) {
+    if key != core::REG_KEY_DEFAULT {
+        return;
+    }
+    let legacy = core::LEGACY_REG_KEY_DEFAULT;
+    let old_acc = bridge::reg_get_dword(legacy, "DisclaimerAcceptedVersion", 0);
+    if old_acc < 1 {
+        return;
+    }
+    let new_acc = bridge::reg_get_dword(key, "DisclaimerAcceptedVersion", 0);
+    if new_acc >= 1 {
+        return;
+    }
+    let old_mirror = bridge::reg_get_dword(legacy, "MirrorEnabled", 1);
+    let old_update = bridge::reg_get_dword(legacy, "AutoCheckUpdates", 1);
+    let rc_acc = bridge::reg_set_dword(key, "DisclaimerAcceptedVersion", old_acc as u32);
+    let rc_mirror = bridge::reg_set_dword(key, "MirrorEnabled", old_mirror as u32);
+    let rc_update = bridge::reg_set_dword(key, "AutoCheckUpdates", old_update as u32);
+    let mut rc_mode: i32 = -1;
+    match bridge::reg_get_str(legacy, "InputMode") {
+        Some(v) => {
+            rc_mode = bridge::reg_set_str(key, "InputMode", v.as_str());
+        }
+        None => {}
+    }
+    let mut rc_lang: i32 = -1;
+    match bridge::reg_get_str(legacy, "LanguageSetting") {
+        Some(v) => {
+            rc_lang = bridge::reg_set_str(key, "LanguageSetting", v.as_str());
+        }
+        None => {}
+    }
+    bridge::log_msg(&format!(
+        "skyultra: legacy prefs migrated {} -> {} acc={} rc_acc={} rc_mirror={} rc_update={} rc_mode={} rc_lang={}",
+        legacy, key, old_acc, rc_acc, rc_mirror, rc_update, rc_mode, rc_lang
+    ));
+}
+
 fn load_prefs(snap: &mut Snapshot, key: &str) {
+    migrate_legacy_prefs(key);
     let acc = bridge::reg_get_dword(key, "DisclaimerAcceptedVersion", 0);
     snap.disclaimer_accepted = acc >= 1;
     let mir = bridge::reg_get_dword(key, "MirrorEnabled", 1);
@@ -450,7 +494,7 @@ fn handle_driver_result(snap: &mut Snapshot, sys_lang: i32, ev_a: i32, ev_b: i32
     ));
     if kind == core::DRIVER_KIND_UNINSTALL {
         if ev_b == 0 && ok_flag {
-            let text = localization::s(snap.lang, "Skypro 驱动组件与残留已卸载", "Skypro driver components and leftovers removed");
+            let text = localization::s(snap.lang, "SkyUltra 驱动组件与残留已卸载", "SkyUltra driver components and leftovers removed");
             show_toast(snap, text.as_str());
         } else {
             snap.force_lock.release();
@@ -729,7 +773,7 @@ pub fn run() -> u8 {
     let rc = bridge::init();
     if rc != 0 {
         if rc == 1 {
-            bridge::log_msg("skyultra: another instance holds Local\\SkyproInstance; exiting");
+            bridge::log_msg("skyultra: another instance holds Local\\SkyUltraWindowsInstance; exiting");
         } else {
             bridge::log_msg(&format!("skyultra: bridge init failed rc={}", rc));
         }
@@ -804,8 +848,8 @@ pub fn run() -> u8 {
         bridge::log_msg(&format!("skyultra: first-run disclaimer auto-show rc={}", show_rc));
     }
 
-    // WP-C: control named pipe (\\.\pipe\skypro-<uuid>), advertised via
-    // HKCU ControlPipePath for clients (env SKYPRO_CONTROL_PIPE overrides).
+    // WP-C: control named pipe (\\.\pipe\skyultra-<uuid>), advertised via
+    // HKCU ControlPipePath for clients (env SKYULTRA_CONTROL_PIPE overrides).
     let ctrl_name = uuid::control_pipe_name();
     let bridge_name = uuid::bridge_pipe_name();
     let pipe_rc = bridge::pipe_start(ctrl_name.as_str(), bridge_name.as_str());

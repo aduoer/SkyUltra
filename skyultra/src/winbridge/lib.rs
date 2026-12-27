@@ -41,7 +41,7 @@ static UI_THREAD: Mutex<Option<JoinHandle<()>>> = Mutex::new(None);
 /// owns the mutex, 2/3 = internal failure. Call once, first thing in `main`.
 #[no_mangle]
 pub extern "C" fn wb_init() -> i32 {
-    let name = ffi::wide(r"Local\SkyproWindowsInstance");
+    let name = ffi::wide(r"Local\SkyUltraWindowsInstance");
     let h = unsafe { ffi::CreateMutexW(std::ptr::null_mut(), 0, name.as_ptr()) };
     if h == 0 {
         log::log_line(&format!("wb_init: CreateMutexW failed err={}", unsafe { ffi::GetLastError() }));
@@ -50,7 +50,7 @@ pub extern "C" fn wb_init() -> i32 {
     let already = unsafe { ffi::GetLastError() } == ffi::ERROR_ALREADY_EXISTS;
     if already {
         unsafe { ffi::CloseHandle(h) };
-        log::log_line("wb_init: another instance holds Local\\SkyproWindowsInstance; exiting");
+        log::log_line("wb_init: another instance holds Local\\SkyUltraWindowsInstance; exiting");
         return 1;
     }
     MUTEX.store(h, Ordering::SeqCst);
@@ -185,10 +185,10 @@ pub extern "C" fn wb_system_lang() -> i32 {
     if c0 == b'z' && c1 == b'h' { 0 } else { 1 }
 }
 
-/// 0 = auto, 1 = zh, 2 = en (PR17 AppLanguageSetting from HKCU\Software\Skypro).
+/// 0 = auto, 1 = zh, 2 = en (PR17 AppLanguageSetting from HKCU\Software\SkyUltra).
 #[no_mangle]
 pub extern "C" fn wb_get_lang_setting() -> i32 {
-    match ffi::reg_get_string(r"Software\Skypro", "LanguageSetting") {
+    match ffi::reg_get_string(r"Software\SkyUltra", "LanguageSetting") {
         Some(s) if s.eq_ignore_ascii_case("zh") => 1,
         Some(s) if s.eq_ignore_ascii_case("en") => 2,
         _ => 0,
@@ -203,7 +203,7 @@ pub extern "C" fn wb_set_lang_setting(v: i32) -> i32 {
         2 => "en",
         _ => "auto",
     };
-    if ffi::reg_set_string(r"Software\Skypro", "LanguageSetting", s) {
+    if ffi::reg_set_string(r"Software\SkyUltra", "LanguageSetting", s) {
         0
     } else {
         log::log_line(&format!("wb_set_lang_setting: registry write failed value={}", s));
@@ -662,7 +662,7 @@ fn env_entry_key(entry: &str) -> String {
 }
 
 /// Build a UTF-16 environment block from the current process environment plus
-/// `SKYPRO_CONTROL_PIPE` / `SKYPRO_PARENT_PID`. Sorted by name (Windows rule).
+/// `SKYULTRA_CONTROL_PIPE` / `SKYULTRA_PARENT_PID`. Sorted by name (Windows rule).
 /// Returns None when the current block cannot be read (caller passes NULL).
 fn tester_env_block(pipe: Option<&str>, parent_pid: i32) -> Option<Vec<u16>> {
     let (mut entries, raw) = unsafe {
@@ -685,14 +685,14 @@ fn tester_env_block(pipe: Option<&str>, parent_pid: i32) -> Option<Vec<u16>> {
     };
     let keep = |s: &str| {
         let k = env_entry_key(s);
-        k != "SKYPRO_CONTROL_PIPE" && k != "SKYPRO_PARENT_PID"
+        k != "SKYULTRA_CONTROL_PIPE" && k != "SKYULTRA_PARENT_PID"
     };
     entries.retain(|s| keep(s));
     if let Some(p) = pipe {
-        entries.push(format!("SKYPRO_CONTROL_PIPE={}", p));
+        entries.push(format!("SKYULTRA_CONTROL_PIPE={}", p));
     }
     if parent_pid > 0 {
-        entries.push(format!("SKYPRO_PARENT_PID={}", parent_pid));
+        entries.push(format!("SKYULTRA_PARENT_PID={}", parent_pid));
     }
     entries.sort_by_key(|s| env_entry_key(s));
     unsafe { ffi::FreeEnvironmentStringsW(raw) };

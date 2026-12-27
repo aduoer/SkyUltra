@@ -1,8 +1,8 @@
-//! Windows named-pipe client for the Skypro control protocol.
+//! Windows named-pipe client for the SkyUltra control protocol.
 //!
 //! Protocol (docs/spec/03-control-api.md §9): a single-line UTF-8 JSON request
 //! terminated by `\n`, answered with a single-line JSON response plus `\n`
-//! over the pipe `\\.\pipe\skypro-<uuid>`.
+//! over the pipe `\\.\pipe\skyultra-<uuid>`.
 
 use crate::ffi;
 use crate::json::{self, Json};
@@ -30,8 +30,8 @@ pub fn valid_pipe_name(name: &str) -> bool {
         && !t[PIPE_PREFIX.len()..].contains(['\\', '/'])
 }
 
-/// Choose the pipe path: explicit CLI arg, `SKYPRO_CONTROL_PIPE` env var, then
-/// the registry value `HKCU\Software\Skypro\ControlPipePath`.
+/// Choose the pipe path: explicit CLI arg, `SKYULTRA_CONTROL_PIPE` env var, then
+/// the registry value `HKCU\Software\SkyUltra\ControlPipePath`.
 pub fn discover_pipe(
     explicit: Option<&str>,
     env: Option<&str>,
@@ -50,7 +50,7 @@ pub fn discover_pipe(
 
 /// Read the control pipe path from the registry (HKCU).
 pub fn read_reg_pipe() -> Option<String> {
-    ffi::reg_read_hkcu_string("Software\\Skypro", "ControlPipePath")
+    ffi::reg_read_hkcu_string("Software\\SkyUltra", "ControlPipePath")
 }
 
 pub fn synth_click_request(x: f64, y: f64) -> String {
@@ -281,10 +281,10 @@ mod tests {
 
     #[test]
     fn validates_pipe_names() {
-        assert!(valid_pipe_name("\\\\.\\pipe\\skypro-abc123"));
-        assert!(valid_pipe_name("  \\\\.\\pipe\\skypro-abc123  "));
+        assert!(valid_pipe_name("\\\\.\\pipe\\skyultra-abc123"));
+        assert!(valid_pipe_name("  \\\\.\\pipe\\skyultra-abc123  "));
         assert!(!valid_pipe_name("\\\\.\\pipe\\"));
-        assert!(!valid_pipe_name("skypro-abc"));
+        assert!(!valid_pipe_name("skyultra-abc"));
         assert!(!valid_pipe_name("\\\\.\\pipe\\a\\b"));
         assert!(!valid_pipe_name("\\\\.\\pipe\\bad\nname"));
         let long = format!("\\\\.\\pipe\\{}", "x".repeat(260));
@@ -339,10 +339,10 @@ mod tests {
         assert_eq!(r.owner_pid, Some(12345));
 
         let g22 = parse_synth_reply(
-            r#"{"ok":true,"x":10,"y":20,"mode":"off","pid":9,"sourcePid":777,"process":"skypro.exe","processName":"Skypro"}"#,
+            r#"{"ok":true,"x":10,"y":20,"mode":"off","pid":9,"sourcePid":777,"process":"skyultra.exe","processName":"SkyUltra"}"#,
         )
         .unwrap();
-        assert_eq!(g22.owner_name.as_deref(), Some("Skypro"));
+        assert_eq!(g22.owner_name.as_deref(), Some("SkyUltra"));
         assert_eq!(g22.owner_pid, Some(777));
         assert_eq!(g22.x, Some(10.0));
 

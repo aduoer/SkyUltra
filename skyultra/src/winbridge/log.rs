@@ -1,4 +1,4 @@
-//! Log file: `%LOCALAPPDATA%\Skypro\logs\skyultra.log`.
+//! Log file: `%LOCALAPPDATA%\SkyUltra\logs\skyultra.log`.
 //! Each line is prefixed with a local timestamp; file is opened in append mode per write
 //! so the log stays readable while the app is running.
 #![allow(dead_code)]
@@ -15,7 +15,7 @@ static LOG_LOCK: Mutex<()> = Mutex::new(());
 
 pub fn log_dir() -> PathBuf {
     match std::env::var("LOCALAPPDATA") {
-        Ok(v) if !v.is_empty() => PathBuf::from(v).join("Skypro").join("logs"),
+        Ok(v) if !v.is_empty() => PathBuf::from(v).join("SkyUltra").join("logs"),
         _ => {
             let mut buf = vec![0u16; 512];
             let n = unsafe { ffi::GetModuleFileNameW(0, buf.as_mut_ptr(), buf.len() as u32) };

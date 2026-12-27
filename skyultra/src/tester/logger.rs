@@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
 /// Maximum number of lines kept in the UI log buffer.
 pub const LOG_CAP: usize = 1200;
 /// Default log directory (relative to `%LOCALAPPDATA%`).
-pub const LOG_SUBDIR: &str = "Skypro/tester";
+pub const LOG_SUBDIR: &str = "SkyUltra/tester";
 /// Default log file name.
 pub const LOG_FILE_NAME: &str = "tester_events.log";
 
@@ -155,11 +155,11 @@ fn non_empty(value: Option<&str>) -> Option<&str> {
 
 /// Resolve the event log path.
 ///
-/// Priority: `explicit` → `SKYPRO_E2E_TARGET_LOG` → `SKYDRIVER_E2E_TARGET_LOG`
-/// → `%LOCALAPPDATA%\Skypro\tester\tester_events.log` → `fallback_dir`.
+/// Priority: `explicit` → `SKYULTRA_E2E_TARGET_LOG` → `SKYDRIVER_E2E_TARGET_LOG`
+/// → `%LOCALAPPDATA%\SkyUltra\tester\tester_events.log` → `fallback_dir`.
 pub fn resolve_log_path(
     explicit: Option<&str>,
-    env_skypro: Option<&str>,
+    env_skyultra: Option<&str>,
     env_skydriver: Option<&str>,
     local_app_data: Option<&str>,
     fallback_dir: Option<&Path>,
@@ -167,7 +167,7 @@ pub fn resolve_log_path(
     if let Some(p) = non_empty(explicit) {
         return PathBuf::from(p);
     }
-    if let Some(p) = non_empty(env_skypro) {
+    if let Some(p) = non_empty(env_skyultra) {
         return PathBuf::from(p);
     }
     if let Some(p) = non_empty(env_skydriver) {
@@ -379,7 +379,7 @@ mod tests {
         );
         assert_eq!(
             resolve_log_path(None, None, None, Some("C:/Local"), Some(&fb)),
-            PathBuf::from("C:/Local/Skypro/tester/tester_events.log")
+            PathBuf::from("C:/Local/SkyUltra/tester/tester_events.log")
         );
         assert_eq!(
             resolve_log_path(None, None, Some(""), None, Some(&fb)),

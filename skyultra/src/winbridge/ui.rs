@@ -149,7 +149,7 @@ fn refresh_tray() {
         };
         let tip = ctx.slot_any(&[state_slot, SLOT_TRAY_TIP]);
         let tip = if tip.is_empty() {
-            String::from("Skypro")
+            String::from("SkyUltra")
         } else {
             tip.to_string()
         };
@@ -162,7 +162,7 @@ fn refresh_tray() {
         (active, tip)
     }) {
         Some(v) => v,
-        None => (0u8, String::from("Skypro")),
+        None => (0u8, String::from("SkyUltra")),
     };
     let dark = system_taskbar_dark();
     let old_icon = TRAY_ICON.load(Ordering::SeqCst);
@@ -738,7 +738,7 @@ fn menu_info() -> MenuInfo {
             open_log: ctx.slot(SLOT_MENU_OPEN_LOG_FILE).to_string(),
             uninstall: ctx.slot_any(&[SLOT_MENU_UNINSTALL, SLOT_UNINSTALL]).to_string(),
             restart: ctx.slot(SLOT_MENU_RESTART).to_string(),
-            exit: if exit_slot.is_empty() { String::from("Skypro") } else { exit_slot.to_string() },
+            exit: if exit_slot.is_empty() { String::from("SkyUltra") } else { exit_slot.to_string() },
             lang: ctx.slot(SLOT_MENU_LANG).to_string(),
             lang_auto: ctx.slot(SLOT_LANG_AUTO).to_string(),
             lang_zh: ctx.slot(SLOT_LANG_ZH).to_string(),
@@ -765,7 +765,7 @@ fn menu_info() -> MenuInfo {
         open_log: String::new(),
         uninstall: String::new(),
         restart: String::new(),
-        exit: String::from("Skypro"),
+        exit: String::from("SkyUltra"),
         lang: String::new(),
         lang_auto: String::new(),
         lang_zh: String::new(),
@@ -1271,7 +1271,7 @@ pub fn ui_thread(rx: mpsc::Sender<()>) {
         }
         dlg::register(hinst);
         let bname = ffi::wide("SkyUltraBridge");
-        let pname = ffi::wide("Skypro");
+        let pname = ffi::wide("SkyUltra");
         let bridge_hwnd = ffi::CreateWindowExW(
             0, bridge_cls.as_ptr(), bname.as_ptr(), 0, 0, 0, 0, 0, 0, 0, hinst, null_mut(),
         );

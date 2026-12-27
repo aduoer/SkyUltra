@@ -1,0 +1,41 @@
+CHECK classifier_hw_pass=PASS verdict=HardwarePass
+CHECK classifier_injected=PASS verdict=SyntheticInjected label=合成注入:INJECTED
+CHECK classifier_injected_owner=PASS label=合成注入:SkyUltra(pid=42)
+CHECK classifier_no_device_primary=PASS verdict=SuspiciousNoDevice
+CHECK classifier_no_device_secondary=PASS verdict=NeutralInfo
+CHECK classifier_user_data=PASS verdict=SuspiciousUserData
+CHECK classifier_non_event=PASS non_event_action
+CHECK verdict_tag_count=PASS count=6
+CHECK synthetic_state_id=PASS hid=1 injected=0
+CHECK format_device_id=PASS 0x1f2a / 0x0
+CHECK format_user_data=PASS 0 / 0xab
+CHECK format_time=PASS 09:05:07.042
+CHECK key_desc=PASS Shift(vk=0x10,sc=0x2A)
+CHECK primary_messages=PASS lbuttondown primary, wheel not
+CHECK trigger_ax_fallback=PASS AX/无事件（未检测到前置键鼠 CGEvent）
+CHECK trigger_pointer_recent=PASS LeftDown ← 硬件HID
+CHECK trigger_pointer_stale=PASS AX/无事件（未检测到前置键鼠 CGEvent）
+CHECK format_event_line=PASS 09:05:07.042 [✅硬件/放行] LeftDown       @ClickPad     win(10,20) scr(100,200)     | 来源=硬件HID                | f41=0 f87=0x1f2a f45=1 f42=0 f7=0 | 判定:放行(硬件事件)
+CHECK format_syslog=PASS 09:05:07.042 [ℹ️系统] 测试
+CHECK resolve_log_path_explicit=PASS x.log
+CHECK resolve_log_path_localappdata=PASS C:\L\SkyUltra/tester\tester_events.log
+CHECK hit_test_toggle=PASS at=(338, 64)
+CHECK hit_test_outside=PASS (-10,-10)
+CHECK hit_test_pad=PASS at=(460, 258)
+CHECK identify_target_pad=PASS ClickPad
+CHECK identify_target_input=PASS InputField
+CHECK identify_target_send=PASS SendButton
+CHECK pad_rel_clamped=PASS rel=(1.0, 0.0)
+CHECK synth_owner_window=PASS SkyUltra(pid=7)
+CHECK valid_pipe_name=PASS prefix check
+CHECK synth_request=PASS {"cmd":"synth_click","x":123,"y":456.5}
+CHECK screenshot_request=PASS {"cmd":"screenshot","rect":"0,0,10,20"}
+CHECK synth_reply=PASS Ok(SynthReply { ok: true, error: None, mode: Some("vhid"), x: Some(10.0), y: Some(20.0), owner_name: Some("SkyUltra.exe"), owner_pid: Some(7) })
+CHECK screenshot_reply=PASS Ok(ScreenshotReply { ok: true, error: None, path: Some("C:\\a.png"), mirror: Some(1), mirror_windows: Some(2) })
+CHECK screenshot_reply_error=PASS Ok(ScreenshotReply { ok: false, error: Some("busy"), path: None, mirror: None, mirror_windows: None })
+CHECK title_zh_on=PASS SkyUltraTester [防截屏开启 · sharingType=none]
+CHECK title_zh_off=PASS SkyUltraTester [允许截屏 · sharingType=readOnly]
+CHECK title_en_on=PASS SkyUltraTester [Anti-capture ON · sharingType=none]
+CHECK title_en_off=PASS SkyUltraTester [Capture allowed · sharingType=readOnly]
+CHECK parse_lang_arg=PASS zh/en/auto
+CHECK resolve_lang=PASS explicit > setting > locale

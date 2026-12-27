@@ -8,7 +8,7 @@
         all-zero placeholder digests before downloading anything.
       - Offline first: uses -LocalZipPath when the file exists, otherwise downloads
         the official release with a 60s timeout.
-      - The %ProgramFiles%\Skypro\driver directory is only created AFTER the archive
+      - The %ProgramFiles%\SkyUltra\driver directory is only created AFTER the archive
         hash is verified.
       - After extraction, x64\interception.dll and install-interception.exe are hashed
         into the manifest (fileHashes). The official v1.0.1 archive ships both of them
@@ -17,7 +17,7 @@
         integrity is anchored by the pinned archive SHA-256 verified earlier. Any
         interception.sys inside the archive, and the installed keyboard.sys / mouse.sys /
         interception.sys under System32\drivers, must be Authenticode Valid.
-      - Records preExistingInterception in %ProgramData%\Skypro\install-manifest.json so
+      - Records preExistingInterception in %ProgramData%\SkyUltra\install-manifest.json so
         uninstall never removes a user's standalone installation.
       - Writes {ok, stage, exitCode, message, ts} atomically to -ResultPath and exits 0/1.
       - Never disables Secure Boot or enables testsigning.
@@ -104,17 +104,17 @@ function Confirm-RecordableSignature {
 
 function Write-ManifestFile {
     param([System.Collections.IDictionary]$Manifest)
-    if (-not (Test-Path -LiteralPath $SkyproProgramData)) {
-        New-Item -ItemType Directory -Path $SkyproProgramData -Force | Out-Null
+    if (-not (Test-Path -LiteralPath $SkyUltraProgramData)) {
+        New-Item -ItemType Directory -Path $SkyUltraProgramData -Force | Out-Null
     }
     $manifestTmp = $ManifestPath + '.tmp'
     Set-Content -LiteralPath $manifestTmp -Value ($Manifest | ConvertTo-Json -Depth 4) -Encoding UTF8
     Move-Item -LiteralPath $manifestTmp -Destination $ManifestPath -Force
 }
 
-$SkyproProgramData = Join-Path $env:ProgramData 'Skypro'
-$ManifestPath = Join-Path $SkyproProgramData 'install-manifest.json'
-$InstallDir = Join-Path $env:ProgramFiles 'Skypro\driver'
+$SkyUltraProgramData = Join-Path $env:ProgramData 'SkyUltra'
+$ManifestPath = Join-Path $SkyUltraProgramData 'install-manifest.json'
+$InstallDir = Join-Path $env:ProgramFiles 'SkyUltra\driver'
 $DriverVersion = 'v1.0.1'
 
 # Detect a pre-existing Interception installation before changing anything.
@@ -135,7 +135,7 @@ $zipToUse = ''
 $actualHash = ''
 
 try {
-    # %ProgramData%\Skypro may be created early (result/manifest live there).
+    # %ProgramData%\SkyUltra may be created early (result/manifest live there).
     if (-not [string]::IsNullOrWhiteSpace($ResultPath)) {
         $resultDir = Split-Path -Path $ResultPath -Parent
         if ($resultDir -and -not (Test-Path -LiteralPath $resultDir)) {
@@ -177,8 +177,8 @@ try {
     }
     Write-Host "SHA-256 verified: $actualHash"
 
-    # Only after the archive hash is verified may %ProgramFiles%\Skypro\driver be created.
-    $tempExtract = Join-Path $env:TEMP ('skypro-vhid-' + [Guid]::NewGuid().ToString('N'))
+    # Only after the archive hash is verified may %ProgramFiles%\SkyUltra\driver be created.
+    $tempExtract = Join-Path $env:TEMP ('skyultra-vhid-' + [Guid]::NewGuid().ToString('N'))
     $script:Stage = 'extract'
     Expand-Archive -LiteralPath $zipToUse -DestinationPath $tempExtract -Force
 

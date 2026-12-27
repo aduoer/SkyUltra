@@ -27,8 +27,8 @@ pub const PROBE_JSON_CAP: usize = 4096;
 /// Background wait for the elevated PowerShell process (gap-remediation §5.2-B).
 pub const RESULT_WAIT_TIMEOUT_MS: u32 = 120_000;
 
-pub const DEFAULT_INSTALL_RESULT_PATH: &str = r"C:\ProgramData\Skypro\install-result.json";
-pub const DEFAULT_UNINSTALL_RESULT_PATH: &str = r"C:\ProgramData\Skypro\uninstall-result.json";
+pub const DEFAULT_INSTALL_RESULT_PATH: &str = r"C:\ProgramData\SkyUltra\install-result.json";
+pub const DEFAULT_UNINSTALL_RESULT_PATH: &str = r"C:\ProgramData\SkyUltra\uninstall-result.json";
 
 /// Stage index 0 = unknown / no result file.
 pub const STAGE_UNKNOWN: i32 = 0;
@@ -661,10 +661,10 @@ mod tests {
 
     #[test]
     fn driver_extract_result_path_quoted_and_unquoted() {
-        let a = r#"-NoProfile -File "C:\a b\install_vhid.ps1" -ExpectedSha256 AB -ResultPath "C:\ProgramData\Skypro\install-result.json""#;
+        let a = r#"-NoProfile -File "C:\a b\install_vhid.ps1" -ExpectedSha256 AB -ResultPath "C:\ProgramData\SkyUltra\install-result.json""#;
         assert_eq!(
             extract_result_path(a),
-            Some(r"C:\ProgramData\Skypro\install-result.json".to_string())
+            Some(r"C:\ProgramData\SkyUltra\install-result.json".to_string())
         );
         let b = "-NoProfile -File x.ps1 -resultpath /tmp/r.json -Other 1";
         assert_eq!(extract_result_path(b), Some("/tmp/r.json".to_string()));

@@ -141,7 +141,7 @@ pub fn push_all(snap: &Snapshot, sys_lang: i32) {
 
 // ---- header (slots 0..=3) ----
 fn push_header(snap: &Snapshot, l: i32) {
-    bridge::set_text(SLOT_TITLE, "Skypro");
+    bridge::set_text(SLOT_TITLE, "SkyUltra");
     bridge::set_text(SLOT_VERSION, APP_VERSION);
     if !snap.disclaimer_accepted {
         put(l, SLOT_SUBTITLE, "请阅读并确认使用声明", "Review disclaimer to continue");
@@ -178,7 +178,7 @@ fn push_disclaimer(snap: &Snapshot, l: i32) {
         l,
         SLOT_DISCLAIMER_BODY,
         "本软件不针对任何特定软件或平台，仅在 Windows 系统边界提供更底层的通用画面获取与内核虚拟点击输入能力。",
-        "Skypro does not target any specific third-party software or platform. It only provides lower-level general-purpose screen mirroring and kernel HID input at the Windows boundary.",
+        "SkyUltra does not target any specific third-party software or platform. It only provides lower-level general-purpose screen mirroring and kernel HID input at the Windows boundary.",
     );
     put(
         l,
@@ -233,7 +233,7 @@ fn push_gate_rows(snap: &Snapshot, l: i32) {
             l,
             SLOT_ROW1_SUB,
             "点右侧授权，可把图标直接拖进列表",
-            "Click Grant, or drag Skypro in",
+            "Click Grant, or drag SkyUltra in",
         );
     }
     put(l, SLOT_ROW1_ACTION, "去授权", "Grant");
@@ -400,12 +400,12 @@ fn tray_tip(l: i32, zh: &str, en: &str) -> String {
 fn push_menu(snap: &Snapshot, l: i32, sys_lang: i32) {
     let ready = snap.ready();
     let tray_state = core::compute_tray_state(ready, snap.mirror_on, snap.vhid_on);
-    let full_zh = "Skypro 全部保护中（左键展开 · 右键菜单）";
-    let full_en = "Skypro Fully Active (Left-click panel · Right-click menu)";
-    let partial_zh = "Skypro 部分保护中（左键展开 · 右键菜单）";
-    let partial_en = "Skypro Partially Active (Left-click panel · Right-click menu)";
-    let idle_zh = "Skypro（左键打开面板 · 右键菜单）";
-    let idle_en = "Skypro (Left-click panel · Right-click menu)";
+    let full_zh = "SkyUltra 全部保护中（左键展开 · 右键菜单）";
+    let full_en = "SkyUltra Fully Active (Left-click panel · Right-click menu)";
+    let partial_zh = "SkyUltra 部分保护中（左键展开 · 右键菜单）";
+    let partial_en = "SkyUltra Partially Active (Left-click panel · Right-click menu)";
+    let idle_zh = "SkyUltra（左键打开面板 · 右键菜单）";
+    let idle_en = "SkyUltra (Left-click panel · Right-click menu)";
     let full = tray_tip(l, full_zh, full_en);
     let partial = tray_tip(l, partial_zh, partial_en);
     let idle = tray_tip(l, idle_zh, idle_en);
@@ -433,7 +433,7 @@ fn push_menu(snap: &Snapshot, l: i32, sys_lang: i32) {
     put(l, SLOT_LOG_FOLDER, "打开日志目录", "Open Log Folder");
     put(l, SLOT_COPY_PIPE, "复制控制管道", "Copy Control Pipe");
     put(l, SLOT_UNINSTALL, "一键卸载内核驱动…", "Uninstall Kernel Driver…");
-    put(l, SLOT_OVERFLOW_QUIT, "退出 Skypro", "Quit Skypro");
+    put(l, SLOT_OVERFLOW_QUIT, "退出 SkyUltra", "Quit SkyUltra");
 }
 
 // ---- toasts (slots 71..=74) ----
@@ -465,13 +465,13 @@ fn push_menu_items(snap: &Snapshot, l: i32) {
     put(l, SLOT_MENU_REFRESH, "刷新状态", "Refresh Status");
     put(l, SLOT_MENU_DISCLAIMER, "免责声明", "Disclaimer");
     put(l, SLOT_MENU_AUTO_UPDATE, "自动检查更新", "Auto Check Updates");
-    put(l, SLOT_MENU_TEST_PANEL_OPEN, "打开测试面板 (SkyproTester)", "Open Test Lab (SkyproTester)");
+    put(l, SLOT_MENU_TEST_PANEL_OPEN, "打开测试面板 (SkyUltraTester)", "Open Test Lab (SkyUltraTester)");
     put(l, SLOT_MENU_TEST_PANEL_CLOSE, "关闭测试面板", "Close Test Lab");
     put(l, SLOT_MENU_COPY_LOGS, "复制运行日志", "Copy Logs");
     put(l, SLOT_MENU_OPEN_LOG_FILE, "打开日志文件", "Open Log File");
     put(l, SLOT_MENU_UNINSTALL, "一键卸载内核驱动…", "Uninstall Kernel Driver…");
-    put(l, SLOT_MENU_RESTART, "重启 Skypro", "Restart Skypro");
-    put(l, SLOT_MENU_EXIT, "退出 Skypro", "Quit Skypro");
+    put(l, SLOT_MENU_RESTART, "重启 SkyUltra", "Restart SkyUltra");
+    put(l, SLOT_MENU_EXIT, "退出 SkyUltra", "Quit SkyUltra");
     put(l, SLOT_MENU_LANG, "语言", "Language");
 }
 
@@ -480,14 +480,14 @@ fn push_dialog(l: i32) {
     put(
         l,
         SLOT_DLG_UNINSTALL_TITLE,
-        "确认卸载 Skypro 内核驱动组件？",
-        "Uninstall Skypro Kernel Driver Components?",
+        "确认卸载 SkyUltra 内核驱动组件？",
+        "Uninstall SkyUltra Kernel Driver Components?",
     );
     put(
         l,
         SLOT_DLG_UNINSTALL_BODY,
-        "将停用并清理 Skypro 安装的驱动组件：\n• Skypro 的随机 UUID 与历史 LaunchDaemon 后台服务\n• 安装期 UUID 支持目录、桥接程序、Socket 与守护日志\n• 若 Karabiner 虚拟 HID 驱动由 Skypro 安装，将一并停用并卸载；若检测到已有独立 Karabiner 安装，则会保留\n\n卸载后 Skypro 将锁定功能，直到重新安装内核驱动。",
-        "This will deactivate and remove the driver components installed by Skypro:\n• Skypro's UUID & legacy LaunchDaemons\n• UUID support directory, bridge binary, socket, and daemon logs\n• Karabiner-VirtualHIDDevice is deactivated and removed only if Skypro installed it; an existing standalone Karabiner installation is preserved\n\nSkypro will lock until the kernel driver is reinstalled.",
+        "将停用并清理 SkyUltra 安装的驱动组件：\n• SkyUltra 的随机 UUID 与历史 LaunchDaemon 后台服务\n• 安装期 UUID 支持目录、桥接程序、Socket 与守护日志\n• 若 Karabiner 虚拟 HID 驱动由 SkyUltra 安装，将一并停用并卸载；若检测到已有独立 Karabiner 安装，则会保留\n\n卸载后 SkyUltra 将锁定功能，直到重新安装内核驱动。",
+        "This will deactivate and remove the driver components installed by SkyUltra:\n• SkyUltra's UUID & legacy LaunchDaemons\n• UUID support directory, bridge binary, socket, and daemon logs\n• Karabiner-VirtualHIDDevice is deactivated and removed only if SkyUltra installed it; an existing standalone Karabiner installation is preserved\n\nSkyUltra will lock until the kernel driver is reinstalled.",
     );
     put(l, SLOT_DLG_CONFIRM, "确认卸载", "Uninstall");
     put(l, SLOT_DLG_CANCEL, "取消", "Cancel");

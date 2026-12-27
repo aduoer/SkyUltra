@@ -4,13 +4,13 @@
     Safely uninstalls SkyUltra's Windows kernel virtual HID driver artifacts.
 .DESCRIPTION
     Strict "No False Kills" compliance:
-      - Stops SkyproHIDBridge if running.
-      - Reads %ProgramData%\Skypro\install-manifest.json.
+      - Stops SkyUltraHIDBridge if running.
+      - Reads %ProgramData%\SkyUltra\install-manifest.json.
       - ONLY uninstalls Interception when SkyUltra originally installed it
         (preExistingInterception == false). Never breaks a user's existing driver.
-      - Removes only driver artifacts: %ProgramFiles%\Skypro\driver, the install
+      - Removes only driver artifacts: %ProgramFiles%\SkyUltra\driver, the install
         manifest, and leftover keyboard/mouse services owned by Interception.
-      - NEVER touches SkyUltra preference values under HKCU:\Software\Skypro
+      - NEVER touches SkyUltra preference values under HKCU:\Software\SkyUltra
         (LanguageSetting, ControlPipePath, DisclaimerAcceptedVersion, MirrorEnabled,
         InputMode).
 
@@ -81,9 +81,9 @@ function Remove-InterceptionService {
     }
 }
 
-$SkyproProgramData = Join-Path $env:ProgramData 'Skypro'
-$ManifestPath = Join-Path $SkyproProgramData 'install-manifest.json'
-$InstallDir = Join-Path $env:ProgramFiles 'Skypro\driver'
+$SkyUltraProgramData = Join-Path $env:ProgramData 'SkyUltra'
+$ManifestPath = Join-Path $SkyUltraProgramData 'install-manifest.json'
+$InstallDir = Join-Path $env:ProgramFiles 'SkyUltra\driver'
 # Default to "preserve" when ownership cannot be proven.
 $preExisting = $true
 
@@ -96,7 +96,7 @@ try {
     }
 
     $script:Stage = 'stop-process'
-    Get-Process -Name 'SkyproHIDBridge' -ErrorAction SilentlyContinue |
+    Get-Process -Name 'SkyUltraHIDBridge' -ErrorAction SilentlyContinue |
         Stop-Process -Force -ErrorAction SilentlyContinue
 
     $script:Stage = 'read-manifest'
@@ -120,7 +120,7 @@ try {
                 if ($candidateDir -and $expectedDir -and ($candidateDir -ieq $expectedDir)) {
                     $InstallDir = $candidateDir
                 } else {
-                    Write-Warning ("Manifest installDir '" + $manifestDir + "' is not the expected Skypro driver directory; ignoring it.")
+                    Write-Warning ("Manifest installDir '" + $manifestDir + "' is not the expected SkyUltra driver directory; ignoring it.")
                 }
             }
         }

@@ -1,6 +1,6 @@
 //! WP-C: control named pipe server + helper exports for `cmd.rt`.
 //!
-//! The server listens on `\\.\pipe\skypro-<uuid>` (name supplied by Rattle via
+//! The server listens on `\\.\pipe\skyultra-<uuid>` (name supplied by Rattle via
 //! `wb_pipe_start`). The DACL is built from an SDDL string that grants full
 //! access to SYSTEM and the current user SID only, and `PIPE_REJECT_REMOTE_CLIENTS`
 //! keeps remote callers out. Each connected client gets a worker thread that

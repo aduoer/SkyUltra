@@ -11,7 +11,7 @@ use crate::pipe_client;
 static SHOT_RESULTS: Mutex<Vec<ShotResult>> = Mutex::new(Vec::new());
 
 pub struct ShotResult {
-    pub via_skypro: bool,
+    pub via_skyultra: bool,
     pub mirror: Option<i64>,
     pub mirror_windows: Option<i64>,
     pub bitmap: Option<LoadedBitmap>,
@@ -88,7 +88,7 @@ pub fn capture_window(hwnd: Hwnd, pipe: Option<&str>) -> ShotResult {
     let got = unsafe { ffi::GetWindowRect(hwnd, &mut rect) };
     if got == 0 {
         return ShotResult {
-            via_skypro: false,
+            via_skyultra: false,
             mirror: None,
             mirror_windows: None,
             bitmap: None,
@@ -108,7 +108,7 @@ pub fn capture_window(hwnd: Hwnd, pipe: Option<&str>) -> ShotResult {
                         match ffi::gdiplus_load_image_file(path) {
                             Ok(bmp) => {
                                 return ShotResult {
-                                    via_skypro: true,
+                                    via_skyultra: true,
                                     mirror: reply.mirror,
                                     mirror_windows: reply.mirror_windows,
                                     bitmap: Some(bmp),
@@ -132,14 +132,14 @@ pub fn capture_window(hwnd: Hwnd, pipe: Option<&str>) -> ShotResult {
 
     match local_capture(&rect) {
         Ok(bmp) => ShotResult {
-            via_skypro: false,
+            via_skyultra: false,
             mirror: None,
             mirror_windows: None,
             bitmap: Some(bmp),
             error: pipe_error,
         },
         Err(local_err) => ShotResult {
-            via_skypro: false,
+            via_skyultra: false,
             mirror: None,
             mirror_windows: None,
             bitmap: None,
@@ -213,15 +213,15 @@ mod tests {
         let hwnd = unsafe { ffi::FindWindowW(crate::ffi::to_wide("NoSuchSkyTesterWindow").as_ptr(), std::ptr::null()) };
         assert_eq!(hwnd, 0);
         // With no window, GetWindowRect fails and the result carries an error.
-        let res = capture_window(hwnd, Some("\\\\.\\pipe\\skypro-test-missing"));
-        assert!(!res.via_skypro);
+        let res = capture_window(hwnd, Some("\\\\.\\pipe\\skyultra-test-missing"));
+        assert!(!res.via_skyultra);
         assert!(res.error.is_some());
     }
 
     #[test]
     fn hint_mirror_flags() {
         let base = ShotResult {
-            via_skypro: true,
+            via_skyultra: true,
             mirror: Some(0),
             mirror_windows: Some(2),
             bitmap: None,

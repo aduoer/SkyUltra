@@ -1,9 +1,9 @@
 """Extract the x64 Interception API dll from the pinned archive into dist/driver/.
 
 The app loads `interception.dll` at runtime through the PR17 search order
-(exe dir -> exe dir\\driver -> %ProgramFiles%\\Skypro\\driver -> System32 ->
+(exe dir -> exe dir\\driver -> %ProgramFiles%\\SkyUltra\\driver -> System32 ->
 bare name). dist/ only shipped the zip, so a machine where the driver was
-installed without the Skypro script (no %ProgramFiles%\\Skypro\\driver, no
+installed without the SkyUltra script (no %ProgramFiles%\\SkyUltra\\driver, no
 copy in the exe directory) could not find the dll even though the kernel
 driver services were RUNNING. This step puts the x64 dll next to the package
 so `dist\\driver\\interception.dll` is always found by candidate #2.

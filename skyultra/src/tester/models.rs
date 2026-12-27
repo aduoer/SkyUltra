@@ -365,9 +365,9 @@ impl SynthOwner {
 pub fn synth_owner_from_mode(mode: &str) -> String {
     let trimmed = mode.trim();
     if trimmed.is_empty() {
-        "Skypro".to_string()
+        "SkyUltra".to_string()
     } else {
-        format!("Skypro({})", trimmed)
+        format!("SkyUltra({})", trimmed)
     }
 }
 
@@ -526,8 +526,8 @@ mod tests {
         std::thread::sleep(std::time::Duration::from_millis(5));
         assert_eq!(owner.active(Instant::now()), None);
         assert!(owner.expired(Instant::now()));
-        assert_eq!(synth_owner_from_mode("vhid"), "Skypro(vhid)");
-        assert_eq!(synth_owner_from_mode(""), "Skypro");
+        assert_eq!(synth_owner_from_mode("vhid"), "SkyUltra(vhid)");
+        assert_eq!(synth_owner_from_mode(""), "SkyUltra");
     }
 
     #[test]

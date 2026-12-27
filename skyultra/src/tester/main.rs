@@ -22,12 +22,12 @@ mod window;
 use std::path::{Path, PathBuf};
 
 const SINGLE_INSTANCE_MUTEX: &str = "Local\\SkyUltraTesterSingleInstance";
-const REG_SUBKEY: &str = "Software\\Skypro";
+const REG_SUBKEY: &str = "Software\\SkyUltra";
 const REG_LANG_VALUE: &str = "LanguageSetting";
 const REG_PIPE_VALUE: &str = "ControlPipePath";
-const ENV_PARENT_PID: &str = "SKYPRO_PARENT_PID";
-const ENV_CONTROL_PIPE: &str = "SKYPRO_CONTROL_PIPE";
-const ENV_E2E_LOG: &str = "SKYPRO_E2E_TARGET_LOG";
+const ENV_PARENT_PID: &str = "SKYULTRA_PARENT_PID";
+const ENV_CONTROL_PIPE: &str = "SKYULTRA_CONTROL_PIPE";
+const ENV_E2E_LOG: &str = "SKYULTRA_E2E_TARGET_LOG";
 const ENV_E2E_LOG_ALT: &str = "SKYDRIVER_E2E_TARGET_LOG";
 const EXIT_OK: i32 = 0;
 const EXIT_CHECK_FAILED: i32 = 1;
@@ -262,12 +262,12 @@ fn self_test() -> (Vec<String>, i32) {
         inj.verdict == Verdict::SyntheticInjected && inj.verdict.tag() == "🚨合成/告警",
         &format!("verdict={:?} label={}", inj.verdict, inj.source_label),
     );
-    let inj_owner = classify(0x1, 0, 0, true, Some(("Skypro", Some(42))));
+    let inj_owner = classify(0x1, 0, 0, true, Some(("SkyUltra", Some(42))));
     check(
         &mut lines,
         "classifier_injected_owner",
         inj_owner.verdict == Verdict::SyntheticInjected
-            && inj_owner.source_label.contains("Skypro(pid=42)"),
+            && inj_owner.source_label.contains("SkyUltra(pid=42)"),
         &format!("label={}", inj_owner.source_label),
     );
     let no_dev = classify(0, 0, 0, true, None);
@@ -415,7 +415,7 @@ fn self_test() -> (Vec<String>, i32) {
     check(
         &mut lines,
         "resolve_log_path_localappdata",
-        lp2.ends_with("Skypro/tester/tester_events.log") || lp2.ends_with("Skypro\\tester\\tester_events.log"),
+        lp2.ends_with("SkyUltra/tester/tester_events.log") || lp2.ends_with("SkyUltra\\tester\\tester_events.log"),
         &lp2.display().to_string(),
     );
 
@@ -471,7 +471,7 @@ fn self_test() -> (Vec<String>, i32) {
     // --- synth owner --------------------------------------------------------
     let now = std::time::Instant::now();
     let owner = SynthOwner {
-        label: "Skypro".to_string(),
+        label: "SkyUltra".to_string(),
         pid: Some(7),
         expires_at: now + std::time::Duration::from_secs(5),
     };
@@ -480,7 +480,7 @@ fn self_test() -> (Vec<String>, i32) {
     check(
         &mut lines,
         "synth_owner_window",
-        matches!(active_now, Some(("Skypro", Some(7)))) && expired_later,
+        matches!(active_now, Some(("SkyUltra", Some(7)))) && expired_later,
         &owner.describe(),
     );
 
@@ -488,7 +488,7 @@ fn self_test() -> (Vec<String>, i32) {
     check(
         &mut lines,
         "valid_pipe_name",
-        pipe_client::valid_pipe_name("\\\\.\\pipe\\skypro-abc")
+        pipe_client::valid_pipe_name("\\\\.\\pipe\\skyultra-abc")
             && !pipe_client::valid_pipe_name("C:\\pipe\\x")
             && !pipe_client::valid_pipe_name("\\\\.\\pipe\\"),
         "prefix check",
@@ -508,12 +508,12 @@ fn self_test() -> (Vec<String>, i32) {
         &sreq,
     );
     let sr = pipe_client::parse_synth_reply(
-        "{\"ok\":true,\"x\":10,\"y\":20,\"mode\":\"vhid\",\"pid\":7,\"processName\":\"Skypro.exe\"}",
+        "{\"ok\":true,\"x\":10,\"y\":20,\"mode\":\"vhid\",\"pid\":7,\"processName\":\"SkyUltra.exe\"}",
     );
     check(
         &mut lines,
         "synth_reply",
-        matches!(&sr, Ok(r) if r.ok && r.mode.as_deref() == Some("vhid") && r.owner_name.as_deref() == Some("Skypro.exe") && r.owner_pid == Some(7)),
+        matches!(&sr, Ok(r) if r.ok && r.mode.as_deref() == Some("vhid") && r.owner_name.as_deref() == Some("SkyUltra.exe") && r.owner_pid == Some(7)),
         &format!("{:?}", sr),
     );
     let ssr = pipe_client::parse_screenshot_reply(
@@ -539,25 +539,25 @@ fn self_test() -> (Vec<String>, i32) {
     check(
         &mut lines,
         "title_zh_on",
-        zh.window_title(true) == "SkyproTester [防截屏开启 · sharingType=none]",
+        zh.window_title(true) == "SkyUltraTester [防截屏开启 · sharingType=none]",
         &zh.window_title(true),
     );
     check(
         &mut lines,
         "title_zh_off",
-        zh.window_title(false) == "SkyproTester [允许截屏 · sharingType=readOnly]",
+        zh.window_title(false) == "SkyUltraTester [允许截屏 · sharingType=readOnly]",
         &zh.window_title(false),
     );
     check(
         &mut lines,
         "title_en_on",
-        en.window_title(true) == "SkyproTester [Anti-capture ON · sharingType=none]",
+        en.window_title(true) == "SkyUltraTester [Anti-capture ON · sharingType=none]",
         &en.window_title(true),
     );
     check(
         &mut lines,
         "title_en_off",
-        en.window_title(false) == "SkyproTester [Capture allowed · sharingType=readOnly]",
+        en.window_title(false) == "SkyUltraTester [Capture allowed · sharingType=readOnly]",
         &en.window_title(false),
     );
     check(
@@ -665,7 +665,7 @@ mod tests {
             "--parent-pid",
             "1234",
             "--control-pipe",
-            "\\\\.\\pipe\\skypro-x",
+            "\\\\.\\pipe\\skyultra-x",
             "--smoke-test",
             "--out",
             "o.txt",
@@ -673,7 +673,7 @@ mod tests {
         .expect("parse ok");
         assert_eq!(c.lang.as_deref(), Some("en"));
         assert_eq!(c.parent_pid, Some(1234));
-        assert_eq!(c.control_pipe.as_deref(), Some("\\\\.\\pipe\\skypro-x"));
+        assert_eq!(c.control_pipe.as_deref(), Some("\\\\.\\pipe\\skyultra-x"));
         assert!(c.smoke_test);
         assert!(!c.self_test);
         assert_eq!(c.out.as_deref(), Some("o.txt"));

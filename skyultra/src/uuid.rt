@@ -1,27 +1,27 @@
 #![dialect(Rust)]
 // uuid.rt - Pipe / log UUID persistence and resolution (WP-A, G-31/G-32).
 // Ported from reference Skypro.Core/Common/UuidStorage.cs:
-//   HKCU\Software\Skypro values ControlPipeUUID / BridgePipeUUID / LogDirUUID / LogFileUUID.
+//   HKCU\Software\SkyUltra values ControlPipeUUID / BridgePipeUUID / LogDirUUID / LogFileUUID.
 //   Existing value is reused when len >= 16 and contains neither '\' nor '/'.
-//   Env overrides SKYPRO_CONTROL_PIPE / SKYPRO_BRIDGE_PIPE must start with "\\.\pipe\"
-//   (case-insensitive) or the default "\\.\pipe\skypro-<uuid>" / "\\.\pipe\skypro-vhid-<uuid>"
-//   is used.  Log file lives at %LOCALAPPDATA%\Skypro\<LogDirUUID>\<LogFileUUID>.log.
+//   Env overrides SKYULTRA_CONTROL_PIPE / SKYULTRA_BRIDGE_PIPE must start with "\\.\pipe\"
+//   (case-insensitive) or the default "\\.\pipe\skyultra-<uuid>" / "\\.\pipe\skyultra-vhid-<uuid>"
+//   is used.  Log file lives at %LOCALAPPDATA%\SkyUltra\<LogDirUUID>\<LogFileUUID>.log.
 
 use crate::bridge;
 use std::sync::atomic::{AtomicU32, Ordering};
 
-pub const REG_KEY: &str = "Software\\Skypro";
+pub const REG_KEY: &str = "Software\\SkyUltra";
 pub const VAL_CONTROL_PIPE: &str = "ControlPipeUUID";
 pub const VAL_BRIDGE_PIPE: &str = "BridgePipeUUID";
 pub const VAL_LOG_DIR: &str = "LogDirUUID";
 pub const VAL_LOG_FILE: &str = "LogFileUUID";
 
-pub const ENV_CONTROL_PIPE: &str = "SKYPRO_CONTROL_PIPE";
-pub const ENV_BRIDGE_PIPE: &str = "SKYPRO_BRIDGE_PIPE";
+pub const ENV_CONTROL_PIPE: &str = "SKYULTRA_CONTROL_PIPE";
+pub const ENV_BRIDGE_PIPE: &str = "SKYULTRA_BRIDGE_PIPE";
 
 pub const PIPE_PREFIX: &str = "\\\\.\\pipe\\";
-pub const CONTROL_PIPE_PREFIX: &str = "\\\\.\\pipe\\skypro-";
-pub const BRIDGE_PIPE_PREFIX: &str = "\\\\.\\pipe\\skypro-vhid-";
+pub const CONTROL_PIPE_PREFIX: &str = "\\\\.\\pipe\\skyultra-";
+pub const BRIDGE_PIPE_PREFIX: &str = "\\\\.\\pipe\\skyultra-vhid-";
 
 static GUID_COUNTER: AtomicU32 = AtomicU32::new(1);
 
@@ -103,7 +103,7 @@ pub fn log_file_path(local_app_data: &str, log_dir_uuid: &str, log_file_uuid: &s
         end -= 1;
     }
     let base = &local_app_data[..end];
-    format!("{}\\Skypro\\{}\\{}.log", base, log_dir_uuid, log_file_uuid)
+    format!("{}\\SkyUltra\\{}\\{}.log", base, log_dir_uuid, log_file_uuid)
 }
 
 fn splitmix64(x: &mut u64) -> u64 {
@@ -259,14 +259,14 @@ pub fn self_test() -> (i32, i32) {
     }
 
     total += 1;
-    if pipe_override_valid("\\\\.\\pipe\\skypro-test")
+    if pipe_override_valid("\\\\.\\pipe\\skyultra-test")
         && pipe_override_valid("\\\\.\\PIPE\\custom")
         && pipe_override_valid("\\\\.\\pipe\\")
     {
         passed += 1;
     }
     total += 1;
-    if !pipe_override_valid("skypro-pipe") && !pipe_override_valid("\\\\.\\pip") && !pipe_override_valid("") {
+    if !pipe_override_valid("skyultra-pipe") && !pipe_override_valid("\\\\.\\pip") && !pipe_override_valid("") {
         passed += 1;
     }
 
@@ -278,13 +278,13 @@ pub fn self_test() -> (i32, i32) {
     }
     total += 1;
     if resolve_pipe_name(Some("C:\\bad"), "uuid-1234567890", CONTROL_PIPE_PREFIX)
-        == "\\\\.\\pipe\\skypro-uuid-1234567890"
+        == "\\\\.\\pipe\\skyultra-uuid-1234567890"
     {
         passed += 1;
     }
     total += 1;
     if resolve_pipe_name(None, "abc1234567890xyz", BRIDGE_PIPE_PREFIX)
-        == "\\\\.\\pipe\\skypro-vhid-abc1234567890xyz"
+        == "\\\\.\\pipe\\skyultra-vhid-abc1234567890xyz"
     {
         passed += 1;
     }
@@ -302,13 +302,13 @@ pub fn self_test() -> (i32, i32) {
 
     total += 1;
     if log_file_path("C:\\Users\\me\\AppData\\Local", "diruuid", "fileuuid")
-        == "C:\\Users\\me\\AppData\\Local\\Skypro\\diruuid\\fileuuid.log"
+        == "C:\\Users\\me\\AppData\\Local\\SkyUltra\\diruuid\\fileuuid.log"
     {
         passed += 1;
     }
     total += 1;
     if log_file_path("C:\\Users\\me\\AppData\\Local\\", "diruuid", "fileuuid")
-        == "C:\\Users\\me\\AppData\\Local\\Skypro\\diruuid\\fileuuid.log"
+        == "C:\\Users\\me\\AppData\\Local\\SkyUltra\\diruuid\\fileuuid.log"
     {
         passed += 1;
     }

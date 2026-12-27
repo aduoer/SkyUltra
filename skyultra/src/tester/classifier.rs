@@ -250,9 +250,9 @@ mod tests {
 
     #[test]
     fn injected_pid_label() {
-        let c = classify(0x1, 0x1234, 0, true, Some(("Skypro", Some(4321))));
+        let c = classify(0x1, 0x1234, 0, true, Some(("SkyUltra", Some(4321))));
         assert_eq!(c.verdict, Verdict::SyntheticInjected);
-        assert_eq!(c.source_label, "合成注入:Skypro(pid=4321)");
+        assert_eq!(c.source_label, "合成注入:SkyUltra(pid=4321)");
         assert_eq!(c.source_verdict, "告警(f41!=0)");
         assert_eq!(c.verdict.tag(), "🚨合成/告警");
     }

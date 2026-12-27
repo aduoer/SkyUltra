@@ -18,7 +18,7 @@ use std::sync::atomic::{AtomicBool, AtomicIsize, Ordering};
 use std::sync::Mutex;
 
 const TOAST_CLASS: &str = "SkyUltraToast";
-const TOAST_WINDOW_NAME: &str = "SkyproToast";
+const TOAST_WINDOW_NAME: &str = "SkyUltraToast";
 const TOAST_H: i32 = 36;
 const TOAST_RADIUS: i32 = 10;
 const TOAST_TIMER_ID: usize = 7;

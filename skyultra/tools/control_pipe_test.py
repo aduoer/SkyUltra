@@ -2,12 +2,12 @@
 """WP-C control-pipe test client for SkyUltra.
 
 Connects to the named pipe published by SkyUltra (ControlPipePath under the
-test registry key, or SKYPRO_CONTROL_PIPE / --pipe), sends one JSON line per
+test registry key, or SKYULTRA_CONTROL_PIPE / --pipe), sends one JSON line per
 request and prints the reply line.  Covers the 7 commands of
 docs/spec/03-control-api.md plus protocol error cases.
 
 Usage:
-  python tools/control_pipe_test.py [--pipe \\\\.\\pipe\\skypro-...] [--reg-key Software\\SkyproWpCTest] [--raw]
+  python tools/control_pipe_test.py [--pipe \\\\.\\pipe\\skyultra-...] [--reg-key Software\\SkyUltraWpCTest] [--raw]
 """
 import argparse
 import ctypes
@@ -77,7 +77,7 @@ def exchange(name, line):
 def discover_pipe(args):
     if args.pipe:
         return args.pipe
-    env = os.environ.get("SKYPRO_CONTROL_PIPE")
+    env = os.environ.get("SKYULTRA_CONTROL_PIPE")
     if env:
         return env
     try:
@@ -88,7 +88,7 @@ def discover_pipe(args):
                 return val
     except OSError as e:
         print("registry lookup failed (%s): %s" % (args.reg_key, e), file=sys.stderr)
-    raise SystemExit("cannot discover control pipe; pass --pipe or set SKYPRO_CONTROL_PIPE")
+    raise SystemExit("cannot discover control pipe; pass --pipe or set SKYULTRA_CONTROL_PIPE")
 
 
 class Runner:
@@ -153,7 +153,7 @@ def is_err(o, text=None):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--pipe", default=None)
-    ap.add_argument("--reg-key", default=r"Software\SkyproWpCTest")
+    ap.add_argument("--reg-key", default=r"Software\SkyUltraWpCTest")
     ap.add_argument("--raw", action="store_true", help="do not parse replies, just print")
     args = ap.parse_args()
     pipe = discover_pipe(args)
@@ -172,7 +172,7 @@ def main():
             return False, "missing fields %s" % miss
         if not is_ok(o):
             return False, "ok != true"
-        if o["platform"] != "windows" or o["socket"] != o["pipe"] or not o["socket"].startswith("\\\\.\\pipe\\skypro-"):
+        if o["platform"] != "windows" or o["socket"] != o["pipe"] or not o["socket"].startswith("\\\\.\\pipe\\skyultra-"):
             return False, "platform/socket/pipe"
         if not isinstance(o["pid"], int) or o["pid"] <= 0:
             return False, "pid"

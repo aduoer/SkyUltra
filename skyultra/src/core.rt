@@ -12,7 +12,9 @@ use crate::json::{JsonValue, obj_get, parse};
 pub const ABI_VERSION: i32 = 3932256;
 /// Windows 10 2004 (G-07 row 1 capture prerequisite).
 pub const MIN_OS_BUILD: i32 = 19041;
-pub const REG_KEY_DEFAULT: &str = "Software\\Skypro";
+pub const REG_KEY_DEFAULT: &str = "Software\\SkyUltra";
+/// Legacy (pre-rename) preference key, read once to migrate old prefs.
+pub const LEGACY_REG_KEY_DEFAULT: &str = "Software\\Skypro";
 
 // WbState.flags bits (wp0-contracts §5).
 pub const FLAG_VHID_SWALLOW: u32 = 1;

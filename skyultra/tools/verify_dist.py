@@ -191,7 +191,7 @@ def main(argv):
 
     # 4b. x64 interception.dll next to the package (winbridge vhid probe loads
     #     `exe dir\driver\interception.dll`; without it a machine whose driver was
-    #     installed outside the Skypro script never reaches the Interception backend).
+    #     installed outside the SkyUltra script never reaches the Interception backend).
     dll_dst = os.path.join(dist, "driver", "interception.dll")
     if not os.path.isfile(dll_dst):
         check(False, "missing dist/driver/interception.dll")

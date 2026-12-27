@@ -602,7 +602,7 @@ fn on_shot_results(st: &mut AppState) {
                 unsafe { ffi::DeleteObject(old) };
             }
             st.shot = Some((bmp.hbitmap, bmp.width, bmp.height));
-            let hint = if r.via_skypro {
+            let hint = if r.via_skyultra {
                 st.lang.hint_mirror(r.hint_mirror())
             } else {
                 st.lang.hint_unknown()
@@ -610,7 +610,7 @@ fn on_shot_results(st: &mut AppState) {
             st.status = st.lang.status_capture_done(&hint);
             let msg =
                 st.lang
-                    .syslog_capture_done(r.width() as u32, r.height() as u32, r.via_skypro, &hint);
+                    .syslog_capture_done(r.width() as u32, r.height() as u32, r.via_skyultra, &hint);
             st.push_syslog(&msg);
         } else {
             st.status = st.lang.status_capture_failed();

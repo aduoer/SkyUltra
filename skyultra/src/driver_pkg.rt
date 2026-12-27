@@ -20,8 +20,8 @@ pub const INTERCEPTION_DOWNLOAD_URL: &str =
 
 pub const INSTALL_SCRIPT_NAME: &str = "install_vhid.ps1";
 pub const UNINSTALL_SCRIPT_NAME: &str = "uninstall_vhid.ps1";
-pub const INSTALL_RESULT_PATH: &str = "C:\\ProgramData\\Skypro\\install-result.json";
-pub const UNINSTALL_RESULT_PATH: &str = "C:\\ProgramData\\Skypro\\uninstall-result.json";
+pub const INSTALL_RESULT_PATH: &str = "C:\\ProgramData\\SkyUltra\\install-result.json";
+pub const UNINSTALL_RESULT_PATH: &str = "C:\\ProgramData\\SkyUltra\\uninstall-result.json";
 
 const POWERSHELL_PREFIX: &str = "-NoProfile -NonInteractive -ExecutionPolicy Bypass -File ";
 

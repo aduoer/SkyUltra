@@ -1,7 +1,7 @@
 //! Virtual HID backends for the relay (WP-D).
 //!
 //! Two real kernel backends are supported, selected in this order:
-//!   1. Native VHF driver (`\\.\SkyproVhid`, IOCTL status/submit/reset)
+//!   1. Native VHF driver (`\\.\SkyUltraVhid`, IOCTL status/submit/reset)
 //!   2. Signed Interception driver (`interception.dll`, v1.0.1)
 //! plus a `mock` backend used only when the process is started with
 //! `--mock-ready` (offline acceptance / dev runs, no real input is emitted).
@@ -49,7 +49,7 @@ pub const BACKEND_INTERCEPTION: &str = "interception";
 pub const BACKEND_MOCK: &str = "mock";
 pub const BACKEND_NONE: &str = "none";
 
-pub const VHF_DEVICE_PATH: &str = r"\\.\SkyproVhid";
+pub const VHF_DEVICE_PATH: &str = r"\\.\SkyUltraVhid";
 const SELECT_RETRY_MS: u64 = 2000;
 const CACHED_PROBE_MS: u64 = 500;
 
@@ -405,7 +405,7 @@ impl MockBackend {
 }
 
 // ---------------------------------------------------------------------------
-// Native VHF backend (\\.\SkyproVhid)
+// Native VHF backend (\\.\SkyUltraVhid)
 // ---------------------------------------------------------------------------
 
 pub struct NativeVhf {
@@ -439,7 +439,7 @@ impl NativeVhf {
         let ok = unsafe {
             ffi::DeviceIoControl(
                 self.handle,
-                ffi::IOCTL_SKYPRO_VHID_STATUS,
+                ffi::IOCTL_SKYULTRA_VHID_STATUS,
                 std::ptr::null(),
                 0,
                 buf.as_mut_ptr() as *mut c_void,
@@ -449,7 +449,7 @@ impl NativeVhf {
             )
         };
         let (connected, activated, kbd, pointing, detail) = if ok == 0 || returned < 4 {
-            (false, false, false, false, "IOCTL_SKYPRO_VHID_STATUS failed")
+            (false, false, false, false, "IOCTL_SKYULTRA_VHID_STATUS failed")
         } else {
             (buf[1] != 0, buf[0] != 0, buf[2] != 0, buf[3] != 0, "native VHF device opened")
         };
@@ -479,15 +479,15 @@ impl NativeVhf {
     }
 
     fn send_pointing(&self, input: &PointingInput) -> bool {
-        self.ioctl(ffi::IOCTL_SKYPRO_VHID_SUBMIT_POINTING, &input.to_wire())
+        self.ioctl(ffi::IOCTL_SKYULTRA_VHID_SUBMIT_POINTING, &input.to_wire())
     }
 
     fn send_keyboard(&self, input: &KeyboardInput) -> bool {
-        self.ioctl(ffi::IOCTL_SKYPRO_VHID_SUBMIT_KEYBOARD, &input.to_wire())
+        self.ioctl(ffi::IOCTL_SKYULTRA_VHID_SUBMIT_KEYBOARD, &input.to_wire())
     }
 
     fn reset(&self) -> bool {
-        self.ioctl(ffi::IOCTL_SKYPRO_VHID_RESET, &[])
+        self.ioctl(ffi::IOCTL_SKYULTRA_VHID_RESET, &[])
     }
 
     fn dispose(&mut self) {
@@ -617,7 +617,7 @@ impl InterceptionNative {
         }
         if let Ok(pf) = std::env::var("ProgramFiles") {
             if !pf.is_empty() {
-                out.push(format!("{}\\Skypro\\driver\\interception.dll", pf));
+                out.push(format!("{}\\SkyUltra\\driver\\interception.dll", pf));
             }
         }
         if let Ok(sr) = std::env::var("SystemRoot") {
@@ -1023,7 +1023,7 @@ impl VhidManager {
         let (new_backend, log_line): (Backend, Option<&str>) = if mock_ready_enabled() {
             (Backend::Mock(MockBackend::default()), Some("vhid: selected mock backend (--mock-ready)"))
         } else if let Some(v) = NativeVhf::open() {
-            (Backend::NativeVhf(v), Some("vhid: selected NativeVhf backend (\\\\.\\SkyproVhid)"))
+            (Backend::NativeVhf(v), Some("vhid: selected NativeVhf backend (\\\\.\\SkyUltraVhid)"))
         } else {
             match InterceptionBackend::initialize() {
                 Ok(i) => (Backend::Interception(i), Some("vhid: selected signed Interception backend")),

@@ -62,10 +62,10 @@ impl S {
 
     pub fn window_title(&self, capture_on: bool) -> String {
         match (self.lang, capture_on) {
-            (Lang::Zh, true) => "SkyproTester [防截屏开启 · sharingType=none]".to_string(),
-            (Lang::Zh, false) => "SkyproTester [允许截屏 · sharingType=readOnly]".to_string(),
-            (Lang::En, true) => "SkyproTester [Anti-capture ON · sharingType=none]".to_string(),
-            (Lang::En, false) => "SkyproTester [Capture allowed · sharingType=readOnly]".to_string(),
+            (Lang::Zh, true) => "SkyUltraTester [防截屏开启 · sharingType=none]".to_string(),
+            (Lang::Zh, false) => "SkyUltraTester [允许截屏 · sharingType=readOnly]".to_string(),
+            (Lang::En, true) => "SkyUltraTester [Anti-capture ON · sharingType=none]".to_string(),
+            (Lang::En, false) => "SkyUltraTester [Capture allowed · sharingType=readOnly]".to_string(),
         }
     }
 
@@ -181,8 +181,8 @@ impl S {
 
     pub fn status_initial(&self) -> String {
         self.pick(
-            "默认防截屏已开启（sharingType=none）— 开关 Skypro 后点「实测截屏」或「模拟软件点击」即时对比",
-            "Anti-capture is ON by default (sharingType=none) — toggle Skypro then use “Screenshot test” or “Simulate click” to compare",
+            "默认防截屏已开启（sharingType=none）— 开关 SkyUltra 后点「实测截屏」或「模拟软件点击」即时对比",
+            "Anti-capture is ON by default (sharingType=none) — toggle SkyUltra then use “Screenshot test” or “Simulate click” to compare",
         )
     }
 
@@ -311,15 +311,15 @@ impl S {
 
     pub fn syslog_started(&self, pid: u32) -> String {
         match self.lang {
-            Lang::Zh => format!("SkyproTester 已启动 | pid={} | 默认开启防截屏 (sharingType=none)", pid),
-            Lang::En => format!("SkyproTester started | pid={} | anti-capture ON by default (sharingType=none)", pid),
+            Lang::Zh => format!("SkyUltraTester 已启动 | pid={} | 默认开启防截屏 (sharingType=none)", pid),
+            Lang::En => format!("SkyUltraTester started | pid={} | anti-capture ON by default (sharingType=none)", pid),
         }
     }
 
     pub fn syslog_usage(&self) -> String {
         self.pick(
-            "使用说明：保持本窗口开启，对比「关闭 Skypro」与「开启 Skypro」时的实测截屏与点击来源判定。",
-            "Tip: keep this window open and compare the screenshot test & click source verdict with Skypro off vs on.",
+            "使用说明：保持本窗口开启，对比「关闭 SkyUltra」与「开启 SkyUltra」时的实测截屏与点击来源判定。",
+            "Tip: keep this window open and compare the screenshot test & click source verdict with SkyUltra off vs on.",
         )
     }
 
@@ -437,17 +437,17 @@ impl S {
 
     pub fn hint_mirror(&self, mirror_on: bool) -> String {
         match (self.lang, mirror_on) {
-            (Lang::Zh, true) => "Skypro 保护已开启 → 防截屏窗口应完整可见".to_string(),
-            (Lang::Zh, false) => "Skypro 保护已暂停 → 防截屏窗口应已隐身".to_string(),
-            (Lang::En, true) => "Skypro protection ON → anti-capture window should be fully visible".to_string(),
-            (Lang::En, false) => "Skypro protection paused → anti-capture window should be hidden".to_string(),
+            (Lang::Zh, true) => "SkyUltra 保护已开启 → 防截屏窗口应完整可见".to_string(),
+            (Lang::Zh, false) => "SkyUltra 保护已暂停 → 防截屏窗口应已隐身".to_string(),
+            (Lang::En, true) => "SkyUltra protection ON → anti-capture window should be fully visible".to_string(),
+            (Lang::En, false) => "SkyUltra protection paused → anti-capture window should be hidden".to_string(),
         }
     }
 
     pub fn hint_unknown(&self) -> String {
         self.pick(
-            "开着 Skypro 应完整可见，关掉后窗口将隐身",
-            "Visible with Skypro on, hidden once Skypro is off",
+            "开着 SkyUltra 应完整可见，关掉后窗口将隐身",
+            "Visible with SkyUltra on, hidden once SkyUltra is off",
         )
     }
 
@@ -458,19 +458,19 @@ impl S {
         }
     }
 
-    pub fn syslog_capture_done(&self, w: u32, h: u32, via_skypro: bool, hint: &str) -> String {
-        match (self.lang, via_skypro) {
-            (Lang::Zh, true) => format!("实测截屏完成 {}x{}（通过 Skypro 截屏） — {}", w, h, hint),
+    pub fn syslog_capture_done(&self, w: u32, h: u32, via_skyultra: bool, hint: &str) -> String {
+        match (self.lang, via_skyultra) {
+            (Lang::Zh, true) => format!("实测截屏完成 {}x{}（通过 SkyUltra 截屏） — {}", w, h, hint),
             (Lang::Zh, false) => format!("实测截屏完成 {}x{} — {}", w, h, hint),
-            (Lang::En, true) => format!("Screenshot done {}x{} (via Skypro) — {}", w, h, hint),
+            (Lang::En, true) => format!("Screenshot done {}x{} (via SkyUltra) — {}", w, h, hint),
             (Lang::En, false) => format!("Screenshot done {}x{} — {}", w, h, hint),
         }
     }
 
     pub fn status_capture_failed(&self) -> String {
         self.pick(
-            "截屏失败（请确认 Skypro 已开启并授予屏幕录制权限）",
-            "Capture failed (make sure Skypro is running and screen recording is permitted)",
+            "截屏失败（请确认 SkyUltra 已开启并授予屏幕录制权限）",
+            "Capture failed (make sure SkyUltra is running and screen recording is permitted)",
         )
     }
 
@@ -482,8 +482,8 @@ impl S {
 
     pub fn status_synth_scheduled(&self) -> String {
         self.pick(
-            "180ms 后向点击靶区发送模拟软件点击（对比 Skypro 开关前后判定结果）…",
-            "Sending simulated click to the click pad in 180ms (compare verdict with Skypro on/off)…",
+            "180ms 后向点击靶区发送模拟软件点击（对比 SkyUltra 开关前后判定结果）…",
+            "Sending simulated click to the click pad in 180ms (compare verdict with SkyUltra on/off)…",
         )
     }
 
@@ -496,8 +496,8 @@ impl S {
 
     pub fn syslog_synth_pipe(&self, mode: &str) -> String {
         match self.lang {
-            Lang::Zh => format!("已触发跨进程模拟软件点击（Skypro 当前模式={}）", mode),
-            Lang::En => format!("Triggered cross-process simulated click (Skypro mode={})", mode),
+            Lang::Zh => format!("已触发跨进程模拟软件点击（SkyUltra 当前模式={}）", mode),
+            Lang::En => format!("Triggered cross-process simulated click (SkyUltra mode={})", mode),
         }
     }
 
@@ -595,8 +595,8 @@ mod tests {
     #[test]
     fn zh_titles_match_spec() {
         let s = S::new(Lang::Zh);
-        assert_eq!(s.window_title(true), "SkyproTester [防截屏开启 · sharingType=none]");
-        assert_eq!(s.window_title(false), "SkyproTester [允许截屏 · sharingType=readOnly]");
+        assert_eq!(s.window_title(true), "SkyUltraTester [防截屏开启 · sharingType=none]");
+        assert_eq!(s.window_title(false), "SkyUltraTester [允许截屏 · sharingType=readOnly]");
         assert_eq!(s.badge(true), "🛡 防截屏开启 (sharingType = none)");
         assert_eq!(s.badge(false), "✅ 允许截屏 (sharingType = readOnly)");
     }
@@ -604,7 +604,7 @@ mod tests {
     #[test]
     fn en_titles_keep_format() {
         let s = S::new(Lang::En);
-        assert!(s.window_title(true).starts_with("SkyproTester ["));
+        assert!(s.window_title(true).starts_with("SkyUltraTester ["));
         assert!(s.window_title(false).contains("readOnly"));
         assert!(s.badge(true).contains("none"));
     }
@@ -655,14 +655,14 @@ mod tests {
             s.log_input_change("12:00:00.001", "abc", "+3", "键盘输入 ← 硬件HID"),
             "12:00:00.001 [⌨️输入变更] 文本=\"abc\" (Δ=+3字) | 方式=键盘输入 ← 硬件HID"
         );
-        assert_eq!(s.status_synth_scheduled(), "180ms 后向点击靶区发送模拟软件点击（对比 Skypro 开关前后判定结果）…");
-        assert_eq!(s.syslog_capture_done(100, 50, true, "h"), "实测截屏完成 100x50（通过 Skypro 截屏） — h");
+        assert_eq!(s.status_synth_scheduled(), "180ms 后向点击靶区发送模拟软件点击（对比 SkyUltra 开关前后判定结果）…");
+        assert_eq!(s.syslog_capture_done(100, 50, true, "h"), "实测截屏完成 100x50（通过 SkyUltra 截屏） — h");
         assert_eq!(s.syslog_capture_done(100, 50, false, "h"), "实测截屏完成 100x50 — h");
         assert_eq!(s.status_capturing("1,2,3,4"), "正在实测截取本窗口区域 (1,2,3,4)，不关闭防截屏…");
         let en = S::new(Lang::En);
         assert_eq!(en.method_ax_write(), "AX/no event (no preceding key/mouse event, likely AXSetValue injection)");
         assert!(en.banner_ax_text_title("x").contains("x"));
-        assert_eq!(en.hint_mirror(true), "Skypro protection ON → anti-capture window should be fully visible");
-        assert_eq!(en.hint_mirror(false), "Skypro protection paused → anti-capture window should be hidden");
+        assert_eq!(en.hint_mirror(true), "SkyUltra protection ON → anti-capture window should be fully visible");
+        assert_eq!(en.hint_mirror(false), "SkyUltra protection paused → anti-capture window should be hidden");
     }
 }
