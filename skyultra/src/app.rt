@@ -535,6 +535,19 @@ fn handle_dlg_confirm(snap: &mut Snapshot, sys_lang: i32, reg_key: &str, a: i32)
         let rc = bridge::reg_set_dword(reg_key, "DisclaimerAcceptedVersion", 1);
         bridge::log_msg(&format!("skyultra: disclaimer v1 accepted rc={}", rc));
         publish(snap, sys_lang);
+        // R13b (ux-plan §3.2 方案①): on machines that already have the driver,
+        // accepting the disclaimer is the last step — confirm with a toast that
+        // the gate is ready and both switches are on by default. Machines that
+        // still need setup keep the original silent behaviour (the gate panel
+        // itself is the feedback there).
+        if snap.ready() {
+            let text = localization::s(
+                snap.lang,
+                "已就绪 · 双开关默认开启，可直接使用",
+                "Ready — both switches are on by default",
+            );
+            show_toast(snap, text.as_str());
+        }
     } else {
         snap.force_lock.engage();
         bridge::mirror_clear();
