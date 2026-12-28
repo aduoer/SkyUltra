@@ -149,6 +149,7 @@ install_vhid.ps1 -ExpectedSha256 <64位hex> [-LocalZipPath <Interception.zip>] [
 | `extract_interception_dll.py` | 从钉扎 zip 里取 `library/x64/interception.dll` 到 `dist/driver/interception.dll`（先核 zip 哈希再核 dll 哈希；已存在同文件则跳过） |
 | `verify_dist.py` | 验收 `dist/`：三产物、GUI 子系统、脚本一致、zip/`package.json`/钉扎一致、两个 exe 的 `--self-test`（`--no-selftest` 可跳过自检） |
 | `slice_probe.ps1` | 竖向切片验证探针（`info` / `tray-left` / `tray-right` / `esc` / `panel-click <x> <y>` / `shot <png>` / `menu-pick <n>` / `close` / …），只对 `dist/SkyUltra.exe` 的窗口发消息 |
+| `skyultra.ps1` | R13b 一键入口 CLI（`on` / `off` / `status` / `mirror on\|off\|status`）：控制管道协议的纯客户端封装，协议零改动；退出码 0 成功 / 2 未运行 / 3 协议错误（R13a ux-plan §2） |
 
 ## 8. 已知偏差 / 现状 / 未完成
 

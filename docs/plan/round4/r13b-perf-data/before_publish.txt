@@ -1,0 +1,9 @@
+startup: launch -> status ok = 30.54 ms (pipe registered at 29.83 ms)
+steady status round trip ms: min=0.71 p50=0.77 max=0.86
+mirror cmd 0.89 ms ok=True | next status 0.92 ms ok=True  => publish blocking ~ 0.22 ms
+mirror cmd 1.24 ms ok=True | next status 0.73 ms ok=True  => publish blocking ~ 0.03 ms
+mirror cmd 1.18 ms ok=True | next status 0.95 ms ok=True  => publish blocking ~ 0.25 ms
+mirror cmd 0.89 ms ok=True | next status 0.87 ms ok=True  => publish blocking ~ 0.17 ms
+mirror cmd 1.10 ms ok=True | next status 0.92 ms ok=True  => publish blocking ~ 0.22 ms
+mirror cmd 1.03 ms ok=True | next status 0.69 ms ok=True  => publish blocking ~ -0.01 ms
+exit rc=0 in 8.2 ms

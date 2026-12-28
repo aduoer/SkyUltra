@@ -40,10 +40,20 @@ SkyUltra 也是 macOS 工具 [Skypro](https://github.com/tu95/Skypro)（菜单�
 
 ### 最小用法
 
-1. 从 [Releases](https://github.com/aduoer/SkyUltra/releases/tag/v0.1.0) 下载 `SkyUltra-v0.1.0-win64.zip`，解压后运行 `SkyUltra.exe`，同意免责声明。
-2. 安装 Interception 驱动：面板 `⋯ → 一键安装内核驱动…`（需管理员，**首次安装后要重启 Windows**）；已经装过 Interception 的机器可跳过。
-3. 在面板打开第二行开关 **「内核虚拟 HID 输入」**。开关只在三项门槛就绪（OS build / 行级钩子 / 驱动四态 Ready）时才允许打开。
-4. 照常跑你的 agent / 脚本。要停：把开关拨回去（或管道发 `mode: off`）。
+1. 从 [Releases](https://github.com/aduoer/SkyUltra/releases/tag/v0.1.0) 下载 `SkyUltra-v0.1.0-win64.zip`，解压后运行 `SkyUltra.exe`（首启点一次「同意并继续」）。
+2. 装内核驱动：面板 `⋯ → 一键安装内核驱动…`（需管理员，**首次安装后要重启 Windows 一次**）；已经装过 Interception 的机器跳过这步。重启回来即可用——**两个开关默认就是开的**，不需要再点任何开关（装好驱动的机器：运行 → 同意 → 可用，就这两步）。
+3. 之后随时一行命令开 / 关（PowerShell，脚本在 `skyultra/tools/skyultra.ps1`，是对控制管道协议的纯客户端封装）：
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File skyultra\tools\skyultra.ps1 on      # 开（mode vhid）
+   powershell -ExecutionPolicy Bypass -File skyultra\tools\skyultra.ps1 off     # 关
+   powershell -ExecutionPolicy Bypass -File skyultra\tools\skyultra.ps1 status  # 状态（人话摘要 + 原始 JSON）
+   ```
+
+   或者直接托盘右键 →「全部开启保护 / 全部暂停保护」（1 次点击）。退出码：`0` 成功、`2` SkyUltra 未运行、`3` 协议错误（门槛未就绪会提示看面板行 1/2/3）。
+4. 照常跑你的 agent / 脚本。
+
+> 可选 `--auto`（偏差 D-12，opt-in）：`SkyUltra.exe --auto` 在本次运行内视免责声明为「已同意」但**不写注册表**（下次正常启动仍会显示一次性门），门槛就绪即直接进入可用态。面向 demo / CI / agent 场景；不传 `--auto` 时行为与原版一字不差。
 
 > 真实一键安装（提权 → 安装 → 重启）尚未在干净机器上端到端走通（验收 A17 🟡，脚本已修掉静态必败点）；如遇问题，可直接用 Interception 官方 `install-interception.exe` 装驱动后再用 SkyUltra。
 
@@ -60,7 +70,7 @@ $w.WriteLine('{"cmd":"status"}')
 (New-Object IO.StreamReader($c)).ReadLine()
 ```
 
-- 开 / 关虚拟 HID：把上面那行换成 `'{"cmd":"mode","mode":"vhid"}'` / `'{"cmd":"mode","mode":"off"}'`。
+- 开 / 关虚拟 HID：把上面那行换成 `'{\"cmd\":\"mode\",\"mode\":\"vhid\"}'` / `'{\"cmd\":\"mode\",\"mode\":\"off\"}'`；上面的样板已封装成 `skyultra/tools/skyultra.ps1`（`on` / `off` / `status` / `mirror on|off|status`），日常用脚本即可。
 - 自测客户端（46 项断言，需先起一个主程序实例）：`python -I tools/control_pipe_test.py --reg-key Software\SkyUltra`。
 - `synth_click` 在这个构建里**不发送**合成输入（回 `synthetic input disabled`）；Tester 的「模拟软件点击」会退回它自己的 `SendInput`。
 
