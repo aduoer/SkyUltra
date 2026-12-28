@@ -24,6 +24,11 @@ struct Options {
     self_test: bool,
     smoke_check: bool,
     reg_key: String,
+    /// R13b D-12 (opt-in `--auto`): treat the disclaimer as accepted at runtime
+    /// without persisting `DisclaimerAcceptedVersion`, so the app goes straight
+    /// to its usable state once the gate is ready. Default off = 1:1 with the
+    /// original one-time disclaimer gate (F1).
+    auto: bool,
 }
 
 fn starts_with_str(s: &str, p: &str) -> bool {
@@ -37,6 +42,7 @@ fn parse_args() -> Options {
         self_test: false,
         smoke_check: false,
         reg_key: String::from(core::REG_KEY_DEFAULT),
+        auto: false,
     };
     match std::env::var("SKYULTRA_REG_KEY") {
         Ok(v) => {
@@ -59,6 +65,8 @@ fn parse_args() -> Options {
             o.self_test = true;
         } else if t == "--smoke-check" {
             o.smoke_check = true;
+        } else if t == "--auto" {
+            o.auto = true;
         } else if starts_with_str(t, "--reg-key=") {
             let v = &t[10..];
             if v.len() > 0 {
@@ -815,6 +823,14 @@ pub fn run() -> u8 {
     let mut sys_lang = bridge::system_lang();
     let mut snap = Snapshot::new();
     load_prefs(&mut snap, opts.reg_key.as_str());
+    // R13b D-12 (`--auto`, opt-in): treat the disclaimer as accepted for this run
+    // only — `DisclaimerAcceptedVersion` is NOT written, so a later normal start
+    // still shows the one-time gate (F1 stays replayable). Without `--auto` the
+    // branch below is dead code and the original behaviour is unchanged.
+    if opts.auto && !snap.disclaimer_accepted {
+        snap.disclaimer_accepted = true;
+        bridge::log_msg("skyultra: --auto: disclaimer treated as accepted (not persisted)");
+    }
     snap.lang = localization::resolve(snap.lang_setting, sys_lang);
     if opts.mock_lang >= 0 {
         snap.lang = opts.mock_lang;
