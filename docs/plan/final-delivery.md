@@ -23,6 +23,7 @@
 | `driver/interception.dll` | 11,264 B | `ab88164c11b1b484…60443c8` | 从钉扎 zip 解出的 x64 Interception API dll（运行时 VHID 探针经 `exe 目录\driver\` 加载） |
 
 > 整个 `dist/` 目录要一起分发（`SkyUltra.exe` 按 exe 所在目录拼 `scripts/…` 与 `driver/…` 路径）。
+> **R13e 重打包（2026-12-29）**：`skyultra/SkyUltra-v0.1.0-win64.zip`（= `dist/` 全部内容去 `.pdb`，1,289,497 B，SHA-256 `1ed0d1a71878afeffbb11edce1e84cc6a662716679d1b5c079da8e827096847a`）。R13 轮后 dist 二进制已变，此包取代 v0.1.0 release 资产（原 sha256 `12e92245…cec`，口径见 round2/wpR 报告 §6 第 15 行）。
 > 源码树：`skyultra/src/*.rt`（Rattle 主程序）、`skyultra/src/winbridge/*.rs`（DLL）、`skyultra/src/tester/*.rs`（Tester）、`skyultra/tools/`（构建/验收辅助脚本）、`skyultra/verify/`（截图与测试输出证据）。
 
 ---

@@ -70,7 +70,7 @@ $w.WriteLine('{"cmd":"status"}')
 (New-Object IO.StreamReader($c)).ReadLine()
 ```
 
-- 开 / 关虚拟 HID：把上面那行换成 `'{\"cmd\":\"mode\",\"mode\":\"vhid\"}'` / `'{\"cmd\":\"mode\",\"mode\":\"off\"}'`；上面的样板已封装成 `skyultra/tools/skyultra.ps1`（`on` / `off` / `status` / `mirror on|off|status`），日常用脚本即可。
+- 开 / 关虚拟 HID：把上面那行换成 `'{"cmd":"mode","mode":"vhid"}'` / `'{"cmd":"mode","mode":"off"}'`；上面的样板已封装成 `skyultra/tools/skyultra.ps1`（`on` / `off` / `status` / `mirror on|off|status`），日常用脚本即可。
 - 自测客户端（46 项断言，需先起一个主程序实例）：`python -I tools/control_pipe_test.py --reg-key Software\SkyUltra`。
 - `synth_click` 在这个构建里**不发送**合成输入（回 `synthetic input disabled`）；Tester 的「模拟软件点击」会退回它自己的 `SendInput`。
 
