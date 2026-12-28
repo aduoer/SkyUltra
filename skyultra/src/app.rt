@@ -625,7 +625,17 @@ fn handle_event(
         let rc = bridge::open_log_folder();
         bridge::log_msg(&format!("skyultra: open log folder rc={}", rc));
     } else if kind == EV_OVERFLOW_COPY_PIPE {
-        bridge::log_msg("skyultra: copy control pipe");
+        // R13b (U-1): was a no-op (log line only). Now copies the control pipe
+        // path to the clipboard and confirms with a localized toast.
+        let pipe = uuid::control_pipe_name();
+        let rc = bridge::set_clipboard_text(pipe.as_str());
+        bridge::log_msg(&format!("skyultra: copy control pipe rc={} path={}", rc, pipe));
+        let text = if rc == 0 {
+            localization::s(snap.lang, "已复制控制管道到剪贴板", "Control pipe copied to clipboard")
+        } else {
+            localization::s(snap.lang, "复制控制管道失败，可复制日志排查", "Copy failed — copy logs for details")
+        };
+        show_toast(snap, text.as_str());
     } else if kind == EV_OVERFLOW_UNINSTALL {
         bridge::log_msg("skyultra: overflow uninstall requested");
     } else if kind == EV_MENU_CHECK_UPDATE {

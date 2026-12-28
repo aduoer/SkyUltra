@@ -160,6 +160,24 @@ pub fn copy_logs_tail() -> i32 {
     rc
 }
 
+/// R13b (U-1): copy one UTF-8 string (NUL-free, <= 4096 bytes) to the clipboard.
+/// 0 = ok, -1 = bad args or clipboard failure. No toast here: the caller (Rattle)
+/// decides the localized toast text (ux-plan U-1 recommends Rattle passes the text).
+pub fn set_clipboard_text(text: &str) -> i32 {
+    let bytes = text.as_bytes();
+    if bytes.is_empty() || bytes.len() > 4096 {
+        log::log_line(&format!("wb_set_clipboard_text: bad len={}", bytes.len()));
+        return -1;
+    }
+    let mut u16s: Vec<u16> = text.encode_utf16().collect();
+    u16s.push(0);
+    let rc = clipboard_set_utf16(&u16s, u16s.len() * 2);
+    if rc == 0 {
+        log::log_line(&format!("wb_set_clipboard_text: ok chars={}", u16s.len() - 1));
+    }
+    rc
+}
+
 fn clipboard_set_utf16(u16s: &[u16], bytes: usize) -> i32 {
     unsafe {
         let mut opened = false;

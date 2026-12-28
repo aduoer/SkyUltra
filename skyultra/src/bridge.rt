@@ -103,6 +103,7 @@ unsafe extern "C" {
     fn wb_restart_self() -> i32;
     fn wb_open_log_file() -> i32;
     fn wb_copy_logs_tail() -> i32;
+    fn wb_set_clipboard_text(ptr: *const u8, len: usize) -> i32;
     fn wb_driver_probe(out: *mut u8, cap: usize) -> i32;
     fn wb_driver_run(kind: i32, args_ptr: *const u8, args_len: usize) -> i32;
     fn wb_hooks_install() -> i32;
@@ -275,6 +276,11 @@ pub fn open_log_file() -> i32 {
 
 pub fn copy_logs_tail() -> i32 {
     unsafe { wb_copy_logs_tail() }
+}
+
+/// R13b (U-1): copy one UTF-8 string to the clipboard. 0 = ok, -1 = failure.
+pub fn set_clipboard_text(s: &str) -> i32 {
+    unsafe { wb_set_clipboard_text(s.as_ptr(), s.len()) }
 }
 
 pub fn driver_probe() -> Option<String> {
