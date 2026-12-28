@@ -1,13 +1,73 @@
 # SkyUltra
 
-**Skypro 的 Windows 复刻版（非官方 · 独立复刻）**
+**把 AI / 自动化脚本发出的「合成点击」，变成目标程序眼里的真实硬件输入。**
 
-把 macOS 版 [Skypro](https://github.com/tu95/Skypro)（菜单栏托盘工具 + 虚拟 HID 输入中继 + 控制 API + 内置测试面板）复刻为 Windows 版：
-主程序用 **Rattle** 语言编写，Win32 桥接层 / 测试面板用 **Rust** 编写，虚拟 HID 后端走 **Interception** 内核驱动。
+*English in one line: SkyUltra turns synthetic mouse/keyboard input on Windows (`SendInput` & co.) into hardware-level HID events — no `LLMHF_INJECTED` / `LLKHF_INJECTED` flag, a real HID device in Raw Input — via an Interception kernel driver. The main program is written in Rattle.*
 
-> ⚠️ **非官方项目**：这是独立的社区复刻，与原版作者无关，也未获其背书。原版 Skypro 仅支持 macOS（Apple Silicon）。
->
-> *English in one line: SkyUltra is an unofficial, independent Windows re-implementation of the macOS tool Skypro (https://github.com/tu95/Skypro, MIT), written in Rattle + Rust, using the Interception kernel driver as the virtual-HID backend.*
+**为什么需要它**：AI computer-use agent、RPA 和自动化脚本在 Windows 上大多靠 `SendInput` / `mouse_event` / `keybd_event` 模拟键鼠。这类事件进系统时自带 `LLMHF_INJECTED` / `LLKHF_INJECTED` 标记，Raw Input 里 `hDevice` 是 0 —— 程序查一下就知道「这是合成的」。SkyUltra 用低级钩子把带标记的合成键鼠事件拦下来，改由内核虚拟 HID（Interception）重新发出：目标程序收到的是**不带标记的硬件事件**，Raw Input 里是一台真实的 HID 设备。物理键鼠永远直通，不被拦截；虚拟 HID 没就绪时也一律放行原事件。
+
+SkyUltra 也是 macOS 工具 [Skypro](https://github.com/tu95/Skypro)（菜单栏托盘工具 + 虚拟 HID 中继 + 控制 API + 测试面板）的 Windows 独立复刻：**主程序用 Rattle 语言写**（Rattle 官方只支持 Linux，本项目用社区 Open Rattle 的 `x86_64-windows` 目标把它编了出来 —— 据我们所知，目前第一个在 Windows 上真能跑的 Rattle 桌面应用），Win32 桥接层 / 测试面板用 **Rust** 写，虚拟 HID 后端走 **Interception** 内核过滤驱动。
+
+> ⚠️ **非官方项目**：独立的社区复刻，与原版作者无关，也未获其背书。原版 Skypro 仅支持 macOS（Apple Silicon）。
+> 本项目不针对、不注入、不修改任何特定软件；使用前请确认符合你所使用软件的服务条款与当地法规。
+
+---
+
+## 它做什么（3 条）
+
+1. **合成 → 硬件**：低级钩子（`WH_MOUSE_LL` / `WH_KEYBOARD_LL`）拦下带 `INJECTED` 标记的**系统级**合成输入，经 Interception 虚拟 HID 重发。鼠标：移动、左/右/中键、纵向/横向滚轮；键盘：按 `VK → USB HID usage` 映射（含修饰键、扩展键）。系统媒体键 / 音量键和 IME / Unicode 输入（`VK_PACKET`）原样放行，不拦。
+   实测（验收 A34 / A35 / A36）：同一个 `SendInput` 左键 —— 开关关：目标看到 `flags=0x01 [LLMHF_INJECTED]`、Raw Input `hDevice=0`；开关开：目标看到 `flags=NONE`、Raw Input `hDevice=0x1004E`（真实 HID 设备）。
+2. **安全阀**：虚拟按键卡住时看门狗自动释放（鼠标 1.5 s、键盘 / 修饰键 3.0 s）；物理点击 / Esc 触发复位；虚拟 HID 后端不在线就放行原事件（宁可不开，绝不错杀）。
+3. **可编程 · 可观测**：命名管道**控制 API**（JSON 行协议，7 条命令：`status` / `vhid_status` / `mode` / `mirror` / `inspect_windows` / `screenshot` / `synth_click`），外加独立的测试面板 **SkyUltraTester**（事件分类：🚨合成/告警 vs ✅硬件/放行；防截屏窗口开关、靶区、截屏对比）。
+
+---
+
+## 搭配其他工具（怎么一起用）
+
+一句话：**先开 SkyUltra 的「内核虚拟 HID 输入」开关，再照常跑你的 agent / 脚本**。只认一条界线 —— 输入是不是走 Windows 的**系统级合成输入**（`SendInput` / `mouse_event` / `keybd_event` 这一类，会出现在低级钩子里）。走这条线的会被接管重发；不走的（浏览器引擎内部输入、直接给窗口发消息、硬件外设）SkyUltra 看不到，也不需要它。
+
+| 类别 | 例子（类，不指具体版本） | 怎么配合 / 说明 |
+|---|---|---|
+| **AI computer-use / 桌面 GUI agent** | Claude 的 computer use、OpenAI 的 computer use（Operator 那类）、UI-TARS 桌面版 等 | 桌面型 agent 在 Windows 上一般就是用系统级键鼠模拟操作。打开「内核虚拟 HID 输入」后照常用。agent 跑在 VM / 远程桌面 / 别的机器里时，SkyUltra 要装、开在**同一个 Windows 会话**里。 |
+| **纯浏览器内 agent（CDP 系）** | browser-use、Skyvern、Playwright / Selenium 驱动的流程 | 它们在浏览器引擎内部产生输入（CDP），不经过 Windows 系统输入队列 → SkyUltra 看不到，**也不需要它**：这类输入本来就不过系统级 `INJECTED` 检查。 |
+| **自动化脚本** | AutoHotkey（默认 `SendInput` 模式）、pyautogui / pydirectinput、PowerShell 调 user32 的 `SendInput` / `mouse_event` / `keybd_event` 的脚本、按键精灵等国产键鼠工具（若走系统 API 模拟） | 合成键鼠事件会被拦截并改由虚拟 HID 重发。**不保证**的是用别的通道的：AHK 的 `SendPlay` / `ControlSend`、UIAutomation / 直接 `PostMessage`、硬件外设盒子 —— 它们不经过低级钩子。具体以工具实际发送方式为准。 |
+| **自己写代码** | 控制管道 API（PowerShell / Python） | 用 `mode` 命令开关虚拟 HID（`{"cmd":"mode","mode":"vhid"}` / `"off"`）；`status`、`vhid_status` 看状态与中继计数；`screenshot` 截屏。示例见下。 |
+| **调试 / 验收** | `SkyUltraTester.exe`（独立测试面板） | 开个靶区，同一击在开关关时被分类为「🚨合成/告警」，开时分类为「✅硬件/放行」，眼见为实。 |
+| **驱动 / 工具链** | Interception v1.0.1（离线包已随仓库）、Open Rattle 的 Windows 工具链 | 驱动安装/卸载脚本、Rattle 工具链获取方式见下方「如何构建」「如何运行」。 |
+
+### 最小用法
+
+1. 从 [Releases](https://github.com/aduoer/SkyUltra/releases/tag/v0.1.0) 下载 `SkyUltra-v0.1.0-win64.zip`，解压后运行 `SkyUltra.exe`，同意免责声明。
+2. 安装 Interception 驱动：面板 `⋯ → 一键安装内核驱动…`（需管理员，**首次安装后要重启 Windows**）；已经装过 Interception 的机器可跳过。
+3. 在面板打开第二行开关 **「内核虚拟 HID 输入」**。开关只在三项门槛就绪（OS build / 行级钩子 / 驱动四态 Ready）时才允许打开。
+4. 照常跑你的 agent / 脚本。要停：把开关拨回去（或管道发 `mode: off`）。
+
+> 真实一键安装（提权 → 安装 → 重启）尚未在干净机器上端到端走通（验收 A17 🟡，脚本已修掉静态必败点）；如遇问题，可直接用 Interception 官方 `install-interception.exe` 装驱动后再用 SkyUltra。
+
+### 控制管道示例（PowerShell，只读 `status`）
+
+管道名存在 `HKCU\Software\SkyUltra\ControlPipePath`（形如 `\\.\pipe\skyultra-<uuid>`），请求/响应都是单行 JSON：
+
+```powershell
+$p = (Get-ItemProperty 'HKCU:\Software\SkyUltra').ControlPipePath
+$c = New-Object System.IO.Pipes.NamedPipeClientStream('.', ($p -replace '^\\\\\.\\pipe\\',''), 'InOut')
+$c.Connect(2000)
+$w = New-Object IO.StreamWriter($c); $w.AutoFlush = $true
+$w.WriteLine('{"cmd":"status"}')
+(New-Object IO.StreamReader($c)).ReadLine()
+```
+
+- 开 / 关虚拟 HID：把上面那行换成 `'{"cmd":"mode","mode":"vhid"}'` / `'{"cmd":"mode","mode":"off"}'`。
+- 自测客户端（46 项断言，需先起一个主程序实例）：`python -I tools/control_pipe_test.py --reg-key Software\SkyUltra`。
+- `synth_click` 在这个构建里**不发送**合成输入（回 `synthetic input disabled`）；Tester 的「模拟软件点击」会退回它自己的 `SendInput`。
+
+### 用之前要知道的几件事（如实）
+
+- **防截屏窗口镜像已降级**：`WDA_EXCLUDEFROMCAPTURE` 窗口在 Windows 上对所有跨进程抓帧都回黑，所以只做「发现 + 计数」，**没有可见镜像帧**（偏差 D-01）。宣传点落在「虚拟 HID」这一半，镜像那一半别期待。
+- **没有自动更新器**（Rattle std 无 TLS，偏差 D-04）。
+- **exe 未做代码签名**，首次运行 SmartScreen 可能提示；驱动安装需要管理员权限，首次装完要重启（D-06）。
+- **完整验收只在单屏 150% 缩放下做过**；多显示器 / 负坐标 / 100% 缩放未验（A43 🟡）。物理 Esc 复位只实现了逻辑、没有真人按键实测（A40 ❓）。
+- 全量偏差与未验项见 [deviations.md](docs/plan/deviations.md) 与下方「已知偏差与未验项（摘要）」。
 
 ---
 
@@ -38,8 +98,8 @@
 | 状态 | 条数 |
 |---|---:|
 | ✅ 已验证通过 | 51 |
-| \u{1f7e2} 已实现 · 待验 | 1 |
-| \u{1f7e1} 部分实现 / 未通过 | 5 |
+| 🟢 已实现 · 待验 | 1 |
+| 🟡 部分实现 / 未通过 | 5 |
 | ❓ 未验证（有实现） | 3 |
 | ⛔ N/A / 已接受偏差 | 3 |
 
@@ -50,8 +110,10 @@
 - `cd skyultra && ./build.sh` → `verify_dist: OK (19 checks)`
 - `dist/SkyUltra.exe --self-test` → `PASS 128/128`
 - `dist/SkyUltraTester.exe --self-test` → `41 PASS / 0 FAIL`
-- winbridge 单测（rustc `--test`）→ 59 passed；Tester 单测 → 89 passed
+- winbridge 单测（rustc `--test`）→ 62 passed（R9 后）；Tester 单测 → 89 passed
 - 控制管道自测客户端 → `RESULT: 46 passed, 0 failed`
+
+**性能（R11 实测，同一台机，详见 [perf-report.md](docs/plan/round3/perf-report.md)）**：开关位 → swallow 门控延迟 26 ms（固定 50 ms 轮询）→ **0.2 µs**（≈1.3×10⁵ 倍）；启动到控制管道可用 98.2 → **20.5 ms**；空闲 relay 线程唤醒 30.2 → **2–2.6 次/s**；空闲进程 CPU **0–0.156% 单核**；工作集 12.6 MB。每事件端到端时延没有数量级收益（受 condvar/调度地板限制），报告里如实写了。
 
 ---
 
@@ -183,10 +245,10 @@ cd skyultra/dist
 ```
 
 - **真实驱动**：Interception v1.0.1。`⋯ / 托盘 → 一键安装内核驱动…`，或提权跑 `scripts/install_vhid.ps1 -ExpectedSha256 <钉扎hex>`；首次安装后需**重启 Windows** 才激活（偏差 D-06）。
-- **控制管道（Control API）**：`\\.\pipe\skypro-<UUID>`（UUID 落 `HKCU\Software\Skypro`），命令 `status` / `inspect_windows` / `vhid_status` / `mirror` / `mode` / `screenshot` / `synth_click`。自测客户端：`python -I tools/control_pipe_test.py --reg-key Software\Skypro`（需先起一个主程序实例）。
-- **验证用水钩子**（不影响正常启动）：`--mock-lang=zh|en`、`--reg-key=<子键>` / `SKYULTRA_REG_KEY`、`SKYULTRA_PANEL_NOACTIVATE=1`、`SKYULTRA_MENU_PROBE_FILE=<文件>`、`tools/slice_probe.ps1`。详见 [skyultra/README.md](skyultra/README.md) 与 [docs/plan/final-delivery.md](docs/plan/final-delivery.md) `3。
+- **控制管道（Control API）**：`\\.\pipe\skyultra-<UUID>`（管道名落在 `HKCU\Software\SkyUltra\ControlPipePath`），命令 `status` / `inspect_windows` / `vhid_status` / `mirror` / `mode` / `screenshot` / `synth_click`（本构建不发送合成输入，见「搭配其他工具」）。自测客户端：`python -I tools/control_pipe_test.py --reg-key Software\SkyUltra`（需先起一个主程序实例）。
+- **验证用水钩子**（不影响正常启动）：`--mock-lang=zh|en`、`--reg-key=<子键>` / `SKYULTRA_REG_KEY`、`SKYULTRA_PANEL_NOACTIVATE=1`、`SKYULTRA_MENU_PROBE_FILE=<文件>`、`tools/slice_probe.ps1`。详见 [skyultra/README.md](skyultra/README.md) 与 [docs/plan/final-delivery.md](docs/plan/final-delivery.md) §3。
 
-> 偏好与日志位置：`HKCU\Software\Skypro`；日志 `%LOCALAPPDATA%\Skypro\logs\skyultra.log`（固定路径，偏差 D-09）。
+> 偏好与日志位置：`HKCU\Software\SkyUltra`；日志 `%LOCALAPPDATA%\SkyUltra\logs\skyultra.log`（固定路径，偏差 D-09）。
 > 本仓库 `skyultra/README.md`、`docs/plan/` 中提到的 `../probes/`、`rattle-probe/`、`skyultra/toolchain/` 等目录是开发机上的本地目录，**不在**本仓库里。
 
 ---
@@ -225,12 +287,12 @@ cd skyultra/dist
 
 | 验收 | 状态 | 未验内容与原因 |
 |---|---|---|
-| A17 一键安装（真 UAC 端到端） | \u{1f7e1} | 需干净环境 / VM；本机已装 Interception |
-| A18 确认后 → force-lock → 提权卸载 | \u{1f7e2} | 确认框已实机验证；真实 UAC 卸载未跑 |
-| A39 「物理鼠标」点击复位 | \u{1f7e1} | 以非注入的 Interception stroke 作等价替身 |
-| A43 多显示器 / 负坐标 / 100% 缩放 | \u{1f7e1} | 只在单屏 150% 下验过 |
-| A48 镜像开分支 | \u{1f7e1} | 受 D-01 限制，无可视镜像帧 |
-| A61 日志 ACL / 权限 / 内容 | \u{1f7e1} | 未逐项验 |
+| A17 一键安装（真 UAC 端到端） | 🟡 | 需干净环境 / VM；本机已装 Interception |
+| A18 确认后 → force-lock → 提权卸载 | 🟢 | 确认框已实机验证；真实 UAC 卸载未跑 |
+| A39 「物理鼠标」点击复位 | 🟡 | 以非注入的 Interception stroke 作等价替身 |
+| A43 多显示器 / 负坐标 / 100% 缩放 | 🟡 | 只在单屏 150% 下验过 |
+| A48 镜像开分支 | 🟡 | 受 D-01 限制，无可视镜像帧 |
+| A61 日志 ACL / 权限 / 内容 | 🟡 | 未逐项验 |
 | A30 / A31 镜像窗不抢焦点 · 拖动隐藏恢复 | ❓ | 无可视镜像窗 |
 | A40 物理 Esc 复位 | ❓ | 未找到安全的非注入造法 |
 
