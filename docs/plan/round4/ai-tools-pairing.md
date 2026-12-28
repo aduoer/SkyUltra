@@ -37,7 +37,7 @@
 
 1. 安装 Interception 驱动：`SkyUltra.exe` 面板 `⋯ → 一键安装内核驱动…`（需管理员，**首次装完重启 Windows**；离线包在 `skyultra/dist/driver/`）。
 2. 运行 `SkyUltra.exe`，同意免责声明。
-3. 打开面板第二行开关 **「内核虚拟 HID 输入」**（三项门槛就绪后才允许打开：OS build / 行级钩子 / 驱动四态 Ready）。R13a 规划的 CLI 一键入口落地后可替代手动开关；本文档撰写时 round4 的 R13a 文档尚未入库，以面板开关 / 控制管道为准。
+3. 打开面板第二行开关 **「内核虚拟 HID 输入」**（三项门槛就绪后才允许打开：OS build / 行级钩子 / 驱动四态 Ready）。R13a 已规划 CLI 一键入口 `skyultra/tools/skyultra.ps1`（纯客户端包装现有控制管道，协议零改动，见 [ux-plan.md](ux-plan.md) §2；截至本文档提交尚未实装）——落地后一键开关首选它，目前以面板开关 / 控制管道为准。
 4. 之后照常跑 agent / 脚本，SkyUltra 自动接管带 `INJECTED` 标记的系统级合成输入，改由虚拟 HID 重发。
 
 用控制管道开开关（Python，管道路径从注册表读，请求/响应都是单行 JSON）：
