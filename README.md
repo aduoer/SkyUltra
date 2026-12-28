@@ -26,14 +26,17 @@ SkyUltra 也是 macOS 工具 [Skypro](https://github.com/tu95/Skypro)（菜单�
 
 一句话：**先开 SkyUltra 的「内核虚拟 HID 输入」开关，再照常跑你的 agent / 脚本**。只认一条界线 —— 输入是不是走 Windows 的**系统级合成输入**（`SendInput` / `mouse_event` / `keybd_event` 这一类，会出现在低级钩子里）。走这条线的会被接管重发；不走的（浏览器引擎内部输入、直接给窗口发消息、硬件外设）SkyUltra 看不到，也不需要它。
 
-| 类别 | 例子（类，不指具体版本） | 怎么配合 / 说明 |
+**推荐搭档**（选型过程、逐家集成示例与来源见 [ai-tools-pairing.md](docs/plan/round4/ai-tools-pairing.md)）：
+
+| 工具 | 怎么搭 | 收益 |
 |---|---|---|
-| **AI computer-use / 桌面 GUI agent** | Claude 的 computer use、OpenAI 的 computer use（Operator 那类）、UI-TARS 桌面版 等 | 桌面型 agent 在 Windows 上一般就是用系统级键鼠模拟操作。打开「内核虚拟 HID 输入」后照常用。agent 跑在 VM / 远程桌面 / 别的机器里时，SkyUltra 要装、开在**同一个 Windows 会话**里。 |
-| **纯浏览器内 agent（CDP 系）** | browser-use、Skyvern、Playwright / Selenium 驱动的流程 | 它们在浏览器引擎内部产生输入（CDP），不经过 Windows 系统输入队列 → SkyUltra 看不到，**也不需要它**：这类输入本来就不过系统级 `INJECTED` 检查。 |
-| **自动化脚本** | AutoHotkey（默认 `SendInput` 模式）、pyautogui / pydirectinput、PowerShell 调 user32 的 `SendInput` / `mouse_event` / `keybd_event` 的脚本、按键精灵等国产键鼠工具（若走系统 API 模拟） | 合成键鼠事件会被拦截并改由虚拟 HID 重发。**不保证**的是用别的通道的：AHK 的 `SendPlay` / `ControlSend`、UIAutomation / 直接 `PostMessage`、硬件外设盒子 —— 它们不经过低级钩子。具体以工具实际发送方式为准。 |
-| **自己写代码** | 控制管道 API（PowerShell / Python） | 用 `mode` 命令开关虚拟 HID（`{"cmd":"mode","mode":"vhid"}` / `"off"`）；`status`、`vhid_status` 看状态与中继计数；`screenshot` 截屏。示例见下。 |
-| **调试 / 验收** | `SkyUltraTester.exe`（独立测试面板） | 开个靶区，同一击在开关关时被分类为「🚨合成/告警」，开时分类为「✅硬件/放行」，眼见为实。 |
-| **驱动 / 工具链** | Interception v1.0.1（离线包已随仓库）、Open Rattle 的 Windows 工具链 | 驱动安装/卸载脚本、Rattle 工具链获取方式见下方「如何构建」「如何运行」。 |
+| **Claude computer use**（Anthropic） | 用 Windows 本机桌面的 runner（自建 / 第三方，底层 pyautogui / SendInput）；官方 Linux 容器 demo 那条不算。开开关后照跑 | ✅ 合成点击变硬件事件；Rattle 与 computer use 同属 Anthropic 生态 |
+| **UI-TARS-desktop**（字节） | 开箱即用：装好选本地 computer operator（远程 operator 输入不在本机，无效），开开关后照跑 | ✅ 中文圈用户量最大的原生 GUI agent，验证成本最低 |
+| **pyautogui 脚本** | 零改动：开开关后照跑，`pyautogui.click()` / `typewrite()` 直接受益 | ✅ 源码确认走 `SendInput` / `mouse_event` / `keybd_event`；也是多数自建 agent runner 的底层 |
+| AutoHotkey（默认 `SendInput` 模式）、PowerShell user32 脚本 | 照跑 | ✅；但 `SendPlay` / `ControlSend` / UIAutomation 不过钩子，不受益 |
+| browser-use、Skyvern、Playwright / Selenium（CDP 系）、Manus 类云端 agent | 不用搭 | ➖ 输入在浏览器引擎或云端 VM 里产生，不过系统队列 —— 看不到，**也不需要** |
+| 自己写代码 | 控制管道 `mode` 命令开关虚拟 HID，`status` / `vhid_status` 看状态 | ✅ 可编程（示例见下） |
+| 验证 | `SkyUltraTester.exe` 开靶区 | 同一击：开关关「🚨合成/告警」→ 开「✅硬件/放行」，眼见为实 |
 
 ### 最小用法
 
