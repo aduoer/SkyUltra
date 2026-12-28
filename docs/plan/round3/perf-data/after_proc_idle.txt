@@ -1,0 +1,20 @@
+proc_bench: exe=D:\Programming\Code\SkyUltra\skyultra\dist\SkyUltra.exe exe_size=1220608 key=Software\SkyUltraR11Perf
+== idle window 10.000 s (pid 26688)
+memory: working_set=12.6 MB peak_ws=12.6 MB private=350.4 MB commit=350.4 MB page_faults=3487
+process CPU: 15.62 ms in 10.00s = 0.1562 % of one core (0.0049 % of 32 logical CPUs)
+
+tid      name                      prio     cpu_ms cpu_%%1core   ctx_sw/s wait_state
+39772    skyultra-mirror              0     15.625     0.1562        7.2        5/8
+52220    (unnamed)                    0      0.000     0.0000        0.8        5/9
+30396    (unnamed)                    0      0.000     0.0000        0.0        5/8
+7880     (unnamed)                    0      0.000     0.0000        0.0        5/8
+51476    (unnamed)                    0      0.000     0.0000        0.0        5/8
+51848    skyultra-ui                  0      0.000     0.0000        2.1       5/10
+44124    skyultra-hooks               2      0.000     0.0000        0.0       5/10
+25256    skyultra-relay-worker       15      0.000     0.0000        0.0       5/15
+51268    skyultra-relay-poll          0      0.000     0.0000        2.6        5/8
+4068     (unnamed)                    0      0.000     0.0000        0.0       5/10
+
+cim delta window=15.89s
+status: mode=vhid prereq=1 vhid={'bridgeOnline': 1, 'karabinerConnected': 1, 'driverActivated': 1, 'driverConnected': 1, 'versionMismatch': 0, 'kbdReady': 1, 'pointingReady': 1, 'bridgePid': 0, 'reportsSent': 0, 'backend': 'mock'} counts={'vhidRelay': 0, 'vhidMouseMove': 0, 'unicodePassthrough': 0, 'physicalFastPath': 0, 'crossProcWdaBlocked': 0}
+exit rc=0 in 7.0 ms

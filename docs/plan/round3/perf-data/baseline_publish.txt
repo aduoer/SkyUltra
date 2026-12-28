@@ -1,0 +1,17 @@
+# R11 baseline: publish() blocking cost seen from the control pipe (ad-hoc run of the
+# same procedure now scripted in skyultra/tools/perf/pipe_publish_bench.py).
+# Instance: SkyUltra.exe --mock-ready, SKYULTRA_REG_KEY=Software\SkyUltraR11Perf,
+# SKYULTRA_PANEL_NOACTIVATE=1, DisclaimerAcceptedVersion=1 pre-seeded.
+# Procedure: steady `{"cmd":"status"}` x3; then for i in 0..3: send
+#   {"cmd":"mirror","enabled":false|true} (dispatch returns true -> Rattle publish())
+#   and immediately {"cmd":"status"} (queued behind publish on the Rattle event loop).
+# Text below is the verbatim stdout of that run:
+
+status 0.71 ms ok=True
+status 0.69 ms ok=True
+status 0.76 ms ok=True
+mirror cmd 1.02 ms ok=True | next status 20.27 ms ok=True
+mirror cmd 0.83 ms ok=True | next status 20.07 ms ok=True
+mirror cmd 1.05 ms ok=True | next status 19.63 ms ok=True
+mirror cmd 0.86 ms ok=True | next status 19.27 ms ok=True
+exit 0 18.7

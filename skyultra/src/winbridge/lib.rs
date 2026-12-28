@@ -302,6 +302,9 @@ pub extern "C" fn wb_set_flags(flags: u32) -> i32 {
     if let Ok(mut g) = state::bridge().0.lock() {
         g.flags = flags;
     }
+    // R11: the swallow gate follows the flags immediately (event-driven), no
+    // 50 ms poll-tick latency.
+    relay::update_swallow();
     ui::notify_refresh();
     0
 }
@@ -513,7 +516,11 @@ pub extern "C" fn wb_copy_logs_tail() -> i32 {
 /// -1.
 #[no_mangle]
 pub extern "C" fn wb_driver_probe(out: *mut u8, cap: usize) -> i32 {
-    driver::probe_into(out, cap)
+    let n = driver::probe_into(out, cap);
+    // R11: the fresh probe may have switched the backend / refreshed the cached
+    // readiness; apply it to the swallow gate immediately.
+    relay::update_swallow();
+    n
 }
 
 /// Run a driver operation in the background (result arrives as

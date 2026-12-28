@@ -1,0 +1,143 @@
+pipe = \\.\pipe\skyultra-b851b80e-ba44-4dea-8ac1-afade5161c5c
+>> status                     {"cmd":"status"}
+<< status                     {"ok":true,"pid":8860,"socket":"\\\\.\\pipe\\skyultra-b851b80e-ba44-4dea-8ac1-afade5161c5c","pipe":"\\\\.\\pipe\\skyultra-b851b80e-ba44-4dea-8ac1-afade5161c5c","prerequisitesReady":1,"mirror":1,"mirrorMode":"global","mirrorWindows":0,"protectedWindows":0,"frames":0,"tapReady":1,"tapLevel":"ll-hook-rt","mode":"vhid","scope":"global","counts":{"vhidRelay":0,"vhidMouseMove":0,"unicodePassthrough":0,"physicalFastPath":0,"crossProcWdaBlocked":0},"vhid":{"bridgeOnline":1,"karabinerConnected":1,"driverActivated":1,"driverConnected":1,"versionMismatch":0,"kbdReady":1,"pointingReady":1,"bridgePid":0,"reportsSent":0,"backend":"mock"},"platform":"windows","compat":"Windows 11 10.0.26300 (wdaExclude=0x1, crossProcWdaBlocked=1, noHook=1)"}
+   PASS status
+>> mode off                   {"cmd":"mode","mode":"off"}
+<< mode off                   {"ok":true,"mode":"off"}
+   PASS mode off
+>> mode vhid                  {"cmd":"mode","mode":"vhid"}
+<< mode vhid                  {"ok":true,"mode":"vhid"}
+   PASS mode vhid
+>> mode on(alias)             {"cmd":"mode","mode":"on"}
+<< mode on(alias)             {"ok":true,"mode":"vhid"}
+   PASS mode on(alias)
+>> mode mode2(alias)          {"cmd":"mode","mode":"mode2"}
+<< mode mode2(alias)          {"ok":true,"mode":"vhid"}
+   PASS mode mode2(alias)
+>> mode mode2a(alias)         {"cmd":"mode","mode":"mode2a"}
+<< mode mode2a(alias)         {"ok":true,"mode":"vhid"}
+   PASS mode mode2a(alias)
+>> mode bad                   {"cmd":"mode","mode":"usb"}
+<< mode bad                   {"ok":false,"error":"invalid mode (use off|vhid)"}
+   PASS mode bad
+>> mode missing               {"cmd":"mode"}
+<< mode missing               {"ok":false,"error":"missing mode (off|vhid)"}
+   PASS mode missing
+>> mode non-str               {"cmd":"mode","mode":1}
+<< mode non-str               {"ok":false,"error":"missing mode (off|vhid)"}
+   PASS mode non-str
+>> mode off again             {"cmd":"mode","mode":"off"}
+<< mode off again             {"ok":true,"mode":"off"}
+   PASS mode off again
+>> mirror read                {"cmd":"mirror"}
+<< mirror read                {"ok":true,"mirror":1,"mirrorWindows":0}
+   PASS mirror read
+>> mirror false first         {"cmd":"mirror","enabled":false}
+<< mirror false first         {"ok":true,"mirror":0,"mirrorWindows":0}
+   PASS mirror false first
+>> mirror read off            {"cmd":"mirror"}
+<< mirror read off            {"ok":true,"mirror":0,"mirrorWindows":0}
+   PASS mirror read off
+>> mirror true                {"cmd":"mirror","enabled":true}
+<< mirror true                {"ok":true,"mirror":1,"mirrorWindows":0}
+   PASS mirror true
+>> status after mirror        {"cmd":"status"}
+<< status after mirror        {"ok":true,"pid":8860,"socket":"\\\\.\\pipe\\skyultra-b851b80e-ba44-4dea-8ac1-afade5161c5c","pipe":"\\\\.\\pipe\\skyultra-b851b80e-ba44-4dea-8ac1-afade5161c5c","prerequisitesReady":1,"mirror":1,"mirrorMode":"global","mirrorWindows":0,"protectedWindows":0,"frames":0,"tapReady":1,"tapLevel":"ll-hook-rt","mode":"off","scope":"global","counts":{"vhidRelay":0,"vhidMouseMove":0,"unicodePassthrough":0,"physicalFastPath":0,"crossProcWdaBlocked":0},"vhid":{"bridgeOnline":1,"karabinerConnected":1,"driverActivated":1,"driverConnected":1,"versionMismatch":0,"kbdReady":1,"pointingReady":1,"bridgePid":0,"reportsSent":0,"backend":"mock"},"platform":"windows","compat":"Windows 11 10.0.26300 (wdaExclude=0x1, crossProcWdaBlocked=1, noHook=1)"}
+   PASS status after mirror
+>> mirror false               {"cmd":"mirror","enabled":false}
+<< mirror false               {"ok":true,"mirror":0,"mirrorWindows":0}
+   PASS mirror false
+>> mirror bad type            {"cmd":"mirror","enabled":"yes"}
+<< mirror bad type            {"ok":false,"error":"invalid enabled (expected boolean)"}
+   PASS mirror bad type
+>> mirror 1 numeric           {"cmd":"mirror","enabled":1}
+<< mirror 1 numeric           {"ok":true,"mirror":1,"mirrorWindows":0}
+   PASS mirror 1 numeric
+>> mirror 0 numeric           {"cmd":"mirror","enabled":0}
+<< mirror 0 numeric           {"ok":true,"mirror":0,"mirrorWindows":0}
+   PASS mirror 0 numeric
+>> vhid_status                {"cmd":"vhid_status"}
+<< vhid_status                {"ok":true,"pid":8860,"socket":"\\\\.\\pipe\\skyultra-b851b80e-ba44-4dea-8ac1-afade5161c5c","pipe":"\\\\.\\pipe\\skyultra-b851b80e-ba44-4dea-8ac1-afade5161c5c","prerequisitesReady":1,"mirror":0,"mirrorMode":"global","mirrorWindows":0,"protectedWindows":0,"frames":0,"tapReady":1,"tapLevel":"ll-hook-rt","mode":"off","scope":"global","counts":{"vhidRelay":0,"vhidMouseMove":0,"unicodePassthrough":0,"physicalFastPath":0,"crossProcWdaBlocked":0},"vhid":{"bridgeOnline":1,"karabinerConnected":1,"driverActivated":1,"driverConnected":1,"versionMismatch":0,"kbdReady":1,"pointingReady":1,"bridgePid":0,"reportsSent":0,"backend":"mock"},"platform":"windows","compat":"Windows 11 10.0.26300 (wdaExclude=0x1, crossProcWdaBlocked=1, noHook=1)"}
+   PASS vhid_status
+>> inspect_windows            {"cmd":"inspect_windows"}
+<< inspect_windows            {"ok":true,"windows":[{"hwnd":67224,"pid":30212,"owner":"fly-island","affinity":0,"protected":0,"bounds":{"x":1095,"y":-38,"w":1650,"h":690}},{"hwnd":131436,"pid":33116,"owner":"Atrium Bar","affinity":0,"protected":0,"bounds":{"x":951,"y":2031,"w":1937,"h":135}},{"hwnd":133004,"pid":33116,"owner":"Atrium Bar Input","affinity":0,"protected":0,"bounds":{"x":951,"y":2031,"w":1937,"h":135}},{"hwnd":67790,"pid":2672,"owner":"SkyUltra squad: 参考GitHub项目https://github.com/tu95/Skypro，复刻一模一样的windows版本的，用 — Alma","affinity":0,"protected":0,"bounds":{"x":848,"y":480,"w":2013,"h":1191}},{"hwnd":66270,"pid":17136,"owner":"ToDesk","affinity":0,"protected":0,"bounds":{"x":1245,"y":618,"w":1350,"h":852}},{"hwnd":68218,"pid":36920,"owner":"豆包","affinity":0,"protected":0,"bounds":{"x":1029,"y":480,"w":1782,"h":1191}},{"hwnd":66166,"pid":15076,"owner":"NVIDIA GeForce Overlay","affinity":0,"protected":0,"bounds":{"x":0,"y":0,"w":3839,"h":2160}},{"hwnd":65968,"pid":14560,"owner":"Program Manager","affinity":0,"protected":0,"bounds":{"x":0,"y":0,"w":3840,"h":2160}}]}
+   PASS inspect_windows
+>> screenshot default path    {"cmd":"screenshot","rect":"0,0,64,64"}
+<< screenshot default path    {"ok":true,"path":"C:\\Users\\A\\.config\\alma\\scratch\\shot-db33adb8bb5b.png","mirror":0,"mirrorWindows":0}
+   PASS screenshot default path
+>> screenshot explicit path   {"cmd":"screenshot","path":"C:\\Users\\A\\.config\\alma\\scratch\\wpc-default.png","rect":"0,0,32,32"}
+<< screenshot explicit path   {"ok":true,"path":"c:\\users\\a\\.config\\alma\\scratch\\wpc-default.png","mirror":0,"mirrorWindows":0}
+   PASS screenshot explicit path
+>> screenshot rect only       {"cmd":"screenshot","path":"C:\\Users\\A\\.config\\alma\\scratch\\wpc-rect.png","rect":"8,8,16,16"}
+<< screenshot rect only       {"ok":true,"path":"c:\\users\\a\\.config\\alma\\scratch\\wpc-rect.png","mirror":0,"mirrorWindows":0}
+   PASS screenshot rect only
+>> screenshot wid ignored     {"cmd":"screenshot","wid":1,"rect":"0,0,8,8"}
+<< screenshot wid ignored     {"ok":true,"path":"C:\\Users\\A\\.config\\alma\\scratch\\shot-86ede16d8b3c.png","mirror":0,"mirrorWindows":0}
+   PASS screenshot wid ignored
+>> screenshot bad path type   {"cmd":"screenshot","path":123}
+<< screenshot bad path type   {"ok":false,"error":"invalid path (expected string)"}
+   PASS screenshot bad path type
+>> screenshot bad rect type   {"cmd":"screenshot","rect":5}
+<< screenshot bad rect type   {"ok":false,"error":"invalid rect (expected string)"}
+   PASS screenshot bad rect type
+>> screenshot bad wid type    {"cmd":"screenshot","wid":"1"}
+<< screenshot bad wid type    {"ok":false,"error":"invalid wid (expected number)"}
+   PASS screenshot bad wid type
+>> screenshot outside temp    {"cmd":"screenshot","path":"C:\\Windows\\Temp\\wpc-evil.png","rect":"0,0,8,8"}
+<< screenshot outside temp    {"ok":false,"error":"path must resolve under user temp dir"}
+   PASS screenshot outside temp
+>> screenshot dotdot          {"cmd":"screenshot","path":"C:\\Users\\wpc-..\\x.png","rect":"0,0,8,8"}
+<< screenshot dotdot          {"ok":false,"error":"path must resolve under user temp dir"}
+   PASS screenshot dotdot
+>> screenshot bad rect fmt    {"cmd":"screenshot","path":"C:\\Users\\A\\.config\\alma\\scratch\\wpc-default.png","rect":"0,0,0,0"}
+<< screenshot bad rect fmt    {"ok":false,"error":"invalid rect format (expected x,y,w,h)"}
+   PASS screenshot bad rect fmt
+>> synth_click valid          {"cmd":"synth_click","x":100,"y":200}
+<< synth_click valid          {"ok":false,"error":"synthetic input disabled (SendInput not used in this build)"}
+   PASS synth_click valid
+>> synth_click missing        {"cmd":"synth_click","x":100}
+<< synth_click missing        {"ok":false,"error":"missing numeric x/y"}
+   PASS synth_click missing
+>> synth_click non-num        {"cmd":"synth_click","x":"a","y":2}
+<< synth_click non-num        {"ok":false,"error":"missing numeric x/y"}
+   PASS synth_click non-num
+>> synth_click range          {"cmd":"synth_click","x":100001,"y":0}
+<< synth_click range          {"ok":false,"error":"invalid or out-of-range x/y"}
+   PASS synth_click range
+>> concurrent[0]           {"cmd":"status"}
+<< concurrent[0]           {"ok":true,"pid":8860,"socket":"\\\\.\\pipe\\skyultra-b851b80e-ba44-4dea-8ac1-afade5161c5c","pipe":"\\\\.\\pipe\\skyultra-b851b80e-ba44-4dea-8ac1-afade5161c5c","prerequisitesReady":1,"mirror":0,"mirro
+>> concurrent[1]           {"cmd":"status"}
+<< concurrent[1]           {"ok":true,"pid":8860,"socket":"\\\\.\\pipe\\skyultra-b851b80e-ba44-4dea-8ac1-afade5161c5c","pipe":"\\\\.\\pipe\\skyultra-b851b80e-ba44-4dea-8ac1-afade5161c5c","prerequisitesReady":1,"mirror":0,"mirro
+   PASS concurrent clients
+>> invalid json               {not json
+<< invalid json               {"ok":false,"error":"invalid json"}
+   PASS invalid json
+>> empty line                 
+<< empty line                 {"ok":false,"error":"invalid json"}
+   PASS empty line
+>> non-object json            [1,2,3]
+<< non-object json            {"ok":false,"error":"invalid json"}
+   PASS non-object json
+>> missing cmd                {}
+<< missing cmd                {"ok":false,"error":"missing cmd"}
+   PASS missing cmd
+>> cmd non-string             {"cmd":7}
+<< cmd non-string             {"ok":false,"error":"missing cmd"}
+   PASS cmd non-string
+>> unknown cmd                {"cmd":"frobnicate"}
+<< unknown cmd                {"ok":false,"error":"unknown cmd: frobnicate"}
+   PASS unknown cmd
+>> unknown cmd w/ space       {"cmd":"a b"}
+<< unknown cmd w/ space       {"ok":false,"error":"unknown cmd: a b"}
+   PASS unknown cmd w/ space
+>> final mode off             {"cmd":"mode","mode":"off"}
+<< final mode off             {"ok":true,"mode":"off"}
+   PASS final mode off
+>> final mirror off           {"cmd":"mirror","enabled":false}
+<< final mirror off           {"ok":true,"mirror":0,"mirrorWindows":0}
+   PASS final mirror off
+>> final status               {"cmd":"status"}
+<< final status               {"ok":true,"pid":8860,"socket":"\\\\.\\pipe\\skyultra-b851b80e-ba44-4dea-8ac1-afade5161c5c","pipe":"\\\\.\\pipe\\skyultra-b851b80e-ba44-4dea-8ac1-afade5161c5c","prerequisitesReady":1,"mirror":0,"mirrorMode":"global","mirrorWindows":0,"protectedWindows":0,"frames":0,"tapReady":1,"tapLevel":"ll-hook-rt","mode":"off","scope":"global","counts":{"vhidRelay":0,"vhidMouseMove":0,"unicodePassthrough":0,"physicalFastPath":0,"crossProcWdaBlocked":0},"vhid":{"bridgeOnline":1,"karabinerConnected":1,"driverActivated":1,"driverConnected":1,"versionMismatch":0,"kbdReady":1,"pointingReady":1,"bridgePid":0,"reportsSent":0,"backend":"mock"},"platform":"windows","compat":"Windows 11 10.0.26300 (wdaExclude=0x1, crossProcWdaBlocked=1, noHook=1)"}
+   PASS final status
+
+RESULT: 46 passed, 0 failed

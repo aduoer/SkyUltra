@@ -31,12 +31,42 @@ static HOOK_TID: AtomicU32 = AtomicU32::new(0);
 static LAST_RECOVERY_TICK: AtomicU64 = AtomicU64::new(0);
 static MS_HOOK: AtomicIsize = AtomicIsize::new(0);
 static KBD_HOOK: AtomicIsize = AtomicIsize::new(0);
+/// R11: manual-reset event signalled by the hook thread when `HOOKS_READY` has
+/// its final value (success or rollback), so `install()` waits on the event
+/// instead of polling HOOKS_READY in 10 ms `Sleep` steps (was 10-20 ms of the
+/// startup path).
+static HOOK_READY_EVENT: AtomicIsize = AtomicIsize::new(0);
 
 static HOOK_HANDLE: Mutex<Option<JoinHandle<()>>> = Mutex::new(None);
 static HOOK_LIFE: Mutex<()> = Mutex::new(());
 
 fn now_tick() -> u32 {
     unsafe { ffi::GetTickCount() }
+}
+
+fn ready_event() -> ffi::HANDLE {
+    let ev = HOOK_READY_EVENT.load(Ordering::Acquire);
+    if ev != 0 {
+        return ev;
+    }
+    let created = unsafe { ffi::CreateEventW(std::ptr::null_mut(), 1, 0, std::ptr::null()) };
+    if created == 0 {
+        return 0;
+    }
+    match HOOK_READY_EVENT.compare_exchange(0, created, Ordering::AcqRel, Ordering::Acquire) {
+        Ok(_) => created,
+        Err(prev) => {
+            unsafe { ffi::CloseHandle(created) };
+            prev
+        }
+    }
+}
+
+fn signal_ready() {
+    let ev = HOOK_READY_EVENT.load(Ordering::Acquire);
+    if ev != 0 {
+        unsafe { ffi::SetEvent(ev) };
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -257,12 +287,14 @@ fn hook_thread() {
         HOOK_TID.store(0, Ordering::Release);
         HOOK_THREAD_ALIVE.store(false, Ordering::Release);
         log::log_line("input-relay: failed to install both WH_MOUSE_LL and WH_KEYBOARD_LL; rolled back");
+        signal_ready();
         return;
     }
     MS_HOOK.store(mouse, Ordering::Relaxed);
     KBD_HOOK.store(kbd, Ordering::Relaxed);
     HOOK_TID.store(unsafe { ffi::GetCurrentThreadId() }, Ordering::Release);
     HOOKS_READY.store(true, Ordering::Release);
+    signal_ready();
     log::log_line(&format!(
         "input-relay: WH_MOUSE_LL + WH_KEYBOARD_LL installed (async queue cap={})",
         DEFAULT_QUEUE_CAPACITY
@@ -319,6 +351,10 @@ fn install_inner() -> bool {
             let _ = old.join();
         }
         HOOKS_READY.store(false, Ordering::Release);
+        let ev = ready_event();
+        if ev != 0 {
+            unsafe { ffi::ResetEvent(ev) };
+        }
         match thread::Builder::new().name("skyultra-hooks".to_string()).spawn(hook_thread) {
             Ok(h) => *g = Some(h),
             Err(e) => {
@@ -327,13 +363,20 @@ fn install_inner() -> bool {
             }
         }
     }
+    // R11: wait for the hook thread's ready event (signalled once HOOKS_READY
+    // has its final value) instead of polling in 10 ms steps.
+    let ev = ready_event();
+    if ev != 0 {
+        unsafe { ffi::WaitForSingleObject(ev, HOOK_INSTALL_TIMEOUT_MS) };
+        return HOOKS_READY.load(Ordering::Acquire);
+    }
+    // Fallback (event creation failed): step-poll, as before.
     let start = now_tick();
     while now_tick().wrapping_sub(start) < HOOK_INSTALL_TIMEOUT_MS {
         if HOOKS_READY.load(Ordering::Acquire) {
             return true;
         }
         if !HOOK_THREAD_ALIVE.load(Ordering::Acquire) {
-            // Thread may not have flipped ALIVE yet right after spawn; give it a moment.
             unsafe { ffi::Sleep(STOP_WAIT_STEP_MS) };
             if !HOOK_THREAD_ALIVE.load(Ordering::Acquire) {
                 return HOOKS_READY.load(Ordering::Acquire);

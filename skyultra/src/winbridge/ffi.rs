@@ -205,6 +205,9 @@ pub const ERROR_SUCCESS: i32 = 0;
 extern "system" {
     pub fn CreateMutexW(lpAttrs: *mut c_void, bInitialOwner: BOOL, lpName: *const u16) -> HANDLE;
     pub fn ReleaseMutex(h: HANDLE) -> BOOL;
+    pub fn CreateEventW(lpAttrs: *mut c_void, bManualReset: BOOL, bInitialState: BOOL, lpName: *const u16) -> HANDLE;
+    pub fn SetEvent(h: HANDLE) -> BOOL;
+    pub fn ResetEvent(h: HANDLE) -> BOOL;
     pub fn CloseHandle(h: HANDLE) -> BOOL;
     pub fn GetLastError() -> DWORD;
     pub fn GetModuleHandleW(name: *const u16) -> HINSTANCE;

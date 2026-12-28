@@ -1063,6 +1063,7 @@ extern "system" fn bridge_wndproc(hwnd: ffi::HWND, msg: ffi::UINT, wp: ffi::WPAR
             0
         }
         WM_APP_REFRESH => {
+            REFRESH_PENDING.store(false, Ordering::Release);
             refresh_tray();
             relayout_panel_if_shown();
             let p = HWND_PANEL.load(Ordering::SeqCst);
@@ -1326,12 +1327,25 @@ pub fn is_ready() -> bool {
     HWND_BRIDGE.load(Ordering::SeqCst) != 0 && HWND_PANEL.load(Ordering::SeqCst) != 0
 }
 
+/// R11: coalesced, asynchronous UI refresh. `publish()` on the Rattle thread
+/// writes ~96 text slots + flags + state, and each `wb_set_*` used to call
+/// `SendMessageW(WM_APP_REFRESH)` synchronously — ~100 cross-thread round
+/// trips (measured 20-40 ms per publish). Now the first call posts ONE
+/// `WM_APP_REFRESH` and the rest collapse into it; the UI thread refreshes
+/// once with the latest state when it drains its queue.
+static REFRESH_PENDING: AtomicBool = AtomicBool::new(false);
+
 pub fn notify_refresh() {
     let h = HWND_BRIDGE.load(Ordering::SeqCst);
-    if h != 0 {
-        unsafe {
-            ffi::SendMessageW(h, WM_APP_REFRESH, 0, 0);
-        }
+    if h == 0 {
+        return;
+    }
+    if REFRESH_PENDING.swap(true, Ordering::AcqRel) {
+        return; // a refresh message is already queued; it will see the newest state
+    }
+    let ok = unsafe { ffi::PostMessageW(h, WM_APP_REFRESH, 0, 0) };
+    if ok == 0 {
+        REFRESH_PENDING.store(false, Ordering::Release);
     }
 }
 

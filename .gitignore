@@ -27,3 +27,6 @@ __pycache__/
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# R11 perf harness output (built bench exe, logs)
+/skyultra/tools/perf/out/

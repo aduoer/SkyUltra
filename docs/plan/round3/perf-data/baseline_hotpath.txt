@@ -1,0 +1,38 @@
+qpc freq=10.0 MHz  ns/tick=100.0000  mock_ready_arg=true
+tsc calibration: 0.2330 ns per tsc tick (4.29 GHz TSC); QPC quantum = 100 ns
+--- latency [moves] single-flight gap=0us n=20000 (ns)
+hook body (decide+build+enqueue)   n=20000   min=42.0       p50=43.0       p95=344.0      p99=473.0      max=23392.0    mean=118.4      ns
+wake (enqueue ret -> dequeue ret)  n=20000   min=0.0        p50=280.0      p95=366.0      p99=581.0      max=246304.0   mean=308.0      ns
+worker process_item -> sink ret    n=20000   min=43.0       p50=86.0       p95=129.0      p99=129.0      max=10320.0    mean=104.3      ns
+observation tail                   n=20000   min=86.0       p50=193.0      p95=236.0      p99=279.0      max=25800.0    mean=206.4      ns
+TOTAL hook-entry -> sink-ret       n=20000   min=473.0      p50=687.0      p95=946.0      p99=1247.0     max=263246.0   mean=736.9      ns
+--- latency [moves] single-flight gap=200us n=5000 (ns)
+hook body (decide+build+enqueue)   n=5000    min=344.0      p50=4386.0     p95=9503.0     p99=12427.0    max=26660.0    mean=5055.7     ns
+wake (enqueue ret -> dequeue ret)  n=5000    min=1914.0     p50=3354.0     p95=5974.0     p99=10280.0    max=112144.0   mean=3687.9     ns
+worker process_item -> sink ret    n=5000    min=86.0       p50=258.0      p95=1290.0     p99=1591.0     max=12255.0    mean=416.9      ns
+observation tail                   n=5000    min=0.0        p50=322.0      p95=623.0      p99=734.0      max=10205.0    mean=377.5      ns
+TOTAL hook-entry -> sink-ret       n=5000    min=5332.0     p50=8471.0     p95=16297.0    p99=23177.0    max=113004.0   mean=9537.9     ns
+--- latency [clicks] single-flight gap=0us n=20000 (ns)
+hook body (decide+build+enqueue)   n=20000   min=42.0       p50=85.0       p95=430.0      p99=473.0      max=19779.0    mean=156.1      ns
+wake (enqueue ret -> dequeue ret)  n=20000   min=0.0        p50=280.0      p95=366.0      p99=495.0      max=192468.0   mean=283.2      ns
+worker process_item -> sink ret    n=20000   min=43.0       p50=86.0       p95=129.0      p99=172.0      max=9374.0     mean=107.0      ns
+observation tail                   n=20000   min=86.0       p50=193.0      p95=236.0      p99=279.0      max=23757.0    mean=183.7      ns
+TOTAL hook-entry -> sink-ret       n=20000   min=430.0      p50=645.0      p95=1032.0     p99=1204.0     max=193801.0   mean=728.6      ns
+--- latency [clicks] single-flight gap=200us n=5000 (ns)
+hook body (decide+build+enqueue)   n=5000    min=86.0       p50=4257.0     p95=7869.0     p99=9761.0     max=33712.0    mean=4647.7     ns
+wake (enqueue ret -> dequeue ret)  n=5000    min=1914.0     p50=3290.0     p95=4949.0     p99=7439.0     max=99524.0    mean=3485.6     ns
+worker process_item -> sink ret    n=5000    min=129.0      p50=301.0      p95=989.0      p99=1161.0     max=3397.0     mean=394.0      ns
+observation tail                   n=5000    min=22.0       p50=298.0      p95=623.0      p99=704.0      max=11065.0    mean=359.0      ns
+TOTAL hook-entry -> sink-ret       n=5000    min=5117.0     p50=8299.0     p95=13287.0    p99=17544.0    max=100233.0   mean=8886.3     ns
+--- worker process_item batch n=200000 total=5.295ms per-item=26.5ns rate=37768109 items/s
+--- hook enqueue (moves, coalescing) n=200000 enqueue-wall=14.232ms => 14052544 raw events/s (71.2 ns/event), worker items processed=25812
+--- sustained click flood wall=1.000s attempted=14038064 (14038063/s) delivered=2677049 (2677049/s) overflow_resets=44553
+monitor_bounds_at (2 win32 calls)  n=20000   min=40.1       p50=59.9       p95=70.1       p99=80.2       max=8937.0     mean=57.6       ns
+GetCursorPos                       n=20000   min=290.6      p50=330.4      p95=360.7      p99=400.8      max=78438.9    mean=358.3      ns
+GetCursorPos+SetCursorPos(same)    n=20000   min=1653.1     p50=1973.7     p95=4258.1     p99=11201.3    max=198545.3   mean=2501.8     ns
+vhid::send_pointing (mock backend) n=20000   min=0.2        p50=10.0       p95=10.0       p99=39.8       max=7083.4     mean=9.3        ns
+RelayQueue::enqueue (no waiter)    n=20000   min=0.2        p50=19.8       p95=20.0       p99=40.1       max=370.7      mean=16.6       ns
+RelayQueue::try_dequeue empty(0ms) n=20000   min=0.2        p50=10.0       p95=10.0       p99=19.8       max=130.2      mean=7.9        ns
+--- gate: relay running; vhid backend=mock ready; switch flag -> swallow_enabled() latency (us)
+   (first trial warm-up included)
+flag ON -> swallow_enabled()       n=30      min=989.6      p50=28801.7    p95=48682.3    p99=49644.7    max=49644.7    mean=26122.3    us

@@ -1071,7 +1071,30 @@ impl VhidManager {
         self.cached.clone()
     }
 
-    /// Called by the relay poll thread every ~50 ms.
+    /// Milliseconds until the next `tick()` action is due (0 = due now):
+    /// cached-probe refresh (`CACHED_PROBE_MS`) while ready, select retry
+    /// (`SELECT_RETRY_MS`) while not ready. Lets the relay poll thread sleep
+    /// until the real deadline instead of waking every 50 ms.
+    fn next_due_ms(&self) -> u64 {
+        let (last, period) = if self.cached.ready() {
+            (self.last_probe, CACHED_PROBE_MS)
+        } else {
+            (self.last_select, SELECT_RETRY_MS)
+        };
+        match last {
+            None => 0,
+            Some(t) => {
+                let e = t.elapsed().as_millis() as u64;
+                if e >= period {
+                    0
+                } else {
+                    period - e
+                }
+            }
+        }
+    }
+
+    /// Called by the relay poll thread when its deadline says a tick is due.
     fn tick(&mut self) {
         if self.cached.ready() {
             let due = self.last_probe.map_or(true, |t| t.elapsed() >= Duration::from_millis(CACHED_PROBE_MS));
@@ -1099,6 +1122,18 @@ pub fn fresh_probe() -> ProbeInfo {
     match manager().lock() {
         Ok(mut m) => m.force_probe(),
         Err(_) => ProbeInfo::none("vhid manager lock poisoned"),
+    }
+}
+
+/// Milliseconds until the next vhid maintenance action (probe refresh / select
+/// retry) is due; 0 means "due now" (or the manager lock is poisoned).
+pub fn next_due_ms() -> u64 {
+    match manager().lock() {
+        Ok(m) => m.next_due_ms(),
+        // Poisoned manager lock (a thread panicked while holding it): retry on
+        // the normal cached-probe cadence instead of returning 0, which would
+        // make the deadline-driven poll thread spin.
+        Err(_) => CACHED_PROBE_MS,
     }
 }
 

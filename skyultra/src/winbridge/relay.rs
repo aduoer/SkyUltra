@@ -10,7 +10,7 @@
 //! self-check.
 
 use std::collections::VecDeque;
-use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicI32, AtomicI64, AtomicU64, Ordering};
 use std::sync::{Condvar, Mutex, OnceLock};
 use std::thread::{self, JoinHandle};
 use std::time::Duration;
@@ -145,6 +145,13 @@ impl QueueInner {
 pub struct RelayQueue {
     inner: Mutex<QueueInner>,
     cv: Condvar,
+    /// Lock-free mirror of `QueueInner::epoch` (R11): `process_item` and the
+    /// cursor-delivery path check the generation once per item without taking
+    /// the queue mutex (was two extra lock/unlock pairs per mouse move).
+    epoch_atomic: AtomicI64,
+    /// True while the consumer is parked in `cv` (R11): producers only pay for
+    /// a condvar syscall when someone is actually asleep on it.
+    waiting: AtomicBool,
 }
 
 impl RelayQueue {
@@ -167,6 +174,8 @@ impl RelayQueue {
                 overflow_reset_count: 0,
             }),
             cv: Condvar::new(),
+            epoch_atomic: AtomicI64::new(0),
+            waiting: AtomicBool::new(false),
         }
     }
 
@@ -177,14 +186,20 @@ impl RelayQueue {
     pub fn enqueue(&self, item: RelayItem) -> i64 {
         let mut g = self.lock();
         let epoch = g.enqueue_locked(item);
-        self.cv.notify_all();
+        self.epoch_atomic.store(epoch, Ordering::Release);
+        if self.waiting.load(Ordering::Acquire) {
+            self.cv.notify_one();
+        }
         epoch
     }
 
     pub fn enqueue_reset_all(&self) -> i64 {
         let mut g = self.lock();
         let epoch = g.enqueue_reset_locked();
-        self.cv.notify_all();
+        self.epoch_atomic.store(epoch, Ordering::Release);
+        if self.waiting.load(Ordering::Acquire) {
+            self.cv.notify_one();
+        }
         epoch
     }
 
@@ -192,16 +207,39 @@ impl RelayQueue {
     pub fn try_dequeue(&self, timeout_ms: u32) -> Option<RelayItem> {
         let mut g = self.lock();
         if g.ring.is_empty() && !g.closed && timeout_ms > 0 {
+            self.waiting.store(true, Ordering::Release);
             let (ng, _) = self.cv.wait_timeout(g, Duration::from_millis(timeout_ms as u64)).unwrap_or_else(|e| e.into_inner());
             g = ng;
+            self.waiting.store(false, Ordering::Release);
         }
         g.ring.pop_front()
+    }
+
+    /// R11 worker path: park on the condvar until an item arrives or the queue
+    /// is closed. No polling timeout, so an idle relay worker performs zero
+    /// wakeups; `close()`/`enqueue*()` wake it. Returns `None` once closed and
+    /// drained (relay stop).
+    pub fn dequeue_blocking(&self) -> Option<RelayItem> {
+        let mut g = self.lock();
+        loop {
+            if let Some(it) = g.ring.pop_front() {
+                return Some(it);
+            }
+            if g.closed {
+                return None;
+            }
+            self.waiting.store(true, Ordering::Release);
+            g = self.cv.wait(g).unwrap_or_else(|e| e.into_inner());
+            self.waiting.store(false, Ordering::Release);
+        }
     }
 
     pub fn close(&self) {
         let mut g = self.lock();
         g.closed = true;
-        self.cv.notify_all();
+        if self.waiting.load(Ordering::Acquire) {
+            self.cv.notify_all();
+        }
     }
 
     pub fn reset_open(&self) {
@@ -216,7 +254,7 @@ impl RelayQueue {
     }
 
     pub fn is_epoch_current(&self, generation: i64) -> bool {
-        self.lock().epoch == generation
+        self.epoch_atomic.load(Ordering::Acquire) == generation
     }
 
     pub fn count(&self) -> usize {
@@ -224,7 +262,7 @@ impl RelayQueue {
     }
 
     pub fn current_epoch(&self) -> i64 {
-        self.lock().epoch
+        self.epoch_atomic.load(Ordering::Acquire)
     }
 
     pub fn coalesced_move_count(&self) -> u32 {
@@ -324,7 +362,14 @@ pub trait RelaySink {
     fn monitor_bounds(&mut self, x: i32, y: i32) -> Bounds;
 }
 
-struct RealSink;
+struct RealSink {
+    /// R11: last monitor bounds used for a cursor move. A point inside that
+    /// monitor's rect maps back to the same monitor (`MonitorFromPoint` with
+    /// MONITOR_DEFAULTTONEAREST; rects are non-overlapping, right/bottom edges
+    /// are exclusive), so the per-event MonitorFromPoint + GetMonitorInfoW
+    /// pair is skipped while the cursor stays on the same monitor.
+    cached_bounds: Option<Bounds>,
+}
 
 // ---------------------------------------------------------------------------
 // O-8: relay worker thread DPI awareness
@@ -453,7 +498,16 @@ impl RelaySink for RealSink {
     }
 
     fn monitor_bounds(&mut self, x: i32, y: i32) -> Bounds {
-        monitor_bounds_at(x, y)
+        if let Some(b) = self.cached_bounds {
+            let lx = x as i64 - b.left as i64;
+            let ty = y as i64 - b.top as i64;
+            if b.width >= 2 && b.height >= 2 && lx >= 0 && lx < b.width as i64 && ty >= 0 && ty < b.height as i64 {
+                return b;
+            }
+        }
+        let b = monitor_bounds_at(x, y);
+        self.cached_bounds = Some(b);
+        b
     }
 }
 
@@ -538,6 +592,7 @@ static WATCHDOG_KBD_MS: AtomicU64 = AtomicU64::new(DEFAULT_WATCHDOG_KBD_MS);
 pub fn set_watchdog_timeouts_for_testing(mouse_ms: u64, kbd_ms: u64) {
     WATCHDOG_MOUSE_MS.store(mouse_ms, Ordering::Release);
     WATCHDOG_KBD_MS.store(kbd_ms, Ordering::Release);
+    poll_notify();
 }
 
 pub fn swallow_enabled() -> bool {
@@ -821,6 +876,68 @@ pub fn input_active() -> bool {
 // Threads: worker + poll
 // ---------------------------------------------------------------------------
 
+// R11: event-driven poll thread. The 50 ms polling loop is replaced by a
+// deadline scheduler: the poll thread sleeps until the earliest real deadline
+// (watchdog due, vhid probe refresh 500 ms / select retry 2 s, hook self-check
+// 1 s) and is woken early when something changes (relay stop, watchdog timeout
+// override, the worker arming a held button/key). The swallow gate no longer
+// waits for a poll tick: `update_swallow()` is called synchronously by
+// `wb_set_flags` / `wb_driver_probe` / `start()` as well.
+static POLL_WAKE_M: Mutex<()> = Mutex::new(());
+static POLL_WAKE_CV: Condvar = Condvar::new();
+static POLL_PENDING: AtomicBool = AtomicBool::new(false);
+
+/// Wake the relay poll thread now (recompute deadlines / exit).
+pub fn poll_notify() {
+    POLL_PENDING.store(true, Ordering::Release);
+    {
+        let _g = POLL_WAKE_M.lock().unwrap_or_else(|e| e.into_inner());
+    }
+    POLL_WAKE_CV.notify_all();
+}
+
+fn poll_wait(delay_ms: u64) {
+    if delay_ms == 0 {
+        return;
+    }
+    let g = POLL_WAKE_M.lock().unwrap_or_else(|e| e.into_inner());
+    if POLL_PENDING.swap(false, Ordering::AcqRel) {
+        return;
+    }
+    if !POLL_RUNNING.load(Ordering::Acquire) {
+        return;
+    }
+    let _ = POLL_WAKE_CV.wait_timeout(g, Duration::from_millis(delay_ms)).unwrap_or_else(|e| e.into_inner());
+}
+
+/// Milliseconds from `now` to the earliest poll-thread deadline (0 = due now):
+/// hook self-check, vhid probe refresh / select retry, watchdog mouse/kbd.
+fn poll_delay_ms(now: u32, last_self_check: u32) -> u64 {
+    let elapsed_self = now.wrapping_sub(last_self_check) as u64;
+    let mut d = (SELF_CHECK_INTERVAL_MS as u64).saturating_sub(elapsed_self);
+    let vd = vhid::next_due_ms();
+    if vd < d {
+        d = vd;
+    }
+    if MOUSE_HELD.load(Ordering::Acquire) {
+        let mouse_ms = WATCHDOG_MOUSE_MS.load(Ordering::Acquire);
+        let el = now.wrapping_sub(LAST_MOUSE_TICK.load(Ordering::Acquire) as u32) as u64;
+        let rest = if el >= mouse_ms { 0 } else { mouse_ms - el };
+        if rest < d {
+            d = rest;
+        }
+    }
+    if KBD_HELD.load(Ordering::Acquire) {
+        let kbd_ms = WATCHDOG_KBD_MS.load(Ordering::Acquire);
+        let el = now.wrapping_sub(LAST_KBD_TICK.load(Ordering::Acquire) as u32) as u64;
+        let rest = if el >= kbd_ms { 0 } else { kbd_ms - el };
+        if rest < d {
+            d = rest;
+        }
+    }
+    d
+}
+
 fn boost_priority(priority: i32) {
     unsafe {
         ffi::SetThreadPriority(ffi::GetCurrentThread(), priority);
@@ -831,10 +948,11 @@ fn worker_loop() {
     log::log_line(&enable_worker_dpi_awareness());
     boost_priority(ffi::THREAD_PRIORITY_TIME_CRITICAL);
     let q = queue();
-    let mut sink = RealSink;
+    let mut sink = RealSink { cached_bounds: None };
     let mut st = WorkerState::default();
+    let mut armed = false;
     loop {
-        match q.try_dequeue(WORKER_DEQUEUE_TIMEOUT_MS) {
+        match q.dequeue_blocking() {
             None => {
                 if !RELAY_RUNNING.load(Ordering::Acquire) {
                     break;
@@ -851,13 +969,25 @@ fn worker_loop() {
                     }
                 }
                 publish(&st);
+                let held_now = st.held();
+                if held_now != armed {
+                    armed = held_now;
+                    if held_now {
+                        // Arm the watchdog deadline in the poll thread immediately.
+                        poll_notify();
+                    }
+                }
             }
         }
     }
     publish(&st);
 }
 
-fn update_swallow() {
+/// Recompute the hook swallow gate (`SWALLOW`) from the current bridge flags,
+/// relay running state and cached VHID readiness. Lock-light (two uncontended
+/// mutexes) and called synchronously on every relevant change, so a toggle
+/// takes effect immediately instead of at the next poll tick.
+pub fn update_swallow() {
     let flag_on = {
         let bridge = state::bridge();
         match bridge.0.lock() {
@@ -871,19 +1001,21 @@ fn update_swallow() {
 
 fn poll_loop() {
     let mut last_self_check: u32 = tick_now();
-    while POLL_RUNNING.load(Ordering::Acquire) {
-        unsafe { ffi::Sleep(POLL_INTERVAL_MS) };
+    loop {
         if !POLL_RUNNING.load(Ordering::Acquire) {
             break;
         }
         update_swallow();
         vhid::tick();
+        update_swallow();
         watchdog_tick();
         let now = tick_now();
         if now.wrapping_sub(last_self_check) >= SELF_CHECK_INTERVAL_MS {
             last_self_check = now;
             hooks::self_check_tick();
         }
+        let delay = poll_delay_ms(now, last_self_check);
+        poll_wait(delay);
     }
 }
 
@@ -930,6 +1062,7 @@ pub fn start() -> bool {
         }
     };
     *h = Some(Handles { worker, poll });
+    update_swallow();
     true
 }
 
@@ -941,6 +1074,7 @@ pub fn stop() -> bool {
     let was_running = RELAY_RUNNING.swap(false, Ordering::Acquire);
     POLL_RUNNING.store(false, Ordering::Release);
     SWALLOW.store(false, Ordering::Release);
+    poll_notify();
     if was_running {
         let q = queue();
         q.enqueue_reset_all();
